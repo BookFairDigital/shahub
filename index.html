@@ -11,6 +11,12 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shahub.lk/">
 
+<script>/* restore deep link saved by 404.html; convert old /#shop links to /shop */
+(function(){try{var r=sessionStorage.getItem("sha_redirect");
+if(r){sessionStorage.removeItem("sha_redirect");history.replaceState(null,"",r)}
+var m={home:"/home",shop:"/shop",list:"/book-list",print:"/printing",orders:"/orders",account:"/account",admin:"/admin",b2b:"/schools-offices",cart:"/cart"};
+var h=location.hash.slice(1);if(m[h])history.replaceState(null,"",m[h]);
+else if(location.pathname==="/"||location.pathname==="/index.html")history.replaceState(null,"","/home")}catch(e){}})()</script>
 <title>SHA HUB</title>
 <meta name="description" content="SHA HUB: school book-list packs, stationery, printing and B2B supply in Battaramulla.">
 <style>
@@ -255,7 +261,7 @@ dialog.drawer[open]{animation:side .25s ease-out}
       <g fill="#0d0d0f" stroke="#9d9da4" stroke-width="2"><g class="wheel"><circle cx="17" cy="32" r="6"/><path d="M13 32h8"/></g><g class="wheel"><circle cx="68" cy="32" r="6"/><path d="M64 32h8"/></g></g>
     </svg>
     <div class="bar">
-      <a class="brand" href="#home"><span class="shmark" aria-hidden="true">SH</span><span>SHA HUB<small>BOOKS &amp; MORE</small></span></a>
+      <a class="brand" href="/home"><span class="shmark" aria-hidden="true">SH</span><span>SHA HUB<small>BOOKS &amp; MORE</small></span></a>
       <button class="round" id="langBtn">සිං</button>
       <button class="round" data-cart aria-label="Cart"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" hidden></span></button>
     </div>
@@ -268,10 +274,10 @@ dialog.drawer[open]{animation:side .25s ease-out}
   <div class="hero">
     <div class="hgrid">
       <div><p data-t="Your cart">Your cart</p><div class="total" id="heroTotal"></div><p data-t="Send your book list, we pack it.">Send your book list, we pack it.</p></div>
-      <a class="scan" href="#list"><i><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span data-t="Send list">Send list</span></a>
+      <a class="scan" href="/book-list"><i><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span data-t="Send list">Send list</span></a>
     </div>
     <div class="hrow">
-      <a href="#shop"><span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span data-t="Add items">Add items</span></a>
+      <a href="/shop"><span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span data-t="Add items">Add items</span></a>
       <button data-cart><span data-t="View cart">View cart</span> ›</button>
     </div>
   </div>
@@ -285,13 +291,13 @@ dialog.drawer[open]{animation:side .25s ease-out}
   <h2 data-t="Shop by category">Shop by category</h2>
   <div class="tiles" id="tiles"></div>
 
-  <a class="ticket" href="#list"><span class="rib">Back to School</span><b data-t="One photo. Whole list packed.">One photo. Whole list packed.</b><span>Itemised quotation · pickup or local delivery · cash on delivery</span></a>
+  <a class="ticket" href="/book-list"><span class="rib">Back to School</span><b data-t="One photo. Whole list packed.">One photo. Whole list packed.</b><span>Itemised quotation · pickup or local delivery · cash on delivery</span></a>
 
   <h2 data-t="Services">Services</h2>
   <div class="list">
-    <a class="row" href="#print"><span class="grow"><b data-t="Printing & binding">Printing &amp; binding</b><span class="muted">Tutes, past papers, assignments</span></span><span class="arr">→</span></a>
-    <a class="row" href="#b2b"><span class="grow"><b data-t="Schools & offices">Schools &amp; offices</b><span class="muted">Bulk supply and monthly refills</span></span><span class="arr">→</span></a>
-    <a class="row" href="#orders"><span class="grow"><b data-t="Track an order">Track an order</b><span class="muted">Order number + phone</span></span><span class="arr">→</span></a>
+    <a class="row" href="/printing"><span class="grow"><b data-t="Printing & binding">Printing &amp; binding</b><span class="muted">Tutes, past papers, assignments</span></span><span class="arr">→</span></a>
+    <a class="row" href="/schools-offices"><span class="grow"><b data-t="Schools & offices">Schools &amp; offices</b><span class="muted">Bulk supply and monthly refills</span></span><span class="arr">→</span></a>
+    <a class="row" href="/orders"><span class="grow"><b data-t="Track an order">Track an order</b><span class="muted">Order number + phone</span></span><span class="arr">→</span></a>
   </div>
 </section>
 
@@ -397,10 +403,10 @@ Phone / WhatsApp: <a href="tel:+94766060946">076 606 0946</a>
 <div>
 <h3>Shop</h3>
 <nav>
-<a href="#shop">Shop</a>
-<a href="#list">Book list</a>
-<a href="#list">Grade packs</a>
-<a href="#print">Printing</a>
+<a href="/shop">Shop</a>
+<a href="/book-list">Book list</a>
+<a href="/book-list">Grade packs</a>
+<a href="/printing">Printing</a>
 </nav>
 </div>
 <div>
@@ -415,10 +421,10 @@ Phone / WhatsApp: <a href="tel:+94766060946">076 606 0946</a>
 <div>
 <h3>Account</h3>
 <nav>
-<a href="#account">Sign in</a>
-<a href="#account">Create account</a>
-<a href="#account">My orders</a>
-<a href="#orders">Track order</a>
+<a href="/account">Sign in</a>
+<a href="/account">Create account</a>
+<a href="/account">My orders</a>
+<a href="/orders">Track order</a>
 </nav>
 </div>
 </div>
@@ -429,12 +435,12 @@ Phone / WhatsApp: <a href="tel:+94766060946">076 606 0946</a>
 </div>
 </footer>
 <nav class="nav">
-  <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
-  <a href="#shop"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Shop</a>
-  <a href="#list"><svg viewBox="0 0 24 24"><path d="M8 4h8v3H8zM8 5H5v16h14V5h-3M9 12h6m-6 4h6"/></svg>List</a>
-  <a href="#print"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"/></svg>Print</a>
-  <a href="#orders"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Orders</a>
-  <a href="#account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</a>
+  <a href="/home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+  <a href="/shop"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Shop</a>
+  <a href="/book-list"><svg viewBox="0 0 24 24"><path d="M8 4h8v3H8zM8 5H5v16h14V5h-3M9 12h6m-6 4h6"/></svg>List</a>
+  <a href="/printing"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"/></svg>Print</a>
+  <a href="/orders"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Orders</a>
+  <a href="/account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</a>
 </nav>
 
 <dialog id="drawer" class="drawer" aria-label="Categories"><div class="sh"><b>Categories</b><button class="round" id="closeCats" aria-label="Close">✕</button></div><div id="drawerCats"></div></dialog>
@@ -583,23 +589,48 @@ $("#v-admin").addEventListener("input",e=>{if(e.target.id==="pq"){pq=e.target.va
 let sig="";
 function renderPromos(){const l=A.offers.filter(o=>["live","upcoming"].includes(state(o))).sort((a,b)=>(state(a)==="live"?0:1)-(state(b)==="live"?0:1)||a.start.localeCompare(b.start));
   const d=o=>new Date(o).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
-  $("#promos").innerHTML=l.map(o=>`<a class="promo" href="#shop" data-promo="${o.id}"><div class="pct">${o.pct}% off</div><h3>${esc(o.title)}</h3><div class="muted">${o.cat==="All"?"All items":esc(o.cat)} · valid ${d(o.start)} to ${d(o.end)}</div><div class="muted" style="margin-top:10px">${state(o)==="live"?"Ends in":"Starts in"}</div><div class="cd" data-to="${state(o)==="live"?o.end:o.start}"></div></a>`).join("");
+  $("#promos").innerHTML=l.map(o=>`<a class="promo" href="/shop" data-promo="${o.id}"><div class="pct">${o.pct}% off</div><h3>${esc(o.title)}</h3><div class="muted">${o.cat==="All"?"All items":esc(o.cat)} · valid ${d(o.start)} to ${d(o.end)}</div><div class="muted" style="margin-top:10px">${state(o)==="live"?"Ends in":"Starts in"}</div><div class="cd" data-to="${state(o)==="live"?o.end:o.start}"></div></a>`).join("");
   sig=A.offers.map(state).join();tick()}
 function tick(){$$(".cd").forEach(c=>{let t=Math.max(0,Math.floor((new Date(c.dataset.to)-Date.now())/1000));
   c.innerHTML=[[t/86400,"days"],[t%86400/3600,"hours"],[t%3600/60,"mins"],[t%60,"secs"]].map(([v,l])=>`<span><b>${String(Math.floor(v)).padStart(2,"0")}</b>${l}</span>`).join("")})}
 setInterval(()=>{if(A.offers.map(state).join()!==sig){renderPromos();renderShop();renderCart()}else tick()},1000);
-function route(){let h=location.hash.slice(1)||"home",v=h==="b2b"?"orders":h;if(!$("#v-"+v))v="home";
+/* path routing: every section has its own clean URL
+   (/home /shop /book-list /printing /orders /account /admin /cart),
+   no #hash. Deep links/refresh work via 404.html redirect restore. */
+const PATHS={home:"/home",shop:"/shop",list:"/book-list",print:"/printing",orders:"/orders",account:"/account",admin:"/admin",b2b:"/schools-offices",cart:"/cart"};
+const SECTION_OF={"/":"home","/index.html":"home","/home":"home","/shop":"shop","/book-list":"list","/list":"list","/printing":"print","/print":"print","/orders":"orders","/account":"account","/admin":"admin","/schools-offices":"b2b","/b2b":"b2b","/cart":"cart"};
+let curSection="home",baseSection="home";
+function setUrl(sec,replace){try{(replace?history.replaceState:history.pushState).call(history,{section:sec},"",PATHS[sec]||"/home")}catch{}}
+function goSection(sec){if(!PATHS[sec])sec="home";
+  if(sec!==curSection)setUrl(sec,false);
+  if(sec!=="cart")$$("dialog[open]").forEach(d=>{try{d.close()}catch{}});
+  route(sec)}
+window.__shaGo=goSection;
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");
+  if(!a||a.target==="_blank")return;const href=a.getAttribute("href");let sec=null;
+  if(href.startsWith("#"))sec=href.slice(1);
+  else if(SECTION_OF[href])sec=SECTION_OF[href];
+  if(!sec||!PATHS[sec])return;
+  e.preventDefault();if(a.closest("#cart"))sessionStorage.setItem("sha_return_cart","1");goSection(sec)},true);
+addEventListener("popstate",e=>route(PATHS[location.hash.slice(1)]?location.hash.slice(1):(e.state&&e.state.section)||SECTION_OF[location.pathname]||"home"));
+function route(sec){let h=sec||(PATHS[location.hash.slice(1)]?location.hash.slice(1):null)||SECTION_OF[location.pathname]||(history.state&&history.state.section)||curSection||"home";
+  if(!PATHS[h])h="home";
+  if(h!=="cart")baseSection=h;
+  const v=h==="b2b"?"orders":h==="cart"?((baseSection==="b2b"?"orders":baseSection)||"home"):h;
+  curSection=h;setUrl(h,true);
   $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
-  $$(".nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+v));
-  h==="b2b"?$("#b2bForm").scrollIntoView():scrollTo(0,0);if(v==="shop")animateList()}
+  $$(".nav a").forEach(a=>a.classList.toggle("on",SECTION_OF[a.getAttribute("href")]===v));
+  if(h==="cart"){renderCart();const c=$("#cart");if(c&&!c.open)try{c.showModal()}catch{}}
+  else{const c=$("#cart");if(c&&c.open)try{c.close()}catch{}}
+  h==="b2b"?$("#b2bForm").scrollIntoView():h==="cart"?0:scrollTo(0,0);if(v==="shop")animateList()}
 document.addEventListener("click",e=>{const pr=e.target.closest("[data-promo]");if(pr){const o=A.offers.find(o=>o.id===+pr.dataset.promo);if(o){cat=o.cat;$("#search").value="";renderShop()}return}
   const b=e.target.closest("button,[data-go]");if(!b)return;const d=b.dataset;
-  if("cart"in d){renderCart();$("#cart").showModal()}
+  if("cart"in d){renderCart();__shaGo("cart")}
   if(d.add){fly(b);change(d.add,1);toast("Added to cart")}
   if(d.k)change(d.k,+d.d);
   if(d.cat){cat=d.cat;$("#search").value="";renderShop();animateList();$("#drawer").close();scrollTo(0,0)}
-  if(d.tile){cat=d.tile;$("#search").value="";renderShop();location.hash="shop"}
-  if(d.pack){grade=+d.pack;renderPack();location.hash="list";setTimeout(()=>$("#builder").scrollIntoView(),50)}
+  if(d.tile){cat=d.tile;$("#search").value="";renderShop();__shaGo("shop")}
+  if(d.pack){grade=+d.pack;renderPack();__shaGo("list");setTimeout(()=>$("#builder").scrollIntoView(),50)}
   if(d.g){grade=+d.g;renderPack()}
   adminClick(d);});
 $("#close").onclick=()=>$("#cart").close();
@@ -608,7 +639,7 @@ $$(".addon").forEach(b=>b.onchange=renderPack);
 $("#search").oninput=renderShop;$("#sort").onchange=renderShop;
 $("#openCats").onclick=()=>$("#drawer").showModal();$("#closeCats").onclick=()=>$("#drawer").close();
 $("#drawer").onclick=e=>{if(e.target===e.currentTarget)e.target.close()};
-$("#homeSearch").onsubmit=e=>{e.preventDefault();cat="All";$("#search").value=$("#hq").value;renderShop();location.hash="shop"};
+$("#homeSearch").onsubmit=e=>{e.preventDefault();cat="All";$("#search").value=$("#hq").value;renderShop();__shaGo("shop")};
 $("#covering").onchange=renderCart;
 $("#checkout [name=phone]").oninput=renderCart;
 $("#fulfil").onchange=()=>{$("#address").required=$("#fulfil").value==="delivery";renderCart()};
@@ -639,7 +670,7 @@ $("#tiles").innerHTML=GROUPS.flatMap(g=>g[1]).map(c=>`<button class="tile" data-
 $("#grades").innerHTML=Object.keys(PACKS).map(g=>`<button type="button" data-g="${g}">${g}</button>`).join("");
 $("#qGrade").innerHTML=Object.keys(PACKS).map(g=>`<option ${g==6?"selected":""}>Grade ${g}</option>`).join("");
 stagger($("#tiles"));stagger($("#packCards"));
-addEventListener("hashchange",route);
+/* legacy # links are converted to paths in <head>; hashchange handled below */
 greet();renderPromos();renderShop();renderPack();renderCart();renderAdmin();printCalc();route();
 </script>
 
@@ -692,7 +723,7 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
    </div>
    <div class="panel" style="margin-top:14px"><b>Ordering as a guest?</b>
      <p class="muted">No account needed — add items to the cart and place your order with just your name and phone number.</p>
-     <a class="btn" href="#shop" style="display:inline-block;text-align:center">Continue as guest</a></div>`;
+     <a class="btn" href="/shop" style="display:inline-block;text-align:center">Continue as guest</a></div>`;
     $("#signinForm").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
       if(window.__shaAuthSignIn&&await window.__shaAuthSignIn(f))return;
       const usr=users().find(x=>x.email===f.email.trim().toLowerCase());
@@ -721,7 +752,7 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
      <div class="kpis"><div><b>${u.points||0}</b>Loyalty points</div>
      <div><b>${(u.coupons||[]).filter(c=>!c.used).length}</b>Coupons ready</div>
      <div><b>${myOrders.length}</b>Orders</div></div>
-     ${isAdminUser(u)?'<a class="btn" href="#admin" style="display:block;text-align:center;margin-bottom:10px">Open admin panel</a>':""}
+     ${isAdminUser(u)?'<a class="btn" href="/admin" style="display:block;text-align:center;margin-bottom:10px">Open admin panel</a>':""}
      <button class="btn" id="signOut" style="background:transparent;border:1px solid var(--line);color:var(--text)">Sign out</button></div>
    <h2>My coupons</h2>${(u.coupons||[]).length?u.coupons.map(c=>`<div class="couponcard"><b>${esc(c.code)}</b>
      <span class="muted"> · ${c.pct}% off · ${c.used?"Used":"Ready to use"}</span>
@@ -744,7 +775,7 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
     toast("Address saved");prefillCheckout()};
   pane.querySelectorAll("[data-usecoupon]").forEach(b=>b.onclick=()=>{
     localStorage.setItem("sha_coupon",b.dataset.usecoupon);$("#couponCode").value=b.dataset.usecoupon;
-    toast("Coupon applied — open your cart");renderCart();location.hash="shop"});
+    toast("Coupon applied — open your cart");renderCart();__shaGo("shop")});
   pane.querySelectorAll("[data-reorder]").forEach(b=>b.onclick=()=>{
     const o=myOrders[+b.dataset.reorder];Object.entries(o.items||{}).forEach(([k,q])=>{cart[k]=(cart[k]||0)+q});
     save();renderCart();toast("Added to cart — review and order")});
@@ -757,7 +788,7 @@ function prefillCheckout(){const u=me();if(!u)return;
 const _renderCart=renderCart;
 renderCart=function(){_renderCart();const u=me(),note=$("#acctNote"),cn=$("#couponNote");
   if(note)note.innerHTML=u?("Signed in as <b>"+esc(u.name)+"</b> · "+(u.points||0)+" loyalty points")
-    :'Ordering as guest · <a href="#account" style="text-decoration:underline">Create an account</a> for a welcome coupon';
+    :'Ordering as guest · <a href="/account" style="text-decoration:underline">Create an account</a> for a welcome coupon';
   const c=appliedCoupon();
   if(cn)cn.textContent=c?("Coupon "+c.code+" applied: "+c.pct+"% off"):(u&&(u.coupons||[]).some(x=>!x.used)?
     "You have a welcome coupon in your account — enter its code above.":"");
@@ -773,7 +804,7 @@ renderShop=function(){_renderShop();const u=me(),wl=u?(u.wishlist||[]):[];
   $$("#products .prod").forEach(card=>{const add=card.querySelector("[data-add]");if(!add)return;
     const id=+add.dataset.add,b=document.createElement("button");b.className="wish"+(wl.includes(id)?" on":"");
     b.textContent=wl.includes(id)?"♥":"♡";b.setAttribute("aria-label","Save to wishlist");
-    b.onclick=()=>{const usr=me();if(!usr){toast("Create an account to use the wishlist");location.hash="account";return}
+    b.onclick=()=>{const usr=me();if(!usr){toast("Create an account to use the wishlist");__shaGo("account");return}
       const list=users(),x=list.find(y=>y.email===usr.email);x.wishlist=x.wishlist||[];
       x.wishlist=x.wishlist.includes(id)?x.wishlist.filter(i=>i!==id):[...x.wishlist,id];
       saveUsers(list);renderShop();toast("Wishlist updated")};
@@ -784,7 +815,7 @@ renderAdmin=function(){const u=me();
   if(!isAdminUser(u)){$("#atabs").innerHTML="";
     $("#apane").innerHTML=`<div class="panel"><b>Sign in required</b>
       <p class="muted">Please sign in to continue.</p>
-      <a class="btn" href="#account" style="display:inline-block;text-align:center">Go to sign in</a></div>`;return}
+      <a class="btn" href="/account" style="display:inline-block;text-align:center">Go to sign in</a></div>`;return}
   if(tab==="Customers"){
     $("#atabs").innerHTML=["Orders","Offers","Products","Customers","Settings"].map(t=>
       `<button class="chip ${t===tab?"on":""}" data-tab="${t}">${t}</button>`).join("");
@@ -811,13 +842,18 @@ $("#v-admin").addEventListener("submit",e=>{if(e.target.id==="setForm"){
   const f=Object.fromEntries(new FormData(e.target));
   A.welcomeOn=!!f.welcomeOn;A.welcomePct=Math.min(90,Math.max(1,+f.welcomePct||10));
   try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{}}});
-/* routing with account + admin gate */
-function route(){let h=location.hash.slice(1)||"home",v=h==="b2b"?"orders":h;if(!$("#v-"+v))v="home";
-  $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
-  $$(".nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+v));
+/* routing with account + admin gate (path URLs, see PATHS above) */
+const _route=route;
+route=function(sec){_route(sec);
+  const v=curSection==="b2b"?"orders":curSection==="cart"?baseSection:curSection;
   if(v==="account")renderAccount();
-  if(v==="admin")renderAdmin();
-  h==="b2b"?$("#b2bForm").scrollIntoView():scrollTo(0,0);if(v==="shop")animateList()}
+  if(v==="admin")renderAdmin()};
+window.__shaGo=function(sec){if(!PATHS[sec])sec="home";
+  if(sec!==curSection)setUrl(sec,false);
+  if(sec!=="cart")$$("dialog[open]").forEach(d=>{try{d.close()}catch{}});
+  route(sec)};
+/* closing the cart by hand returns the URL to the section behind it */
+$("#cart").addEventListener("close",()=>{if(curSection==="cart"){curSection=baseSection;setUrl(baseSection,true)}});
 /* order capture: points, coupon use, my orders, WhatsApp confirm */
 $("#checkout").addEventListener("submit",e=>{const{items,total}=totals();if(!items.length)return;
   const _f=Object.fromEntries(new FormData(e.target));
@@ -844,8 +880,8 @@ $("#checkout").addEventListener("submit",e=>{const{items,total}=totals();if(!ite
         <p class="muted">Create a free account to track orders, earn loyalty points and get a welcome discount coupon for your next order.</p>
         <button type="button" class="btn" id="doneCreate">Create account</button></div>`}
       <button type="button" class="btn" id="doneShop" style="background:transparent;border:1px solid var(--line);color:var(--text)">Continue shopping</button>`;
-    const dc=$("#doneCreate");if(dc)dc.onclick=()=>{$("#orderDone").close();location.hash="account"};
-    $("#doneShop").onclick=()=>{$("#orderDone").close();location.hash="shop"};
+    const dc=$("#doneCreate");if(dc)dc.onclick=()=>{$("#orderDone").close();__shaGo("account")};
+    $("#doneShop").onclick=()=>{$("#orderDone").close();__shaGo("shop")};
     $("#orderDone").showModal();
     renderAccount()},50)},true);
 /* ===== guest-first checkout gate ===== */
@@ -861,13 +897,13 @@ function syncCheckoutGate(){const u=me(),gate=$("#checkoutGate"),form=$("#checko
   if(bar)bar.hidden=!!u||showGate;
   const btn=$("#placeOrderBtn");if(btn)btn.textContent=u?"Place order":"Place guest order"}
 const _rc2=renderCart;renderCart=function(){_rc2();syncCheckoutGate()};
-function goAccount(mode){sessionStorage.setItem("sha_return_cart","1");$("#cart").close();location.hash="account";
+function goAccount(mode){sessionStorage.setItem("sha_return_cart","1");$("#cart").close();__shaGo("account");
   setTimeout(()=>{renderAccount();const f=$(mode==="create"?"#createForm":"#signinForm");
     if(f){f.scrollIntoView({behavior:"smooth"});f.querySelector("input")?.focus()}},80)}
 function afterAuthReturn(){if(sessionStorage.getItem("sha_return_cart")!=="1")return;
   sessionStorage.removeItem("sha_return_cart");sessionStorage.removeItem("sha_guest");
   if(!Object.keys(cart).length)return;
-  setTimeout(()=>{location.hash="shop";renderCart();$("#cart").showModal();
+  setTimeout(()=>{__shaGo("shop");renderCart();__shaGo("cart");
     toast("Cart ready — your details are filled in")},120)}
 $("#gateCreate").onclick=()=>goAccount("create");
 $("#gateSignin").onclick=()=>goAccount("signin");
@@ -885,7 +921,7 @@ $("#signOut")&&0;
      <span class="d">${esc(p.name)}</span><em>Add to cart +</em></button>`).join("")+"</div>";
   const svc=[...home.querySelectorAll("h2")].find(h=>h.textContent.includes("Services"));
   home.insertBefore(sec,svc||null)})();
-addEventListener('hashchange',()=>setTimeout(route,0));
+addEventListener('hashchange',()=>route());
 prefillCheckout();renderAccount();renderShop();renderCart();route();
 </script>
 
