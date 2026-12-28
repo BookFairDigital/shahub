@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://bookfairdigital.github.io/shahub/sitemap.xml
+Sitemap: https://shahub.lk/sitemap.xml
