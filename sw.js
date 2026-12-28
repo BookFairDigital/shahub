@@ -2,7 +2,7 @@
 // Network-first for everything same-origin, so firebase-config.js
 // is always fresh when online (a stale placeholder config must
 // never block the backend) and only used from cache offline.
-const CACHE = "sha-hub-v12";
+const CACHE = "sha-hub-v13";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg",
   "./firebase-config.js", "./firebase-backend.js",
   "./404.html", "./terms.html", "./refund-policy.html", "./privacy-policy.html", "./delivery-policy.html"];

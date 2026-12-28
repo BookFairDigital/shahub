@@ -135,7 +135,7 @@ input,select,textarea{width:100%;min-width:0;background:#2a2a2e;border:1px solid
 #v-home>*{grid-column:1/-1;min-width:0}
 #v-home>.hero{grid-column:1;align-self:stretch}#v-home>.near{grid-column:2;margin-top:0;align-self:stretch}
 .tiles{grid-template-columns:repeat(8,1fr)}
-#v-list,#v-print,#v-orders,#v-admin{max-width:720px;margin:auto}
+#v-list,#v-print,#v-orders{max-width:720px;margin:auto}
 .shop{grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
 .side{display:block;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px}
 .menu{display:none}
@@ -242,6 +242,90 @@ dialog.drawer[open]{animation:side .25s ease-out}
 .footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px 32px;flex-wrap:wrap;margin-top:26px;padding-top:18px;border-top:1px solid #2c2618}
 .footer-bottom p{margin:0}
 @media(max-width:899px){.footer-inner{padding:34px 18px calc(120px + env(safe-area-inset-bottom))}.footer-wa h2{font-size:22px}.footer-wa-btn{width:100%;justify-content:center}.footer-call{width:100%;justify-content:center;box-sizing:border-box}.footer-cols{grid-template-columns:1fr 1fr;gap:26px 20px}.footer-cols .visit{grid-column:1/-1}.footer-bottom{flex-direction:column;align-items:flex-start}}
+
+/* ===== admin console (benchmark layout) ===== */
+html.adminwide .app{max-width:1440px;padding-top:22px}
+html.adminwide .site-footer,html.adminwide .nav{display:none}
+#v-admin{max-width:none;margin:0}
+.adminshell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px;align-items:start}
+.aside{position:sticky;top:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 12px}
+.aside .abrand{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.aside .abrand b{display:block;font-size:16px}.aside .abrand small{color:var(--muted);font-size:12px}
+.anav{display:flex;flex-direction:column;gap:4px}
+.anav button,.anav a{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:13px;font-size:15px;color:var(--text)}
+.anav button:hover,.anav a:hover{background:#2a2a2e}
+.anav button.on{background:var(--gold);color:#221a04;font-weight:800}
+.anav .cnt{margin-left:auto;background:#b8392c;color:#fff;border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 6px}
+.anav button.on .cnt{background:#221a04;color:var(--gold)}
+.anav .sep{border-top:1px solid var(--line);margin:10px 4px}
+.amain{min-width:0}
+.amain .page-h{margin-bottom:16px}
+.kpi4{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}
+.kpi4 .k{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;width:100%}
+.kpi4 .k small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.kpi4 .k b{display:block;font-size:26px;color:var(--gold);margin:4px 0 2px}
+.kpi4 .k span{color:var(--muted);font-size:13px}
+.kpi4 button.k:hover{border-color:var(--gold)}
+.dashgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.dashgrid .panel{margin:0}
+.dashgrid h3{margin:0 0 12px;font-size:16px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:8px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+.chart .bar{width:100%;max-width:44px;background:linear-gradient(180deg,#ffd978,var(--gold));border-radius:8px 8px 3px 3px;min-height:3px}
+.chart .col small{color:var(--muted);font-size:11px}
+.chart .col b{font-size:11px;color:var(--gold);white-space:nowrap}
+.minirow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.minirow:last-child{border-bottom:0}
+.badge2{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.b-pend{background:#4a3a10;color:#ffd978}.b-conf{background:#173d2a;color:#7be2ae}.b-del{background:#1d3350;color:#9cc8ff}
+.b-done{background:#2a2a2e;color:#c9c9ce}.b-canc{background:#4a1d18;color:#ff9a8a}.b-low{background:#4a3a10;color:#ffd978}
+.b-out{background:#4a1d18;color:#ff9a8a}.b-in{background:#173d2a;color:#7be2ae}.b-unt{background:#2a2a2e;color:#c9c9ce}
+.ofilters{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scrollbar-width:none}
+.ofilters button{flex:none;border:1px solid var(--line);border-radius:99px;padding:9px 15px;font-weight:700;font-size:14px}
+.ofilters button.on{background:var(--gold);color:#221a04;border-color:var(--gold)}
+.ocard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.ocard .ohead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.ocard .ohead b{font-size:16px}.ocard .ohead .price{margin-left:auto;font-size:18px}
+.ocard p{margin:4px 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.ocard .ofoot{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.ocard .ofoot select{width:auto;flex:1;min-width:180px}
+.wabtn{background:#1faa55;color:#fff;font-weight:800;border-radius:99px;padding:11px 18px;display:inline-block}
+.invtools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.invtools input[type=search]{flex:1;min-width:180px}
+.invtools select{width:auto}
+.invhead,.invrow{display:grid;grid-template-columns:minmax(180px,2fr) 1.1fr .8fr 1.5fr .8fr;gap:12px;align-items:center}
+.invhead{padding:10px 16px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.invrow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin-bottom:9px}
+.invrow .pname{font-weight:700;overflow-wrap:anywhere}
+.invrow .psub{color:var(--muted);font-size:13px}
+.stockctl{display:flex;align-items:center;gap:7px}
+.stockctl button{width:36px;height:38px;border-radius:11px;background:#303034;font-size:18px;font-weight:800;flex:none}
+.stockctl input{width:74px;text-align:center;padding:9px 4px}
+.stockctl .save{background:var(--gold);color:#221a04;width:auto;padding:0 14px;font-size:14px}
+.promo-type{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+@media(max-width:899px){
+ .adminshell{grid-template-columns:1fr}
+ .aside{position:static;padding:10px}
+ .aside .abrand{display:none}
+ .anav{flex-direction:row;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ .anav button,.anav a{flex:none;width:auto;padding:10px 14px;font-size:14px}
+ .anav .sep{display:none}
+ .dashgrid{grid-template-columns:1fr}
+ .invhead{display:none}
+ .invrow{grid-template-columns:1fr auto;grid-template-areas:"name badge" "meta meta" "ctl ctl"}
+ .invrow .c-name{grid-area:name}.invrow .c-badge{grid-area:badge}.invrow .c-meta{grid-area:meta}.invrow .c-ctl{grid-area:ctl}
+ .promo-type{grid-template-columns:1fr}
+}
+
+#printArea{display:none}
+@media print{
+ body>*{display:none!important}
+ #printArea{display:block!important;color:#000;background:#fff;padding:24px;font-family:Georgia,serif}
+ #printArea h1{font-size:24px;margin:0 0 4px}#printArea h2{font-size:18px}
+ #printArea table{width:100%;border-collapse:collapse;margin:16px 0}
+ #printArea th,#printArea td{border-bottom:1px solid #999;padding:8px;text-align:left}
+ #printArea .invtotal{font-size:20px;font-weight:800;text-align:right}
+}
 </style>
 </head>
 <body>
@@ -378,9 +462,13 @@ dialog.drawer[open]{animation:side .25s ease-out}
 
 <!-- ADMIN: only shown after signing in with an authorised account. -->
 <section class="view" id="v-admin">
-  <div class="page-h"><div><h1>Admin panel</h1><p>Shop management</p></div></div>
-  <div class="scroll tabs" id="atabs"></div>
-  <div id="apane"></div>
+  <div class="adminshell">
+    <aside class="aside" id="aside" aria-label="Admin navigation"></aside>
+    <div class="amain">
+      <div class="page-h"><div><h1 id="adminTitle">Dashboard</h1><p id="adminSub">Shop management</p></div></div>
+      <div id="apane"></div>
+    </div>
+  </div>
 </section>
 </div>
 
@@ -488,13 +576,20 @@ const GROUPS=[["Packs",["Grade Packs"]],["Books & paper",["Exercise Books","CR B
 const PACKS={1:3950,2:4400,3:4900,4:5400,5:5900,6:8450,7:7900,8:8200,9:8600,10:6900,11:7200,12:7400,13:7600};
 /* owner settings (demo: this browser only) */
 const DEF={offers:[{id:1,title:"Back to School Sale",pct:10,cat:"All",start:"2026-12-26T00:00",end:"2027-01-15T23:59",on:true},{id:2,title:"Black Friday",pct:25,cat:"All",start:"2027-11-26T00:00",end:"2027-11-28T23:59",on:true}],
-  firstOn:true,firstPct:5,welcomeOn:true,welcomePct:10,stack:true,fee:300,free:7500,prices:{},hidden:[],added:[]};
+  firstOn:true,firstPct:5,welcomeOn:true,welcomePct:10,stack:true,fee:300,free:7500,prices:{},hidden:[],added:[],stock:{},sku:{},stockLog:[],lowStock:5};
 let A=DEF;try{A={...DEF,...JSON.parse(localStorage.getItem("sha_admin")||"{}")}}catch{}
+A.stock=A.stock||{};A.sku=A.sku||{};A.stockLog=A.stockLog||[];A.lowStock=A.lowStock||5;A.cost=A.cost||{};A.staffEmails=A.staffEmails||[];
 const BASE=Object.fromEntries(P.map(p=>[p.id,p.price]));
-function applyAdmin(){A.added.forEach(a=>{if(!P.some(p=>p.id===a.id)){P.push({...a});BASE[a.id]=a.price}});P.forEach(p=>p.price=A.prices[p.id]??BASE[p.id])}
+function applyAdmin(){A.added.forEach(a=>{if(!P.some(p=>p.id===a.id)){P.push({...a});BASE[a.id]=a.price}});P.forEach(p=>{p.price=A.prices[p.id]??BASE[p.id];p.stock=stockOf(p.id);p.sku=A.sku[p.id]||p.sku||""})}
+/* stock: A.stock[id] present = tracked; absent = not tracked yet (never invented) */
+const stockOf=id=>(A.stock&&Object.prototype.hasOwnProperty.call(A.stock,id))?Math.max(0,+A.stock[id]||0):null;
+const lowAt=()=>Math.max(0,+A.lowStock||5);
+function setStock(id,qty,reason){const prod=P.find(x=>x.id===id);const before=stockOf(id);qty=Math.max(0,Math.round(+qty||0));A.stock[id]=qty;A.stockLog=[{date:new Date().toISOString(),id,name:prod?prod.name:String(id),change:before===null?qty:qty-before,qty,reason:reason||"Manual update"},...(A.stockLog||[])].slice(0,100)}
 applyAdmin();
 const state=o=>{const n=Date.now();return!o.on?"off":n<+new Date(o.start)?"upcoming":n>+new Date(o.end)?"ended":"live"};
-const bestOffer=c=>A.offers.filter(o=>state(o)==="live"&&(o.cat==="All"||o.cat===c)).sort((a,b)=>b.pct-a.pct)[0];
+const bestOffer=(c,pid)=>A.offers.filter(o=>state(o)==="live"&&o.type!=="coupon"&&+o.pct>0&&(o.pid?+o.pid===+pid:(o.cat==="All"||o.cat===c))).sort((a,b)=>b.pct-a.pct)[0];
+const promoCoupon=code=>{code=String(code||"").trim().toUpperCase();if(!code)return null;return A.offers.find(o=>o.type==="coupon"&&String(o.code||"").toUpperCase()===code&&state(o)==="live"&&+o.pct>0)||null};
+const promoCouponUsed=code=>{const u=(typeof me==="function")?me():null;return!!(u&&(u.usedPromos||[]).includes(String(code||"").toUpperCase()))};
 const cut=(price,o)=>o?Math.round(price*o.pct/100):0;
 const digits=v=>String(v??"").replace(/\D/g,"").replace(/^(94|0)/,"");
 const isFirst=ph=>digits(ph).length===9&&!records.some(r=>r.type==="Order"&&digits(r.phone)===digits(ph));
@@ -509,7 +604,7 @@ function item(k){if(!k.startsWith("pack:"))return P.find(p=>p.id==k&&!A.hidden.i
   const[,g,a]=k.split(":"),boxes=$$(".addon"),ex=a?a.split(",").map(i=>boxes[i]):[];
   return{cat:"Grade Packs",name:"Grade "+g+" Pack"+(ex.length?" + "+ex.map(b=>b.dataset.n).join(", "):""),price:PACKS[g]+ex.reduce((s,b)=>s+ +b.value,0)}}
 function totals(){const items=Object.entries(cart).map(([k,q])=>({...item(k),k,q})).filter(x=>x.name);
-  let sub=0,sale=0;items.forEach(x=>{sub+=x.price*x.q;sale+=cut(x.price,bestOffer(x.cat))*x.q});
+  let sub=0,sale=0;items.forEach(x=>{sub+=x.price*x.q;sale+=cut(x.price,bestOffer(x.cat,x.id))*x.q});
   const phone=$("#checkout [name=phone]").value;
   let first=A.firstOn&&sub&&isFirst(phone)?Math.round((A.stack?sub-sale:sub)*A.firstPct/100):0;
   if(!A.stack&&first){if(first>sale)sale=0;else first=0}
@@ -532,64 +627,388 @@ function fly(btn){const pic=btn.closest(".prod")?.querySelector(".pic"),to=$(".v
   f.className="fly";f.textContent=pic.textContent;f.style.left=a.left+a.width/2-17+"px";f.style.top=a.top+a.height/2-20+"px";document.body.append(f);
   const x=b.left-a.left-a.width/2+28,y=b.top-a.top-a.height/2+24;
   f.animate([{transform:"none"},{transform:`translate(${x/2}px,${Math.min(y,0)-60}px) scale(1.2)`},{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:.3}],{duration:600,easing:"ease-in-out"}).onfinish=()=>f.remove()}
-function change(k,d){cart[k]=(cart[k]||0)+d;if(cart[k]<=0)delete cart[k];save();renderCart()}
+function change(k,d){const st=/^\d+$/.test(k)?stockOf(+k):null;if(d>0&&st!==null&&(cart[k]||0)>=st){toast(st<=0?"Out of stock":"Only "+st+" in stock");return}cart[k]=(cart[k]||0)+d;if(cart[k]<=0)delete cart[k];save();renderCart()}
 function renderShop(){const q=$("#search").value.trim().toLowerCase(),o=+$("#sort").value;
   const btn=(c,i,n)=>`<button class="cat ${c===cat?"on":""}" data-cat="${c}" aria-pressed="${c===cat}"><span>${i}</span>${c}<small>${n}</small></button>`;
   const V=P.filter(p=>!A.hidden.includes(p.id)),nav=btn("All","🛍️",V.length)+GROUPS.map(([g,cs])=>`<h3>${g}</h3>`+cs.map(c=>btn(c,ICONS[c],V.filter(p=>p.cat===c).length)).join("")).join("");
   $("#side").innerHTML=$("#drawerCats").innerHTML=nav;
   const l=V.filter(p=>(cat==="All"||p.cat===cat)&&(p.name+" "+p.cat).toLowerCase().includes(q));if(o)l.sort((a,b)=>(a.price-b.price)*o);
   $("#count").textContent=(cat==="All"?"All categories":cat)+" · "+l.length+" items";
-  $("#products").innerHTML=l.length?l.map(p=>{const o=bestOffer(p.cat);return`<article class="prod"><div class="pic">${p.icon}</div>${o?`<span class="off">${o.pct}% off</span>`:""}<div class="name">${esc(p.name)}</div><div class="buy"><span>${o?`<span class="was">${money(p.price)}</span>`:""}<span class="price">${money(p.price-cut(p.price,o))}</span></span><button class="add" data-add="${p.id}" aria-label="Add ${esc(p.name)} to cart">+</button></div></article>`}).join(""):'<p class="muted">No items found. Try another word or category.</p>'}
+  $("#products").innerHTML=l.length?l.map(p=>{const o=bestOffer(p.cat,p.id),st=stockOf(p.id),out=st!==null&&st<=0;
+    return`<article class="prod"><div class="pic">${p.icon}</div>${o?`<span class="off">${o.pct}% off</span>`:""}<div class="name">${esc(p.name)}</div>
+    ${out?'<span class="badge2 b-out">Out of stock</span>':st!==null&&st<=lowAt()?`<span class="badge2 b-low">Only ${st} left</span>`:""}
+    <div class="buy"><span>${o?`<span class="was">${money(p.price)}</span>`:""}<span class="price">${money(p.price-cut(p.price,o))}</span></span>
+    <button class="add" data-add="${p.id}" ${out?"disabled style=\"opacity:.35\"":""} aria-label="Add ${esc(p.name)} to cart">+</button></div></article>`}).join(""):'<p class="muted">No items found. Try another word or category.</p>'}
 function packKey(){return"pack:"+grade+":"+[...$$(".addon")].map((b,i)=>b.checked?i:null).filter(i=>i!==null).join(",")}
 function renderPack(){$$("#grades button").forEach(b=>b.classList.toggle("on",+b.dataset.g===grade));
   $("#packName").textContent="Grade "+grade+" pack";$("#packTotal").textContent=money(item(packKey()).price)}
-function record(type,customer,phone,total,detail){const r={no:"SHA-"+(1001+records.length),type,customer,phone,total,detail,status:"Received",date:new Date().toLocaleString()};window.__shaPrepareRecord?.(r);records.unshift(r);save();renderAdmin();window.__shaOnRecord?.(r);return r}
+function record(type,customer,phone,total,detail,extra){const r={no:"SHA-"+(1001+records.length),type,customer,phone,total,detail,status:"Received",date:new Date().toLocaleString(),createdAt:new Date().toISOString(),...(extra||{})};window.__shaPrepareRecord?.(r);records.unshift(r);save();renderAdmin();window.__shaOnRecord?.(r);return r}
 const FLOW=["Received","Quotation sent","Confirmed","Packing","Ready for pickup","Out for delivery","Delivered","Cancelled"];
-let tab="Orders",editing=null,pq="";
-const saveA=()=>{try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{toast("Could not save in this browser")}applyAdmin();renderPromos();renderShop();renderCart();window.__shaOnSettings?.()};
+let tab="Dashboard",editing=null,pq="",ofilter="All",invQ="",invFilter="all",invSort="stock",orderQ="";
+const saveA=()=>{try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{toast("Could not save in this browser")}applyAdmin();renderPromos();renderShop();renderCart();renderReviews();window.__shaOnSettings?.()};
 const allCats=()=>GROUPS.flatMap(g=>g[1]);
 const opts=(list,sel)=>list.map(c=>`<option ${c===sel?"selected":""}>${c}</option>`).join("");
+/* ---- admin helpers ---- */
+const staffEmails=()=>(A.staffEmails||[]).map(e=>String(e).trim().toLowerCase()).filter(Boolean);
+const isStaffUser=u=>!!u&&staffEmails().includes(String(u.email||"").toLowerCase());
+const isOwnerUser=u=>typeof isAdminUser==="function"&&isAdminUser(u);
+const canAdmin=u=>isOwnerUser(u)||isStaffUser(u);
+const dayKey=d=>{d=new Date(d);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const todayKey=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return dayKey(d)};
+const recDay=r=>{const d=new Date(r.createdAt||r.date);return isNaN(d)?"":dayKey(d)};
+const isOrder=r=>r.type==="Order";
+const PENDING=["Received","Quotation sent"],CONFIRMED=["Confirmed","Packing","Ready for pickup","Out for delivery","Delivered"];
+const isPending=r=>isOrder(r)&&PENDING.includes(r.status);
+const revOrders=()=>records.filter(r=>isOrder(r)&&CONFIRMED.includes(r.status));
+const revenueOn=day=>revOrders().filter(r=>recDay(r)===day).reduce((s,r)=>s+(+r.total||0),0);
+const costOf=id=>(A.cost&&Object.prototype.hasOwnProperty.call(A.cost,id))?+A.cost[id]:null;
+function profitOn(day){let profit=0,unknown=0;revOrders().filter(r=>!day||recDay(r)===day||day==="month"&&recDay(r).slice(0,7)===todayKey().slice(0,7)).forEach(r=>{
+  (r.itemsDetail||[]).forEach(x=>{const c=x.id?costOf(x.id):null;if(c===null)unknown+=x.q;else profit+=(x.price-c)*x.q});
+  if(!r.itemsDetail)unknown++});return{profit,unknown}}
+const delivDate=r=>r.deliveryDate||((String(r.detail||"").match(/\d{4}-\d{2}-\d{2}/)||[])[0]||"");
+const isDelivery=r=>isOrder(r)&&(r.fulfil==="delivery"||/· delivery ·/.test(r.detail||""));
+const deliveriesOn=off=>records.filter(r=>isDelivery(r)&&delivDate(r)===todayKey(off)&&!["Delivered","Cancelled"].includes(r.status));
+const areaOf=r=>{const parts=String(r.address||"").split(",").map(x=>x.trim()).filter(Boolean);return parts.length?parts[parts.length-1]:"Ungrouped"};
+const itemsSummary=r=>(r.itemsDetail&&r.itemsDetail.length)?r.itemsDetail.map(x=>x.name+" ×"+x.q).join(", "):String(r.detail||"").split(" · ")[0];
+const statusBadge=st=>`<span class="badge2 ${PENDING.includes(st)?"b-pend":st==="Delivered"?"b-done":st==="Cancelled"?"b-canc":st==="Out for delivery"?"b-del":"b-conf"}">${esc(st)}</span>`;
+const waLink=(phone,text)=>"https://wa.me/94"+digits(phone)+(text?"?text="+encodeURIComponent(text):"");
+const tracked=()=>P.filter(p=>stockOf(p.id)!==null);
+const lowList=()=>tracked().filter(p=>stockOf(p.id)<=lowAt()).sort((a,b)=>stockOf(a.id)-stockOf(b.id));
+function topProducts(){const m={};records.filter(r=>isOrder(r)&&r.status!=="Cancelled").forEach(r=>{
+  if(r.itemsDetail)r.itemsDetail.forEach(x=>m[x.name]=(m[x.name]||0)+x.q);
+  else String(r.detail||"").split(" · ")[0].split(", ").forEach(part=>{const mm=part.match(/^(.*) ×(\d+)$/);if(mm)m[mm[1]]=(m[mm[1]]||0)+ +mm[2]})});
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5)}
+function dailySummary(){const t=todayKey(),tm=deliveriesOn(1),pr=profitOn(t);
+  return "SHA HUB daily summary — "+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+
+  "\nOrders today: "+records.filter(r=>isOrder(r)&&recDay(r)===t&&r.status!=="Cancelled").length+
+  "\nRevenue today: "+money(revenueOn(t))+" (confirmed+ orders, excl. cancelled)"+
+  "\nProfit today: "+money(pr.profit)+(pr.unknown?" (some items have no cost price set)":"")+
+  "\nPending orders: "+records.filter(isPending).length+
+  "\nDeliveries tomorrow ("+tm.length+"):"+ (tm.length?"\n"+tm.map(r=>"• "+r.customer+" · "+r.phone+" · "+money(r.total)+" · "+areaOf(r)).join("\n"):" none")+
+  "\nLow stock: "+lowList().length+" product(s)"}
+/* reviews (local + Firestore via backend hook) */
+const reviews=()=>load("sha_reviews",[]);
+const saveReviews=l=>{try{localStorage.setItem("sha_reviews",JSON.stringify(l))}catch{}};
+function renderReviews(){const home=$("#v-home");if(!home)return;let sec=$("#reviewsRow");
+  const ok=reviews().filter(r=>r.status==="approved");
+  if(!ok.length){if(sec)sec.remove();return}
+  if(!sec){sec=document.createElement("div");sec.id="reviewsRow";
+    const svc=[...home.querySelectorAll("h2")].find(h=>h.textContent.includes("Services"));
+    home.insertBefore(sec,svc||null)}
+  sec.innerHTML="<h2>Customer reviews</h2><div class='list'>"+ok.slice(0,6).map(r=>
+    `<div class="row"><span class="grow"><b>${"★".repeat(r.rating||5)}${"☆".repeat(5-(r.rating||5))}</b> ${esc(r.text)}<br><span class="muted">— ${esc(r.name)}${r.product?" · "+esc(r.product):""}</span></span></div>`).join("")+"</div>"}
+/* invoice / packing slip print */
+function printInvoice(r){let area=$("#printArea");
+  if(!area){area=document.createElement("div");area.id="printArea";document.body.appendChild(area)}
+  const lines=(r.itemsDetail&&r.itemsDetail.length)?r.itemsDetail.map(x=>
+    `<tr><td>${esc(x.name)}</td><td>${x.q}</td><td>${money(x.price)}</td><td>${money(x.price*x.q)}</td></tr>`).join("")
+    :`<tr><td colspan="4">${esc(itemsSummary(r))}</td></tr>`;
+  area.innerHTML=`<div class="invoice"><h1>SHA Printers &amp; Book Shop</h1>
+    <p>235, Koswatta, Battaramulla, Sri Lanka · Phone / WhatsApp: 076 606 0946</p><hr>
+    <h2>Invoice / packing slip — ${esc(r.no)}</h2>
+    <p>Date: ${esc(r.date||"")}${delivDate(r)?" · Delivery date: "+esc(delivDate(r)):""}<br>
+    Customer: <b>${esc(r.customer)}</b> · ${esc(r.phone)}${r.address?"<br>Address: "+esc(r.address):""}<br>
+    Payment: ${esc(r.pay||"Cash (COD)")} · Status: ${esc(r.status)}</p>
+    <table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${lines}</tbody></table>
+    <p class="invtotal">Total: ${money(r.total||0)}</p>
+    <p>Delivery fee and discounts, if any, are included in the total above.<br>Thank you for shopping with SHA HUB.</p></div>`;
+  window.print()}
+/* new-order alert (admin) */
+let knownOrders=null;
+window.__shaNewOrder=function(r){if(knownOrders&&!knownOrders.has(r.no)){knownOrders.add(r.no);
+  toast("New order: "+r.no+" · "+money(r.total||0));
+  try{if(window.Notification&&Notification.permission==="granted")new Notification("SHA HUB — new order",{body:r.no+" · "+r.customer+" · "+money(r.total||0)})}catch(e){}
+  try{if(A.notifySound){const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.08;o.start();o.stop(ctx.currentTime+.35)}}catch(e){}
+  renderAdmin()}};
+setInterval(()=>{const u=typeof me==="function"?me():null;if(!canAdmin(u))return;
+  if(knownOrders===null){knownOrders=new Set(records.map(r=>r.no));return}
+  records.forEach(r=>{if(isOrder(r)&&!knownOrders.has(r.no))window.__shaNewOrder(r)})},30000);
+
+const ADMIN_TABS=[["Dashboard","▦"],["Orders","🧾"],["Deliveries","🚚"],["Inventory","📦"],["Products","🛍️"],["Promotions","🏷️"],["Customers","👥"],["Reviews","★"],["Settings","⚙️"]];
+function renderSidebar(){const u=typeof me==="function"?me():null,staff=isStaffUser(u)&&!isOwnerUser(u);
+  const tabs=staff?ADMIN_TABS.filter(([t])=>["Orders","Deliveries","Inventory"].includes(t)):ADMIN_TABS;
+  if(staff&&!tabs.some(([t])=>t===tab))tab="Orders";
+  const pend=records.filter(isPending).length,revPend=reviews().filter(r=>r.status==="pending").length;
+  $("#aside").innerHTML=`<div class="abrand"><span class="shmark" aria-hidden="true">SH</span><span><b>SHA HUB</b><small>${staff?"Staff":"Admin"} console</small></span></div>
+   <nav class="anav">${tabs.map(([t,icon])=>`<button data-tab="${t}" class="${t===tab?"on":""}"><span>${icon}</span>${t}${
+     t==="Orders"&&pend?`<span class="cnt">${pend}</span>`:t==="Reviews"&&revPend?`<span class="cnt">${revPend}</span>`:""}</button>`).join("")}
+   <div class="sep"></div><a href="/home"><span>↗</span>View site</a>
+   <button id="adminSignOut"><span>⏻</span>Sign out</button></nav>`;
+  const so=$("#adminSignOut");if(so)so.onclick=()=>{if(typeof doSignOut==="function")doSignOut()};
+  $("#adminTitle").textContent=tab;
+  $("#adminSub").textContent={Dashboard:"Today at a glance",Orders:"All orders & requests",Deliveries:"Route list — today & tomorrow",
+    Inventory:"Stock on hand",Products:"Catalogue & prices",Promotions:"Banners, discounts & coupon codes",
+    Customers:"Accounts, history & saved carts",Reviews:"Approve customer reviews",Settings:"Shop settings"}[tab]||"Shop management"}
+function orderCard(r,i,staff){return `<div class="ocard"><div class="ohead"><b>${esc(r.no)}</b><span class="muted">${esc(r.type)}</span>
+  ${statusBadge(r.status)}${r.guest?'<span class="badge2 b-unt">Guest</span>':""}
+  ${delivDate(r)?`<span class="badge2 b-del">Delivery ${esc(delivDate(r))}</span>`:""}
+  <span class="price">${money(r.total||0)}</span></div>
+  <p><b style="color:var(--text)">${esc(r.customer)}</b> · ${esc(r.phone)} · ${esc(r.date||"")}</p>
+  <p>${esc(itemsSummary(r))}</p>
+  ${r.address?`<p>📍 ${esc(r.address)} (${esc(areaOf(r))})</p>`:""}
+  <p>${esc(r.pay||"")}${r.couponCode?" · Coupon "+esc(r.couponCode):""}${r.convertedFrom?" · From "+esc(r.convertedFrom):""}</p>
+  <div class="ofoot"><select data-status="${i}" aria-label="Status of ${esc(r.no)}">${opts(FLOW,r.status)}</select>
+  <a class="wabtn" href="${waLink(r.phone,"Hello "+r.customer+", about your SHA HUB order "+r.no)}" target="_blank" rel="noopener">WhatsApp</a>
+  <button class="mini" data-invoice="${i}">Print invoice</button>
+  ${r.type!=="Order"&&!r.convertedTo?`<button class="mini" data-convert="${i}">Convert to order</button>`:""}
+  ${isDelivery(r)&&r.status!=="Delivered"&&r.status!=="Cancelled"?`<button class="mini" data-delivered="${i}">Mark delivered</button>`:""}
+  </div></div>`}
 function renderAdmin(){if(!$("#apane"))return;
-  $("#atabs").innerHTML=["Orders","Offers","Products","Settings"].map(t=>`<button class="chip ${t===tab?"on":""}" data-tab="${t}">${t}</button>`).join("");
+  const u=typeof me==="function"?me():null;
+  if(!canAdmin(u)){$("#aside").innerHTML="";$("#adminTitle").textContent="Sign in required";$("#adminSub").textContent="";
+    $("#apane").innerHTML=`<div class="panel"><b>Sign in required</b><p class="muted">Please sign in to continue.</p>
+    <a class="btn" href="/account" style="display:inline-block;text-align:center">Go to sign in</a></div>`;return}
+  const staff=isStaffUser(u)&&!isOwnerUser(u);
+  renderSidebar();
+  if(knownOrders===null)knownOrders=new Set(records.map(r=>r.no));
   let h="";
-  if(tab==="Orders"){const o=records.filter(r=>r.type==="Order"&&r.status!=="Cancelled");
-    h=`<div class="kpis"><div><b>${records.length}</b>Requests</div><div><b>${o.length}</b>Orders</div><div><b>${money(o.reduce((s,r)=>s+r.total,0))}</b>Order value</div></div>`+
-    (records.length?records.map((r,i)=>`<div class="panel acard"><b>${esc(r.no)} · ${esc(r.type)}</b> ${r.total?`<span class="price">${money(r.total)}</span>`:""}<p class="muted" style="overflow-wrap:anywhere">${esc(r.customer)} ${esc(r.phone)} · ${esc(r.date)}<br>${esc(r.detail)}</p><select data-status="${i}" aria-label="Status of ${esc(r.no)}" style="margin-top:10px">${opts(FLOW,r.status)}</select></div>`).join(""):'<p class="muted">No orders yet. Place a test order from the shop.</p>')}
-  if(tab==="Offers"){const e=A.offers.find(o=>o.id===editing)||{title:"",pct:10,cat:"All",start:"",end:""};
-    h=`<form class="panel acard" id="offerForm"><b>${editing?"Edit offer":"New offer"}</b>
-    <label>Name<input name="title" required maxlength="50" value="${esc(e.title)}" placeholder="Black Friday"></label>
-    <div class="two"><label>Discount %<input name="pct" type="number" min="1" max="90" required value="${e.pct}"></label><label>Applies to<select name="cat">${opts(["All",...allCats()],e.cat)}</select></label></div>
-    <div class="two"><label>Starts<input name="start" type="datetime-local" required value="${e.start}"></label><label>Ends<input name="end" type="datetime-local" required value="${e.end}"></label></div>
-    <button class="btn">Save offer</button></form><div class="list">`+
-    (A.offers.map(o=>`<div class="row" style="flex-wrap:wrap"><span class="grow"><b>${esc(o.title)}</b><span class="muted">${o.pct}% off ${esc(o.cat)} · ${state(o)}<br>${o.start.replace("T"," ")} to ${o.end.replace("T"," ")}</span></span><button class="mini" data-oedit="${o.id}">Edit</button><button class="mini" data-otoggle="${o.id}">${o.on?"Turn off":"Turn on"}</button><button class="mini" data-odel="${o.id}">Delete</button></div>`).join("")||'<p class="row muted">No offers. Add one above.</p>')+'</div>'}
-  if(tab==="Products"){h=`<form class="panel acard" id="prodForm"><b>Add a product</b><label>Name<input name="name" required maxlength="80"></label><div class="two"><label>Price (Rs.)<input name="price" type="number" min="1" required></label><label>Category<select name="cat">${opts(allCats().filter(c=>c!=="Grade Packs"))}</select></label></div><button class="btn">Add product</button></form>
+  if(tab==="Dashboard"){const t=todayKey(),month=t.slice(0,7);
+    const monthRev=revOrders().filter(r=>recDay(r).slice(0,7)===month).reduce((s,r)=>s+(+r.total||0),0);
+    const todayOrders=records.filter(r=>isOrder(r)&&recDay(r)===t&&r.status!=="Cancelled");
+    const aov=revOrders().length?Math.round(revOrders().reduce((s,r)=>s+(+r.total||0),0)/revOrders().length):0;
+    const prT=profitOn(t),prM=profitOn("month"),low=lowList(),tm=deliveriesOn(1),pend=records.filter(isPending);
+    const days=[...Array(7)].map((_,i)=>{const off=i-6,d=new Date();d.setDate(d.getDate()+off);
+      return{label:d.toLocaleDateString("en-GB",{weekday:"short"}),rev:revenueOn(todayKey(off))}});
+    const max=Math.max(1,...days.map(d=>d.rev)),top=topProducts();
+    const kpi=(label,val,sub,go)=>`<button class="k" ${go?`data-gotab="${go}"`:""}><small>${label}</small><b>${val}</b><span>${sub}</span></button>`;
+    h=`<div class="kpi4">
+      ${kpi("Revenue today",money(revenueOn(t)),todayOrders.length+" order(s) today","Orders")}
+      ${kpi("Profit today",money(prT.profit),prT.unknown?"some items: no cost set":"after item costs")}
+      ${kpi("Pending orders",pend.length,"waiting to confirm","Orders")}
+      ${kpi("Deliveries today",deliveriesOn(0).length,"to go out","Deliveries")}
+      ${kpi("Deliveries tomorrow",tm.length,"plan the route","Deliveries")}
+      ${kpi("Low stock",low.length,"at or below "+lowAt()+" units","Inventory")}
+      ${kpi("Products",P.length,tracked().reduce((s,p)=>s+stockOf(p.id),0)+" units tracked · "+tracked().length+" tracked","Inventory")}
+      ${kpi("Revenue this month",money(monthRev),"profit "+money(prM.profit)+(prM.unknown?" (partial costs)":"")+" · avg order "+money(aov))}
+      </div>
+      <p class="muted" style="margin:-6px 0 14px">Revenue = confirmed+ orders (Confirmed → Delivered), excluding cancelled. Profit = revenue items minus cost price; items without a cost price are flagged, not guessed.</p>
+      <div class="dashgrid">
+      <div class="panel"><h3>Revenue — last 7 days</h3><div class="chart">${days.map(d=>
+        `<div class="col"><b>${d.rev?Math.round(d.rev/100)/10+"k":""}</b><div class="bar" style="height:${Math.max(3,Math.round(d.rev/max*100))}%"></div><small>${d.label}</small></div>`).join("")}</div></div>
+      <div class="panel"><h3>Daily summary</h3><pre style="white-space:pre-wrap;font:inherit;font-size:14px;margin:0 0 12px">${esc(dailySummary())}</pre>
+        <button class="mini" id="copySummary">Copy summary</button>
+        <a class="mini" href="${waLink(A.notifyWhats||"0766060946",dailySummary())}" target="_blank" rel="noopener">WhatsApp summary</a>
+        <p class="muted">Automatic 9 pm sending needs a server schedule (later); this sends with one tap now.</p></div>
+      <div class="panel"><h3>Deliveries tomorrow (${tm.length})</h3>${tm.length?tm.map(r=>
+        `<div class="minirow"><span><b>${esc(r.customer)}</b> · ${esc(areaOf(r))}<br><span class="muted">${esc(itemsSummary(r))}</span></span><b>${money(r.total)}</b></div>`).join("")
+        :'<p class="muted">No deliveries scheduled tomorrow.</p>'}<button class="mini" data-gotab="Deliveries" style="margin-top:10px">Open route list</button></div>
+      <div class="panel"><h3>Pending orders (${pend.length})</h3>${pend.length?pend.slice(0,6).map(r=>
+        `<div class="minirow"><span><b>${esc(r.no)}</b> ${esc(r.customer)}<br><span class="muted">${esc(itemsSummary(r))}</span></span><b>${money(r.total)}</b></div>`).join("")
+        :'<p class="muted">Nothing pending. 🎉</p>'}<button class="mini" data-gotab="Orders" style="margin-top:10px">Open orders</button></div>
+      <div class="panel"><h3>Low-stock alerts</h3>${low.length?low.slice(0,8).map(p=>
+        `<div class="minirow"><span>${esc(p.name)}</span><span class="badge2 ${stockOf(p.id)<=0?"b-out":"b-low"}">${stockOf(p.id)<=0?"Out of stock":stockOf(p.id)+" left"}</span></div>`).join("")
+        :'<p class="muted">No low-stock items (tracked products only).</p>'}<button class="mini" data-gotab="Inventory" style="margin-top:10px">Update stock</button></div>
+      <div class="panel"><h3>Top selling</h3>${top.length?top.map(([n,q])=>
+        `<div class="minirow"><span>${esc(n)}</span><b>×${q}</b></div>`).join(""):'<p class="muted">No sales yet.</p>'}</div>
+      </div>
+      <div class="panel"><h3 style="margin-top:0">Recent orders</h3>${records.filter(isOrder).slice(0,6).map(r=>
+        `<div class="minirow"><span><b>${esc(r.no)}</b> ${esc(r.customer)} ${statusBadge(r.status)}</span><b>${money(r.total)}</b></div>`).join("")||'<p class="muted">No orders yet.</p>'}</div>`}
+  if(tab==="Orders"){const F=[["All",r=>true],["Pending",isPending],["Confirmed",r=>isOrder(r)&&CONFIRMED.includes(r.status)&&r.status!=="Delivered"],
+      ["Delivery today",r=>deliveriesOn(0).includes(r)],["Delivery tomorrow",r=>deliveriesOn(1).includes(r)],
+      ["Completed",r=>r.status==="Delivered"],["Cancelled",r=>r.status==="Cancelled"],["Requests",r=>r.type!=="Order"]];
+    const counts=Object.fromEntries(F.map(([n,f])=>[n,records.filter(f).length]));
+    const fn=(F.find(([n])=>n===ofilter)||F[0])[1];
+    const list=records.map((r,i)=>[r,i]).filter(([r])=>fn(r)&&(!orderQ||(r.no+" "+r.customer+" "+r.phone).toLowerCase().includes(orderQ.toLowerCase())));
+    h=`<div class="ofilters">${F.map(([n])=>`<button data-ofilter="${n}" class="${n===ofilter?"on":""}">${n} (${counts[n]})</button>`).join("")}</div>
+      <input id="oq" type="search" placeholder="Search order no, customer, phone" value="${esc(orderQ)}" style="margin-bottom:12px" aria-label="Search orders">
+      ${list.length?list.map(([r,i])=>orderCard(r,i,staff)).join(""):'<p class="muted">No orders in this list.</p>'}`}
+  if(tab==="Deliveries"){const group=list=>{const g={};list.forEach(r=>{(g[areaOf(r)]=g[areaOf(r)]||[]).push(r)});return g};
+    const sec=(title,list)=>`<div class="panel" style="margin-bottom:14px"><h3 style="margin-top:0">${title} (${list.length}) · COD to collect ${money(list.reduce((s,r)=>s+(+r.total||0),0))}</h3>${
+      list.length?Object.entries(group(list)).map(([area,rs])=>`<b style="color:var(--gold)">${esc(area)}</b>`+rs.map(r=>
+        `<div class="minirow"><span><b>${esc(r.customer)}</b> · ${esc(r.phone)}<br><span class="muted">${esc(r.address||"")} · ${esc(itemsSummary(r))}</span></span>
+         <span style="text-align:right"><b>${money(r.total)}</b><br><button class="mini" data-delivered="${records.indexOf(r)}">Mark delivered</button></span></div>`).join("")).join("")
+      :'<p class="muted">No deliveries.</p>'}</div>`;
+    h=sec("Today — "+todayKey(0),deliveriesOn(0))+sec("Tomorrow — "+todayKey(1),deliveriesOn(1))+
+      `<button class="btn" id="printRoute" style="max-width:320px">Print route list</button>`}
+  if(tab==="Inventory"){h=`<div class="invtools">
+      <input id="iq" type="search" placeholder="Search product or SKU" value="${esc(invQ)}" aria-label="Search inventory">
+      <select id="ifilter" aria-label="Stock filter">${[["all","All products"],["tracked","Tracked"],["low","Low stock"],["out","Out of stock"],["untracked","Not tracked"]].map(([v,l])=>
+        `<option value="${v}" ${v===invFilter?"selected":""}>${l}</option>`).join("")}</select>
+      <select id="isort" aria-label="Sort inventory">${[["stock","Sort: lowest stock"],["name","Sort: name"],["price","Sort: price"]].map(([v,l])=>
+        `<option value="${v}" ${v===invSort?"selected":""}>${l}</option>`).join("")}</select></div>
+      <p class="muted">Products marked <b>Not tracked</b> have no stock count yet — enter a quantity and Save to start tracking. Out-of-stock tracked items cannot be added to cart.</p>
+      <div class="invhead"><span>Product</span><span>Category / price</span><span>Status</span><span>Stock on hand</span><span></span></div>
+      <div id="invlist"></div>
+      <div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Stock history</h3>${
+        (A.stockLog||[]).length?A.stockLog.slice(0,15).map(l=>`<div class="minirow"><span>${esc(l.name)}<br><span class="muted">${new Date(l.date).toLocaleString()} · ${esc(l.reason)}</span></span>
+        <b>${l.change>0?"+":""}${l.change} → ${l.qty}</b></div>`).join(""):'<p class="muted">No stock changes yet.</p>'}</div>`}
+  if(tab==="Products"){h=`<form class="panel acard" id="prodForm"><b>Add a product</b><label>Name<input name="name" required maxlength="80"></label>
+    <div class="two"><label>Price (Rs.)<input name="price" type="number" min="1" required></label><label>Category<select name="cat">${opts(allCats().filter(c=>c!=="Grade Packs"))}</select></label></div>
+    <div class="two"><label>Opening stock (blank = not tracked)<input name="stock" type="number" min="0"></label><label>SKU (optional)<input name="sku" maxlength="30"></label></div>
+    <div class="two"><label>Cost price (Rs., admin only)<input name="cost" type="number" min="0"></label><span></span></div>
+    <button class="btn">Add product</button></form>
     <input id="pq" type="search" placeholder="Find a product" value="${esc(pq)}" style="margin-bottom:12px" aria-label="Find a product"><div class="list" id="plist"></div>`}
-  if(tab==="Settings"){h=`<form class="panel" id="setForm"><label class="check"><input type="checkbox" name="firstOn" ${A.firstOn?"checked":""}>Offer a first-order discount</label><label>First-order discount %<input name="firstPct" type="number" min="1" max="90" required value="${A.firstPct}"></label><label class="check"><input type="checkbox" name="stack" ${A.stack?"checked":""}>Add it on top of sale offers</label><div class="two"><label>Delivery fee (Rs.)<input name="fee" type="number" min="0" required value="${A.fee}"></label><label>Free delivery over (Rs.)<input name="free" type="number" min="0" required value="${A.free}"></label></div><button class="btn">Save settings</button></form>`}
-  $("#apane").innerHTML=h;if(tab==="Products")renderPlist()}
+  if(tab==="Promotions"){const e=A.offers.find(o=>o.id===editing)||{title:"",desc:"",type:"discount",pct:10,code:"",cat:"All",pid:"",start:"",end:"",on:true};
+    h=`<form class="panel acard" id="offerForm"><b>${editing?"Edit promotion":"New promotion"}</b>
+    <label>Title<input name="title" required maxlength="60" value="${esc(e.title)}" placeholder="Back to School Sale"></label>
+    <label>Description<input name="desc" maxlength="120" value="${esc(e.desc||"")}" placeholder="Shown on the home banner"></label>
+    <div class="promo-type">${[["banner","Banner on home"],["discount","% discount"],["coupon","Coupon code"]].map(([v,l])=>
+      `<label class="check" style="border:1px solid var(--line);border-radius:14px;padding:12px"><input type="radio" name="type" value="${v}" ${(e.type||"discount")===v?"checked":""}>${l}</label>`).join("")}</div>
+    <div class="two"><label>Discount % (0 for banner only)<input name="pct" type="number" min="0" max="90" value="${e.pct}"></label>
+    <label>Coupon code (coupon type)<input name="code" maxlength="24" value="${esc(e.code||"")}" placeholder="SCHOOL10" style="text-transform:uppercase"></label></div>
+    <div class="two"><label>Applies to category<select name="cat">${opts(["All",...allCats()],e.cat)}</select></label>
+    <label>Or single product (optional)<select name="pid"><option value="">— whole category —</option>${P.map(p=>
+      `<option value="${p.id}" ${+e.pid===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></label></div>
+    <div class="two"><label>Starts<input name="start" type="datetime-local" required value="${e.start}"></label><label>Ends<input name="end" type="datetime-local" required value="${e.end}"></label></div>
+    <button class="btn">Save promotion</button></form>
+    <p class="muted">Live promotions show on the home page. Coupon codes work at checkout (once per signed-in account) and are marked on the order. Welcome coupon SHAWELCOME${A.welcomePct||10} is managed in Settings.</p>
+    <div class="list">${A.offers.map(o=>`<div class="row" style="flex-wrap:wrap"><span class="grow"><b>${esc(o.title)}</b>
+      <span class="badge2 ${state(o)==="live"?"b-in":state(o)==="upcoming"?"b-pend":"b-unt"}">${state(o)}</span>
+      <span class="muted">${o.type||"discount"}${+o.pct?" · "+o.pct+"% off":""}${o.code?" · code "+esc(String(o.code).toUpperCase()):""} · ${o.pid?"one product":esc(o.cat)}<br>
+      ${String(o.start).replace("T"," ")} to ${String(o.end).replace("T"," ")}</span></span>
+      <button class="mini" data-oedit="${o.id}">Edit</button><button class="mini" data-otoggle="${o.id}">${o.on?"Turn off":"Turn on"}</button>
+      <button class="mini" data-odel="${o.id}">Delete</button></div>`).join("")||'<p class="row muted">No promotions yet.</p>'}</div>`}
+  if(tab==="Customers"){const list=typeof users==="function"?users():[];
+    const agg={};records.filter(isOrder).forEach(r=>{const k=digits(r.phone)||r.customer;
+      agg[k]=agg[k]||{name:r.customer,phone:r.phone,count:0,spend:0,last:""};
+      agg[k].count++;if(r.status!=="Cancelled")agg[k].spend+=+r.total||0;
+      if(recDay(r)>agg[k].last)agg[k].last=recDay(r)});
+    const carts=list.filter(x=>x.cartSnapshot&&Object.keys(x.cartSnapshot.items||{}).length);
+    h=`<div class="kpis"><div><b>${list.length}</b>Accounts</div><div><b>${Object.keys(agg).length}</b>Ordering customers</div>
+      <div><b>${list.reduce((s,x)=>s+(x.points||0),0)}</b>Points given</div></div>
+      <h3>Customer history</h3><div class="list">${Object.values(agg).sort((a,b)=>b.spend-a.spend).map(c=>
+        `<div class="row" style="flex-wrap:wrap"><span class="grow"><b>${esc(c.name)}</b> ${c.count>=2?'<span class="badge2 b-conf">Repeat</span>':""}
+        <span class="muted">${esc(c.phone)} · ${c.count} order(s) · spent ${money(c.spend)} · last ${esc(c.last||"—")}</span></span>
+        <button class="mini" data-customer="${esc(c.phone)}">View orders</button></div>`).join("")||'<p class="row muted">No orders yet.</p>'}</div>
+      <h3>Saved carts (not ordered yet)</h3><div class="list">${carts.map(x=>{const items=Object.entries(x.cartSnapshot.items)
+          .map(([k,q])=>{const it=item(k);return it&&it.name?it.name+" ×"+q:null}).filter(Boolean).join(", ");
+        return `<div class="row" style="flex-wrap:wrap"><span class="grow"><b>${esc(x.name)}</b>
+        <span class="muted">${esc(x.phone)} · ${money(x.cartSnapshot.value||0)} · ${new Date(x.cartSnapshot.at).toLocaleString()}<br>${esc(items)}</span></span>
+        <a class="wabtn" href="${waLink(x.phone,"Hello "+x.name+", this is SHA HUB. You left some items in your cart — shall we pack them for you?")}" target="_blank" rel="noopener">WhatsApp reminder</a></div>`}).join("")
+        ||'<p class="row muted">No saved carts. Signed-in customers’ carts appear here automatically.</p>'}</div>
+      <h3>Accounts</h3>${list.length?list.map(x=>`<div class="panel acard"><b>${esc(x.name)}</b> ${x.role==="admin"?'<span class="price">Admin</span>':""}
+        <p class="muted">${esc(x.email)} · ${esc(x.phone)} · ${x.points||0} points<br>
+        Coupons: ${(x.coupons||[]).map(c=>esc(c.code)+(c.used?" (used)":"")).join(", ")||"none"}</p></div>`).join("")
+        :'<p class="muted">No accounts yet.</p>'}`}
+  if(tab==="Reviews"){const list=reviews();
+    h=list.length?list.map((r,i)=>`<div class="panel acard"><b>${"★".repeat(r.rating||5)}${"☆".repeat(5-(r.rating||5))}</b>
+      <span class="badge2 ${r.status==="approved"?"b-in":r.status==="rejected"?"b-out":"b-pend"}">${esc(r.status)}</span>
+      <p>${esc(r.text)}</p><p class="muted">— ${esc(r.name)}${r.product?" · "+esc(r.product):""} · ${esc(r.date||"")}</p>
+      ${r.status!=="approved"?`<button class="mini" data-revok="${i}">Approve</button>`:""}
+      ${r.status!=="rejected"?`<button class="mini" data-revno="${i}">Reject</button>`:""}</div>`).join("")
+      :'<p class="muted">No reviews yet. Signed-in customers can leave one from their account page.</p>'}
+  if(tab==="Settings"){h=`<form class="panel" id="setForm">
+    <label class="check"><input type="checkbox" name="firstOn" ${A.firstOn?"checked":""}>Offer a first-order discount</label>
+    <label>First-order discount %<input name="firstPct" type="number" min="1" max="90" required value="${A.firstPct}"></label>
+    <label class="check"><input type="checkbox" name="stack" ${A.stack?"checked":""}>Add it on top of sale offers</label>
+    <label class="check"><input type="checkbox" name="welcomeOn" ${A.welcomeOn===false?"":"checked"}>Give welcome coupon to new accounts</label>
+    <label>Welcome coupon %<input name="welcomePct" type="number" min="1" max="90" value="${A.welcomePct||10}"></label>
+    <div class="two"><label>Delivery fee (Rs.)<input name="fee" type="number" min="0" required value="${A.fee}"></label>
+    <label>Free delivery over (Rs.)<input name="free" type="number" min="0" required value="${A.free}"></label></div>
+    <label>Low-stock alert at (units)<input name="lowStock" type="number" min="0" value="${lowAt()}"></label>
+    <h3>Order notifications</h3>
+    <div class="two"><label>Notification email<input name="notifyEmail" type="email" value="${esc(A.notifyEmail||"")}" placeholder="owner@example.com"></label>
+    <label>Notification WhatsApp<input name="notifyWhats" type="tel" value="${esc(A.notifyWhats||"")}" placeholder="076 606 0946"></label></div>
+    <label class="check"><input type="checkbox" name="notifySound" ${A.notifySound?"checked":""}>Play a sound for new orders in admin</label>
+    <button type="button" class="mini" id="notifyPerm">Enable browser notifications</button>
+    <p class="muted">New orders alert here in admin (badge + optional sound/browser notification) while admin is open.
+    Instant WhatsApp/email push to a closed phone needs a server (Cloud Functions) — planned later; the addresses above are stored ready for it.</p>
+    <h3>Staff accounts</h3>
+    <label>Staff emails (one per line)<textarea name="staffEmails" rows="3" placeholder="staff@example.com">${esc((A.staffEmails||[]).join("\n"))}</textarea></label>
+    <p class="muted">Staff sign in normally and see Orders, Deliveries and Inventory (stock update) only — no prices/cost, profit, promotions or settings.
+    Server-side enforcement also needs the updated Firestore rules published in the Firebase console.</p>
+    <button class="btn">Save settings</button></form>`}
+  $("#apane").innerHTML=h;
+  if(tab==="Inventory")renderInvList(staff);
+  if(tab==="Products")renderPlist();
+  const cs=$("#copySummary");if(cs)cs.onclick=async()=>{try{await navigator.clipboard.writeText(dailySummary());toast("Summary copied")}catch{toast("Copy not available here")}};
+  const pr=$("#printRoute");if(pr)pr.onclick=()=>{let area=$("#printArea");
+    if(!area){area=document.createElement("div");area.id="printArea";document.body.appendChild(area)}
+    const sec=(t,list)=>`<h2>${t} (${list.length})</h2>`+(list.map(r=>
+      `<p><b>${esc(r.customer)}</b> · ${esc(r.phone)} · ${esc(areaOf(r))}<br>${esc(r.address||"")}<br>${esc(itemsSummary(r))} — <b>${money(r.total)}</b></p>`).join("")||"<p>None</p>");
+    area.innerHTML=`<div class="invoice"><h1>SHA HUB delivery route list</h1>${sec("Today "+todayKey(0),deliveriesOn(0))}${sec("Tomorrow "+todayKey(1),deliveriesOn(1))}</div>`;
+    window.print()};
+  const np=$("#notifyPerm");if(np)np.onclick=async()=>{if(!window.Notification)return toast("Notifications not supported here");
+    const r=await Notification.requestPermission();toast(r==="granted"?"Browser notifications on":"Notifications not enabled")}}
+function renderInvList(staff){const el=$("#invlist");if(!el)return;
+  let l=P.filter(p=>(p.name+" "+p.cat+" "+(A.sku[p.id]||"")).toLowerCase().includes(invQ.toLowerCase()));
+  l=l.filter(p=>{const st=stockOf(p.id);return invFilter==="all"?true:invFilter==="tracked"?st!==null:
+    invFilter==="untracked"?st===null:invFilter==="out"?st===0:st!==null&&st<=lowAt()});
+  l.sort((a,b)=>invSort==="name"?a.name.localeCompare(b.name):invSort==="price"?a.price-b.price:
+    (stockOf(a.id)??9999)-(stockOf(b.id)??9999));
+  el.innerHTML=l.map(p=>{const st=stockOf(p.id),c=costOf(p.id);
+    const margin=c!==null&&p.price?Math.round((p.price-c)/p.price*100):null;
+    return `<div class="invrow"><div class="c-name"><span class="pname">${p.icon} ${esc(p.name)}</span>
+      <div class="psub">${A.sku[p.id]?"SKU "+esc(A.sku[p.id])+" · ":""}${esc(p.cat)}${A.hidden.includes(p.id)?" · hidden":""}</div></div>
+    <div class="c-meta">${staff?"":money(p.price)+(c!==null?`<br><span class="psub">cost ${money(c)} · margin ${margin}%</span>`:'<br><span class="psub">no cost set</span>')}</div>
+    <div class="c-badge"><span class="badge2 ${st===null?"b-unt":st<=0?"b-out":st<=lowAt()?"b-low":"b-in"}">${
+      st===null?"Not tracked":st<=0?"Out of stock":st<=lowAt()?"Low stock":"In stock"}</span></div>
+    <div class="c-ctl stockctl"><button data-stockdelta="${p.id}:-1" aria-label="Remove one">−</button>
+      <input type="number" min="0" value="${st===null?"":st}" placeholder="—" data-stockinput="${p.id}" aria-label="Stock of ${esc(p.name)}">
+      <button data-stockdelta="${p.id}:1" aria-label="Add one">+</button>
+      <button class="save" data-stocksave="${p.id}">Save</button></div>
+    <div>${staff?"":`<label class="psub">Cost<input type="number" min="0" value="${c===null?"":c}" data-cost="${p.id}" style="width:90px;padding:8px" aria-label="Cost of ${esc(p.name)}"></label>`}</div>
+    </div>`}).join("")||'<p class="muted">No products match.</p>'}
 function renderPlist(){const l=P.filter(p=>p.name.toLowerCase().includes(pq.toLowerCase()));
-  $("#plist").innerHTML=l.map(p=>`<div class="row prow"><span class="grow">${esc(p.name)}<br><span class="muted">${esc(p.cat)}${A.hidden.includes(p.id)?" · hidden":""}</span></span><input type="number" min="1" value="${p.price}" data-price="${p.id}" aria-label="Price of ${esc(p.name)}"><button class="mini" data-hide="${p.id}">${A.hidden.includes(p.id)?"Show":"Hide"}</button></div>`).join("")||'<p class="row muted">No products found.</p>'}
+  $("#plist").innerHTML=l.map(p=>`<div class="row prow"><span class="grow">${esc(p.name)}<br><span class="muted">${esc(p.cat)}${A.sku[p.id]?" · SKU "+esc(A.sku[p.id]):""} · stock ${stockOf(p.id)===null?"not tracked":stockOf(p.id)}${A.hidden.includes(p.id)?" · hidden":""}</span></span><input type="number" min="1" value="${p.price}" data-price="${p.id}" aria-label="Price of ${esc(p.name)}"><button class="mini" data-hide="${p.id}">${A.hidden.includes(p.id)?"Show":"Hide"}</button></div>`).join("")||'<p class="row muted">No products found.</p>'}
 function adminClick(d){
-  if(d.tab){tab=d.tab;editing=null;renderAdmin()}
+  if(d.tab){tab=d.tab;editing=null;renderAdmin();scrollTo(0,0)}
+  if(d.gotab){tab=d.gotab;if(tab==="Orders"&&d.gotab==="Orders")ofilter="All";renderAdmin();scrollTo(0,0)}
+  if(d.ofilter){ofilter=d.ofilter;renderAdmin()}
+  if(d.customer){tab="Orders";ofilter="All";orderQ=d.customer;renderAdmin();scrollTo(0,0)}
   if(d.oedit){editing=+d.oedit;renderAdmin();scrollTo(0,0)}
   if(d.otoggle){const o=A.offers.find(o=>o.id===+d.otoggle);o.on=!o.on;saveA();renderAdmin()}
-  if(d.odel&&confirm("Delete this offer?")){A.offers=A.offers.filter(o=>o.id!==+d.odel);editing=null;saveA();renderAdmin()}
-  if(d.hide){const i=+d.hide;A.hidden=A.hidden.includes(i)?A.hidden.filter(x=>x!==i):[...A.hidden,i];saveA();renderPlist()}}
+  if(d.odel&&confirm("Delete this promotion?")){A.offers=A.offers.filter(o=>o.id!==+d.odel);editing=null;saveA();renderAdmin()}
+  if(d.hide){const i=+d.hide;A.hidden=A.hidden.includes(i)?A.hidden.filter(x=>x!==i):[...A.hidden,i];saveA();renderPlist()}
+  if(d.stockdelta){const[id,delta]=d.stockdelta.split(":").map(Number),st=stockOf(id);
+    if(st===null){if(delta>0){setStock(id,1,"Stock count started");saveA();renderAdmin()}else toast("Set a stock quantity first")}
+    else{setStock(id,st+delta,"Manual adjustment");saveA();renderAdmin()}}
+  if(d.stocksave){const id=+d.stocksave,inp=document.querySelector(`[data-stockinput="${id}"]`);
+    if(!inp||inp.value==="")return toast("Enter a stock quantity");
+    setStock(id,+inp.value,"Stock count");saveA();renderAdmin();toast("Stock saved")}
+  if(d.invoice!==undefined&&d.invoice!==null&&d.invoice!=="")printInvoice(records[+d.invoice]);
+  if(d.delivered!==undefined&&d.delivered!==null&&d.delivered!==""){const r=records[+d.delivered];
+    r.status="Delivered";save();window.__shaOnStatus?.(r);renderAdmin();toast(r.no+" delivered")}
+  if(d.convert!==undefined&&d.convert!==null&&d.convert!==""){const q=records[+d.convert];
+    const amt=prompt("Order total (Rs.) for "+q.customer+" — "+itemsSummary(q),q.total||"");
+    if(amt===null)return;const total=Math.round(+amt);if(!(total>0))return toast("Enter a valid total");
+    const r=record("Order",q.customer,q.phone,total,itemsSummary(q)+" · from "+q.no,
+      {fulfil:"pickup",address:"",deliveryDate:"",pay:"Cash (COD)",itemsDetail:q.itemsDetail||[],convertedFrom:q.no});
+    q.convertedTo=r.no;q.status="Confirmed";save();window.__shaOnStatus?.(q);
+    tab="Orders";ofilter="Pending";renderAdmin();toast("Order created: "+r.no)}
+  if(d.revok!==undefined&&d.revok!==null&&d.revok!==""){const l=reviews();l[+d.revok].status="approved";
+    saveReviews(l);window.__shaOnReviewStatus?.(l[+d.revok]);renderAdmin();renderReviews();toast("Review approved")}
+  if(d.revno!==undefined&&d.revno!==null&&d.revno!==""){const l=reviews();l[+d.revno].status="rejected";
+    saveReviews(l);window.__shaOnReviewStatus?.(l[+d.revno]);renderAdmin();renderReviews();toast("Review rejected")}}
 $("#v-admin").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
   if(e.target.id==="offerForm"){if(new Date(f.end)<=new Date(f.start))return toast("End must be after start");
-    const o={...f,title:f.title.trim(),pct:+f.pct,id:editing||Date.now(),on:A.offers.find(o=>o.id===editing)?.on??true};
+    if(f.type==="coupon"&&!String(f.code||"").trim())return toast("Enter a coupon code");
+    const o={...f,title:f.title.trim(),desc:(f.desc||"").trim(),type:f.type||"discount",
+      pct:Math.min(90,Math.max(0,+f.pct||0)),code:String(f.code||"").trim().toUpperCase(),
+      pid:f.pid?+f.pid:"",id:editing||Date.now(),on:A.offers.find(o=>o.id===editing)?.on??true};
     A.offers=editing?A.offers.map(x=>x.id===editing?o:x):[...A.offers,o];editing=null}
-  if(e.target.id==="prodForm"){const c=f.cat;A.added=[...A.added,{id:Date.now(),name:f.name.trim(),cat:c,price:+f.price,icon:ICONS[c]}]}
-  if(e.target.id==="setForm")Object.assign(A,{firstOn:!!f.firstOn,stack:!!f.stack,firstPct:+f.firstPct,fee:+f.fee,free:+f.free});
+  if(e.target.id==="prodForm"){const c=f.cat,id=Date.now();
+    A.added=[...A.added,{id,name:f.name.trim(),cat:c,price:+f.price,icon:ICONS[c],sku:(f.sku||"").trim()}];
+    if(f.sku)A.sku[id]=f.sku.trim();A.cost=A.cost||{};if(f.cost!=="")A.cost[id]=+f.cost;
+    applyAdmin();if(f.stock!=="")setStock(id,+f.stock,"Opening stock")}
+  if(e.target.id==="setForm")Object.assign(A,{firstOn:!!f.firstOn,stack:!!f.stack,firstPct:+f.firstPct,
+    fee:+f.fee,free:+f.free,welcomeOn:!!f.welcomeOn,welcomePct:Math.min(90,Math.max(1,+f.welcomePct||10)),
+    lowStock:Math.max(0,+f.lowStock||0),notifyEmail:(f.notifyEmail||"").trim(),notifyWhats:(f.notifyWhats||"").trim(),
+    notifySound:!!f.notifySound,staffEmails:String(f.staffEmails||"").split(/\s+/).map(x=>x.trim().toLowerCase()).filter(Boolean)});
   saveA();renderAdmin();toast("Saved")});
 $("#v-admin").addEventListener("change",e=>{const d=e.target.dataset;
-  if(d.status){records[d.status].status=e.target.value;save();renderAdmin();window.__shaOnStatus?.(records[d.status]);toast("Status updated")}
-  if(d.price){const v=Math.round(+e.target.value);if(v>0){A.prices[d.price]=v;saveA();toast("Price saved")}else renderPlist()}});
-$("#v-admin").addEventListener("input",e=>{if(e.target.id==="pq"){pq=e.target.value;renderPlist()}});
+  if(d.status!==undefined&&d.status!==""){const r=records[+d.status],old=r.status;r.status=e.target.value;
+    if(r.status==="Cancelled"&&r.stockDecremented&&!r.stockRestored){(r.itemsDetail||[]).forEach(x=>{
+      if(x.id&&stockOf(x.id)!==null)setStock(x.id,stockOf(x.id)+x.q,"Restocked — "+r.no+" cancelled")});
+      r.stockRestored=true;saveA()}
+    save();renderAdmin();window.__shaOnStatus?.(r);toast("Status updated")}
+  if(d.price){const v=Math.round(+e.target.value);if(v>0){A.prices[d.price]=v;saveA();toast("Price saved")}else renderPlist()}
+  if(d.cost!==undefined&&d.cost!==""){A.cost=A.cost||{};const v=e.target.value;
+    if(v==="")delete A.cost[d.cost];else A.cost[d.cost]=Math.max(0,+v);saveA();renderAdmin();toast("Cost saved")}
+  if(e.target.id==="ifilter"){invFilter=e.target.value;renderAdmin()}
+  if(e.target.id==="isort"){invSort=e.target.value;renderAdmin()}});
+$("#v-admin").addEventListener("input",e=>{
+  if(e.target.id==="pq"){pq=e.target.value;renderPlist()}
+  if(e.target.id==="iq"){invQ=e.target.value;const u=me();renderInvList(isStaffUser(u)&&!isOwnerUser(u))}
+  if(e.target.id==="oq"){orderQ=e.target.value;const pos=e.target.selectionStart;renderAdmin();
+    const nq=$("#oq");if(nq){nq.focus();nq.setSelectionRange(pos,pos)}}});
+
 /* promotions with countdown: real end dates, nothing resets */
 let sig="";
 function renderPromos(){const l=A.offers.filter(o=>["live","upcoming"].includes(state(o))).sort((a,b)=>(state(a)==="live"?0:1)-(state(b)==="live"?0:1)||a.start.localeCompare(b.start));
   const d=o=>new Date(o).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
-  $("#promos").innerHTML=l.map(o=>`<a class="promo" href="/shop" data-promo="${o.id}"><div class="pct">${o.pct}% off</div><h3>${esc(o.title)}</h3><div class="muted">${o.cat==="All"?"All items":esc(o.cat)} · valid ${d(o.start)} to ${d(o.end)}</div><div class="muted" style="margin-top:10px">${state(o)==="live"?"Ends in":"Starts in"}</div><div class="cd" data-to="${state(o)==="live"?o.end:o.start}"></div></a>`).join("");
+  $("#promos").innerHTML=l.map(o=>`<a class="promo" href="/shop" data-promo="${o.id}">${+o.pct?`<div class="pct">${o.pct}% off</div>`:""}<h3>${esc(o.title)}</h3>${o.desc?`<div>${esc(o.desc)}</div>`:""}<div class="muted">${o.type==="coupon"&&o.code?"Use code <b>"+esc(String(o.code).toUpperCase())+"</b> at checkout · ":o.pid?"Selected item · ":o.cat==="All"?"All items":esc(o.cat)+" · "}valid ${d(o.start)} to ${d(o.end)}</div><div class="muted" style="margin-top:10px">${state(o)==="live"?"Ends in":"Starts in"}</div><div class="cd" data-to="${state(o)==="live"?o.end:o.start}"></div></a>`).join("");
   sig=A.offers.map(state).join();tick()}
 function tick(){$$(".cd").forEach(c=>{let t=Math.max(0,Math.floor((new Date(c.dataset.to)-Date.now())/1000));
   c.innerHTML=[[t/86400,"days"],[t%86400/3600,"hours"],[t%3600/60,"mins"],[t%60,"secs"]].map(([v,l])=>`<span><b>${String(Math.floor(v)).padStart(2,"0")}</b>${l}</span>`).join("")})}
@@ -650,7 +1069,15 @@ submit("#checkout",f=>{const{items,total,sale,first,coupon}=totals();if(!items.l
   if(digits(f.phone).length!==9)return bad("Please enter a valid Sri Lankan phone number (e.g. 076 606 0946).");
   if(f.fulfil==="delivery"&&!f.address.trim())return bad("Please enter the delivery address.");
   if(err)err.textContent="";
-  const r=record("Order",f.name,f.phone,total,[items.map(x=>x.name+" ×"+x.q).join(", "),f.fulfil,f.address,f.date,f.pay,f.gift&&"Gift: "+f.gift,f.notes&&"Notes: "+f.notes,(window.__me&&window.__me())?"Account order":"Guest order",$("#covering").checked&&"Covering + stickers",sale&&"Sale discount "+money(sale),first&&"First-order discount "+money(first),coupon&&"Coupon discount "+money(coupon)].filter(Boolean).join(" · "));
+  const promoCode=(localStorage.getItem("sha_coupon")||"").toUpperCase(),promo=promoCoupon(promoCode);
+  const r=record("Order",f.name,f.phone,total,[items.map(x=>x.name+" ×"+x.q).join(", "),f.fulfil,f.address,f.date,f.pay,f.gift&&"Gift: "+f.gift,f.notes&&"Notes: "+f.notes,(window.__me&&window.__me())?"Account order":"Guest order",$("#covering").checked&&"Covering + stickers",sale&&"Sale discount "+money(sale),first&&"First-order discount "+money(first),coupon&&"Coupon "+(promo?promoCode+" ":"")+"discount "+money(coupon)].filter(Boolean).join(" · "),
+    {fulfil:f.fulfil,address:f.address||"",deliveryDate:f.date||"",pay:f.pay,guest:!(window.__me&&window.__me()),
+     itemsDetail:items.map(x=>({id:x.id||null,k:x.k,name:x.name,q:x.q,price:x.price})),couponCode:coupon?promoCode:""});
+  let stockChanged=false;
+  items.forEach(x=>{if(x.id&&stockOf(x.id)!==null){setStock(x.id,stockOf(x.id)-x.q,"Order "+r.no);stockChanged=true}});
+  if(stockChanged){r.stockDecremented=true;saveA()}
+  if(promo&&coupon&&typeof me==="function"&&me()){const list=users(),u=list.find(y=>y.email===me().email);
+    if(u){u.usedPromos=[...new Set([...(u.usedPromos||[]),promoCode])];saveUsers(list)}localStorage.removeItem("sha_coupon")}
   cart={};save();setTimeout(()=>{renderCart();$("#fulfil").onchange()});$("#cart").close();return"Order received: "+r.no});
 submit("#quoteForm",f=>"Book list received: "+record("Book-list quote",f.name,f.phone,0,[f.grade,f.school,f.notes].filter(Boolean).join(" · ")).no);
 const printCalc=()=>{const t=(+$("#pages").value||0)*(+$("#copies").value||0)*$("#ptype").value+ +$("#bind").value;$("#printTotal").textContent=money(t);return t};
@@ -688,9 +1115,13 @@ async function hashPw(salt,pw){try{const b=await crypto.subtle.digest("SHA-256",
   for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return"f"+h.toString(16)}}
 const salt=()=>Math.random().toString(36).slice(2,10);
 window.__couponDiscount=function(base){const code=(localStorage.getItem("sha_coupon")||"").toUpperCase();if(!code||base<=0)return 0;
+  const promo=promoCoupon(code);
+  if(promo)return promoCouponUsed(code)?0:Math.min(base,Math.round(base*promo.pct/100));
   const u=me();if(!u)return 0;const c=(u.coupons||[]).find(c=>c.code===code&&!c.used);if(!c)return 0;
   return Math.min(base,Math.round(base*c.pct/100))};
 function appliedCoupon(){const code=(localStorage.getItem("sha_coupon")||"").toUpperCase(),u=me();
+  const promo=promoCoupon(code);
+  if(promo&&!promoCouponUsed(code))return{code,pct:promo.pct,promo:true};
   return u?(u.coupons||[]).find(c=>c.code===code&&!c.used):null}
 async function doSignOut(){
   try{await window.__shaOnSignOut?.()}catch(e){}
@@ -782,8 +1213,19 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
      <span class="price">${money(o.total)}</span><p class="muted">${esc(o.date)} · ${esc(o.summary||"")}</p>
      <button class="mini" data-reorder="${i}">Reorder</button></div>`).join("")
      :'<p class="muted">No orders yet on this account.</p>'}
+   <h2>Leave a review</h2><form class="panel" id="reviewForm">
+     <label>Product (optional)<select name="product"><option value="">SHA HUB shop</option>${P.slice(0,60).map(p=>`<option>${esc(p.name)}</option>`).join("")}</select></label>
+     <label>Rating<select name="rating"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select></label>
+     <label>Your review<textarea name="text" rows="3" required maxlength="400" placeholder="How was your experience?"></textarea></label>
+     <button class="btn">Submit review</button>
+     <p class="muted">Reviews appear on the home page after shop approval.</p></form>
    <p class="muted" style="margin-top:16px">Thanks for shopping with SHA HUB.</p>`;
   bindSignOut();
+  const rf=$("#reviewForm");if(rf)rf.onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+    const r={id:Date.now()+"-"+Math.random().toString(36).slice(2,6),name:u.name,email:u.email,product:f.product||"",
+      rating:+f.rating||5,text:f.text.trim(),status:"pending",date:new Date().toLocaleDateString("en-GB")};
+    if(!r.text)return;saveReviews([r,...reviews()]);window.__shaOnReview?.(r);
+    e.target.reset();toast("Thank you — review sent for approval")};
   $("#addrForm").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
     const list=users(),x=list.find(y=>y.email===u.email);x.addresses=[f.address.trim()];saveUsers(list);
     toast("Address saved");prefillCheckout()};
@@ -808,9 +1250,12 @@ renderCart=function(){_renderCart();const u=me(),note=$("#acctNote"),cn=$("#coup
     "You have a welcome coupon in your account — enter its code above.":"");
   const ci=$("#couponCode");if(ci&&!ci.value)ci.value=localStorage.getItem("sha_coupon")||""};
 $("#applyCoupon").onclick=()=>{const code=$("#couponCode").value.trim().toUpperCase();
-  if(!me())return toast("Sign in to use a coupon");
+  const promo=promoCoupon(code);
+  if(promo){if(promoCouponUsed(code))return toast("You have already used this coupon");
+    localStorage.setItem("sha_coupon",code);renderCart();return toast("Coupon applied: "+promo.pct+"% off")}
+  if(!me())return toast("Sign in to use an account coupon");
   const c=(me().coupons||[]).find(x=>x.code===code&&!x.used);
-  if(!c)return toast("Coupon not found or already used");
+  if(!c)return toast("Coupon not found, expired or already used");
   localStorage.setItem("sha_coupon",code);renderCart();toast("Coupon applied: "+c.pct+"% off")};
 /* wishlist hearts on products */
 const _renderShop=renderShop;
@@ -823,43 +1268,12 @@ renderShop=function(){_renderShop();const u=me(),wl=u?(u.wishlist||[]):[];
       x.wishlist=x.wishlist.includes(id)?x.wishlist.filter(i=>i!==id):[...x.wishlist,id];
       saveUsers(list);renderShop();toast("Wishlist updated")};
     card.appendChild(b)})};
-/* admin gate + customers tab + coupon settings */
-const _renderAdmin=renderAdmin;
-renderAdmin=function(){const u=me();
-  if(!isAdminUser(u)){$("#atabs").innerHTML="";
-    $("#apane").innerHTML=`<div class="panel"><b>Sign in required</b>
-      <p class="muted">Please sign in to continue.</p>
-      <a class="btn" href="/account" style="display:inline-block;text-align:center">Go to sign in</a></div>`;return}
-  if(tab==="Customers"){
-    $("#atabs").innerHTML=["Orders","Offers","Products","Customers","Settings"].map(t=>
-      `<button class="chip ${t===tab?"on":""}" data-tab="${t}">${t}</button>`).join("");
-    const list=users();
-    $("#apane").innerHTML=`<div class="kpis"><div><b>${list.length}</b>Accounts (this device)</div>
-      <div><b>${list.reduce((s,x)=>s+(x.points||0),0)}</b>Points given</div>
-      <div><b>${list.reduce((s,x)=>s+(x.coupons||[]).filter(c=>c.used).length,0)}</b>Coupons used</div></div>`+
-      (list.length?list.map(x=>`<div class="panel acard"><b>${esc(x.name)}</b> ${x.role==="admin"?'<span class="price">Admin</span>':""}
-        <p class="muted">${esc(x.email)} · ${esc(x.phone)} · ${x.points||0} points<br>
-        Coupons: ${(x.coupons||[]).map(c=>esc(c.code)+(c.used?" (used)":"")).join(", ")||"none"}</p></div>`).join("")
-        :'<p class="muted">No accounts yet.</p>');
-    return}
-  _renderAdmin();
-  const tabs=$("#atabs");
-  if(tabs&&![...tabs.children].some(b=>b.dataset.tab==="Customers")){
-    const b=document.createElement("button");b.className="chip";b.dataset.tab="Customers";
-    b.textContent="Customers";tabs.insertBefore(b,tabs.children[3]||null)}
-  if(tab==="Settings"){const f=$("#setForm");if(f&&!f.welcomePct){
-    const d=document.createElement("div");d.innerHTML=
-     `<label class="check"><input type="checkbox" name="welcomeOn" ${A.welcomeOn===false?"":"checked"}>Give welcome coupon to new accounts</label>
-      <label>Welcome coupon %<input name="welcomePct" type="number" min="1" max="90" value="${A.welcomePct||10}"></label>`;
-    f.insertBefore(d,f.querySelector("button"))}}};
-$("#v-admin").addEventListener("submit",e=>{if(e.target.id==="setForm"){
-  const f=Object.fromEntries(new FormData(e.target));
-  A.welcomeOn=!!f.welcomeOn;A.welcomePct=Math.min(90,Math.max(1,+f.welcomePct||10));
-  try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{}}});
+/* admin console lives in the first script; gate is inside renderAdmin */
 /* routing with account + admin gate (path URLs, see PATHS above) */
 const _route=route;
 route=function(sec){_route(sec);
   const v=curSection==="b2b"?"orders":curSection==="cart"?baseSection:curSection;
+  document.documentElement.classList.toggle("adminwide",v==="admin");
   if(v==="account")renderAccount();
   if(v==="admin")renderAdmin()};
 window.__shaGo=function(sec){if(!PATHS[sec])sec="home";
@@ -879,6 +1293,7 @@ $("#checkout").addEventListener("submit",e=>{const{items,total}=totals();if(!ite
     mine.unshift({no:rec?rec.no:"SHA order",phone:f.phone,total,summary,
       items:Object.fromEntries(items.map(x=>[x.k,x.q])),date:new Date().toLocaleString()});
     try{localStorage.setItem("sha_myorders",JSON.stringify(mine.slice(0,30)))}catch{}
+    if(u){const list0=users(),x0=list0.find(y=>y.email===u.email);if(x0){x0.cartSnapshot=null;saveUsers(list0)}}
     if(u){const list=users(),x=list.find(y=>y.email===u.email);
       x.points=(x.points||0)+Math.floor(total/100);
       if(c){const cc=(x.coupons||[]).find(y=>y.code===c.code);if(cc)cc.used=true;
@@ -901,7 +1316,11 @@ $("#checkout").addEventListener("submit",e=>{const{items,total}=totals();if(!ite
 /* ===== guest-first checkout gate ===== */
 window.__me=me;
 const guestChosen=()=>sessionStorage.getItem("sha_guest")==="1";
-function syncCheckoutGate(){const u=me(),gate=$("#checkoutGate"),form=$("#checkout"),bar=$("#guestBar");
+let cartSnapT;function snapshotCart(){const u=me();if(!u)return;clearTimeout(cartSnapT);
+  cartSnapT=setTimeout(()=>{const list=users(),x=list.find(y=>y.email===u.email);if(!x)return;
+    x.cartSnapshot=Object.keys(cart).length?{items:{...cart},value:totals().total,at:new Date().toISOString()}:null;
+    saveUsers(list)},800)}
+function syncCheckoutGate(){snapshotCart();const u=me(),gate=$("#checkoutGate"),form=$("#checkout"),bar=$("#guestBar");
   if(!gate||!form)return;const hasItems=Object.keys(cart).length>0;
   const pct=(A.welcomeOn===false?0:(A.welcomePct||10));
   $("#gateText").textContent=pct?("Create a free SHA HUB account and get the SHAWELCOME"+pct+" coupon ("+pct+"% off), loyalty points and easy order tracking. Or continue as a guest — no account needed.")
@@ -936,7 +1355,7 @@ $("#signOut")&&0;
   const svc=[...home.querySelectorAll("h2")].find(h=>h.textContent.includes("Services"));
   home.insertBefore(sec,svc||null)})();
 addEventListener('hashchange',()=>route());
-prefillCheckout();renderAccount();renderShop();renderCart();route();
+prefillCheckout();renderAccount();renderShop();renderCart();renderReviews();route();
 </script>
 
 <script src="firebase-backend.js"></script>

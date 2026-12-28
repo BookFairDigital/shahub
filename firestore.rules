@@ -7,6 +7,7 @@ rules_version = '2';
 // (Full steps in FIREBASE-SETUP.md)
 //
 // Published in Firebase Console 2026-12-28 for project bookfair-digital.
+// UPDATED 2026-12-28 (staff + reviews): RE-PUBLISH in console.
 // admin email, separated by commas. Admins can also be added
 // later by creating a document in the "admins" collection whose
 // document ID is the admin's email address.
@@ -28,12 +29,25 @@ service cloud.firestore {
     function isOwner(uid) {
       return isSignedIn() && request.auth.uid == uid;
     }
+    // Staff: emails listed by the owner in Admin -> Settings
+    // (stored in config/settings.staffEmails). Staff can work
+    // orders/deliveries and update stock, nothing else.
+    // NOTE: publish this file in Firebase Console for staff
+    // access to take effect server-side.
+    function isStaff() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/config/settings)
+        && request.auth.token.email in
+           get(/databases/$(database)/documents/config/settings).data.staffEmails;
+    }
 
     // Shop settings + product catalogue: anyone may read
     // (the website needs prices before sign-in), only admins write.
     match /config/{docId} {
       allow read: if true;
-      allow write: if isAdmin();
+      // Staff may write config/products only (stock updates);
+      // settings (prices, promotions, staff list) stay owner-only.
+      allow write: if isAdmin() || (isStaff() && docId == "products");
     }
     match /products/{docId} {
       allow read: if true;
@@ -81,8 +95,24 @@ service cloud.firestore {
         && request.resource.data.guest is bool
         && (request.resource.data.uid == null
             || (isSignedIn() && request.resource.data.uid == request.auth.uid));
-      allow read: if isAdmin()
+      allow read: if isAdmin() || isStaff()
         || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() || isStaff();
+      allow delete: if isAdmin();
+    }
+
+    // Reviews: signed-in customers submit (pending), everyone
+    // reads approved ones, only admins approve/reject.
+    match /reviews/{reviewId} {
+      allow create: if isSignedIn()
+        && request.resource.data.status == "pending"
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 400
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5;
+      allow read: if resource.data.status == "approved" || isAdmin();
       allow update, delete: if isAdmin();
     }
 

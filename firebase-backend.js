@@ -112,6 +112,10 @@
 
   /* ---- helpers ---- */
   function isAdminEmail(email) { return adminEmails.indexOf(String(email || "").toLowerCase()) >= 0; }
+  function isStaffEmail(email) {
+    return (typeof A !== "undefined" && (A.staffEmails || []).map(function (e) {
+      return String(e).trim().toLowerCase(); }).indexOf(String(email || "").toLowerCase()) >= 0);
+  }
   async function adminsDocExists(email) {
     try {
       var snap = await db.collection("admins").doc(String(email).toLowerCase()).get();
@@ -143,6 +147,8 @@
       addresses: data.addresses || (data.address ? [data.address] : []),
       wishlist: data.wishlist || [],
       coupons: data.coupons || [],
+      cartSnapshot: data.cartSnapshot || null,
+      usedPromos: data.usedPromos || [],
       created: data.created || new Date().toISOString()
     };
   }
@@ -159,7 +165,8 @@
       name: profile.name, phone: profile.phone, email: profile.email,
       address: (profile.addresses || [])[0] || "", addresses: profile.addresses || [],
       wishlist: profile.wishlist || [], points: profile.points || 0,
-      coupons: profile.coupons || [], role: profile.role || "customer",
+      coupons: profile.coupons || [], cartSnapshot: profile.cartSnapshot || null,
+      usedPromos: profile.usedPromos || [], role: profile.role || "customer",
       created: profile.created || new Date().toISOString(),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -187,7 +194,8 @@
     mirrorUser(profile);
     localStorage.setItem(SKEY, profile.email);
     await syncMyOrders(user);
-    if (profile.role === "admin") { await syncAllOrders(); await syncAllCustomers(); }
+    if (profile.role === "admin" || isStaffEmail(profile.email)) { await syncAllOrders(); await syncAllCustomers(); watchOrders(); }
+    loadReviews().catch(function () {});
     refreshScreens();
   }
   async function syncMyOrders(user) {
@@ -209,7 +217,10 @@
       var o = doc.data();
       cloud.push({ no: o.no, type: o.type, customer: o.customer, phone: o.phone,
         total: o.total, detail: o.detail, status: o.status || "Received",
-        date: o.date || "", _fid: doc.id });
+        date: o.date || "", createdAt: o.createdAt && o.createdAt.toDate ? o.createdAt.toDate().toISOString() : (o.date || ""),
+        fulfil: o.fulfil || "", address: o.address || "", deliveryDate: o.deliveryDate || "",
+        pay: o.pay || "", guest: !!o.guest, couponCode: o.couponCode || "",
+        convertedFrom: o.convertedFrom || "", itemsDetail: o.itemsDetail || [], _fid: doc.id });
     });
     var localOnly = records.filter(function (r) {
       return !r._fid && !cloud.some(function (c) { return c.no === r.no; });
@@ -255,6 +266,63 @@
     }
   }
 
+  var watching = false;
+  function watchOrders() {
+    if (watching || !db) return; watching = true;
+    try {
+      db.collection("orders").orderBy("createdAt", "desc").limit(200)
+        .onSnapshot(function (snap) {
+          var changed = false;
+          snap.docChanges().forEach(function (ch) {
+            if (ch.type !== "added") return;
+            var o = ch.doc.data();
+            if (records.some(function (r) { return r.no === o.no; })) return;
+            var rec = { no: o.no, type: o.type, customer: o.customer, phone: o.phone,
+              total: o.total, detail: o.detail, status: o.status || "Received",
+              date: o.date || "", fulfil: o.fulfil || "", address: o.address || "",
+              deliveryDate: o.deliveryDate || "", pay: o.pay || "", guest: !!o.guest,
+              itemsDetail: o.itemsDetail || [], _fid: ch.doc.id };
+            records.unshift(rec); changed = true;
+            if (typeof window.__shaNewOrder === "function") window.__shaNewOrder(rec);
+          });
+          if (changed) { save(); try { renderAdmin(); } catch (e) {} }
+        }, function (e) { console.warn("SHA backend order watch:", e); });
+    } catch (e) { console.warn("SHA backend order watch:", e); }
+  }
+  async function loadReviews() {
+    var snap = await db.collection("reviews").get();
+    var cloud = [];
+    snap.forEach(function (doc) { var r = doc.data(); r._fid = doc.id; cloud.push(r); });
+    var local = load("sha_reviews", []).filter(function (r) {
+      return !cloud.some(function (c) { return c.id === r.id; }); });
+    try { localStorage.setItem("sha_reviews", JSON.stringify(cloud.concat(local))); } catch (e) {}
+    try { renderReviews(); renderAdmin(); } catch (e) {}
+  }
+  window.__shaOnReview = function (r) {
+    ready.then(async function (ok) {
+      if (!ok || !db) return;
+      var doc = await db.collection("reviews").add({
+        id: r.id, name: r.name, email: r.email, product: r.product || "",
+        rating: r.rating || 5, text: r.text, status: "pending", date: r.date,
+        uid: auth.currentUser ? auth.currentUser.uid : null,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      r._fid = doc.id;
+      var list = load("sha_reviews", []).map(function (x) { return x.id === r.id ? r : x; });
+      try { localStorage.setItem("sha_reviews", JSON.stringify(list)); } catch (e) {}
+    }).catch(function (e) { console.warn("SHA backend review save:", e); });
+  };
+  window.__shaOnReviewStatus = function (r) {
+    ready.then(async function (ok) {
+      if (!ok || !db || !r) return;
+      var ref = r._fid ? db.collection("reviews").doc(r._fid) : null;
+      if (!ref) {
+        var snap = await db.collection("reviews").where("id", "==", r.id).limit(1).get();
+        if (!snap.empty) ref = snap.docs[0].ref;
+      }
+      if (ref) await ref.update({ status: r.status });
+    }).catch(function (e) { console.warn("SHA backend review status:", e); });
+  };
+
   /* ---- hooks called from index.html ---- */
   window.__shaPrepareRecord = function (r) {
     /* Unique order numbers across devices once the backend is on. */
@@ -272,6 +340,10 @@
         total: r.total || 0, detail: r.detail || "", status: r.status || "Received",
         date: r.date, guest: !user, uid: user ? user.uid : null,
         email: u ? u.email : "",
+        fulfil: r.fulfil || "", address: r.address || "",
+        deliveryDate: r.deliveryDate || "", pay: r.pay || "",
+        couponCode: r.couponCode || "", convertedFrom: r.convertedFrom || "",
+        itemsDetail: r.itemsDetail || [],
         items: itemsCopy,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
@@ -289,7 +361,7 @@
         var snap = await db.collection("orders").where("no", "==", r.no).limit(1).get();
         if (!snap.empty) ref = snap.docs[0].ref;
       }
-      if (ref) await ref.update({ status: r.status,
+      if (ref) await ref.update({ status: r.status, convertedTo: r.convertedTo || "",
         updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
     }).catch(function (e) { console.warn("SHA backend status:", e); });
   };
@@ -399,10 +471,12 @@
     localStorage.setItem(SKEY, email);
     toast("Welcome back, " + profile.name.split(" ")[0]);
     await syncMyOrders(cred.user).catch(function () {});
-    if (profile.role === "admin") {
+    if (profile.role === "admin" || isStaffEmail(profile.email)) {
       await syncAllOrders().catch(function () {});
       await syncAllCustomers().catch(function () {});
+      watchOrders();
     }
+    loadReviews().catch(function () {});
     refreshScreens();
     if (typeof afterAuthReturn === "function") afterAuthReturn();
     return true;
