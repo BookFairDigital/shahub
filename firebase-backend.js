@@ -368,6 +368,25 @@
     return true;
   };
 
+  /* Password reset: return true on success, a friendly message
+     string on a shown error, false to fall back to local mode.
+     user-not-found is reported as success so the page never
+     reveals whether an account exists for an email. */
+  window.__shaAuthReset = async function (email) {
+    if (!(await ready) || !auth) return false;
+    try {
+      await auth.sendPasswordResetEmail(String(email || "").trim().toLowerCase());
+      return true;
+    } catch (e) {
+      var code = (e && e.code) || "";
+      if (code.indexOf("user-not-found") >= 0) return true;
+      if (code.indexOf("invalid-email") >= 0) return "Please enter a valid email address";
+      if (code.indexOf("too-many-requests") >= 0) return "Too many tries — wait a few minutes and try again";
+      if (code.indexOf("network") >= 0) return "No internet connection — check and try again";
+      return "Could not send the reset email — please try again, or contact the shop on WhatsApp 076 606 0946.";
+    }
+  };
+
   window.__shaAuthSignIn = async function (f) {
     if (!(await ready) || !auth) return false;
     var email = f.email.trim().toLowerCase();

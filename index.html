@@ -711,6 +711,8 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
    <form class="panel" id="signinForm"><h2 style="margin-top:0">Sign in</h2>
      <label>Email<input required name="email" type="email" autocomplete="email"></label>
      <label>Password<input required name="pw" type="password" autocomplete="current-password"></label>
+     <div style="text-align:right;margin:-4px 0 10px"><button type="button" id="forgotPw" style="background:none;border:0;padding:4px 0;color:var(--gold);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer">Forgot password?</button></div>
+     <p class="muted" id="forgotMsg" role="status" aria-live="polite" style="display:none;margin:0 0 10px"></p>
      <button class="btn">Sign in</button>
      <p class="muted">Welcome back to SHA HUB.</p></form>
    <form class="panel" id="createForm"><h2 style="margin-top:0">Create account</h2>
@@ -724,6 +726,18 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
    <div class="panel" style="margin-top:14px"><b>Ordering as a guest?</b>
      <p class="muted">No account needed — add items to the cart and place your order with just your name and phone number.</p>
      <a class="btn" href="/shop" style="display:inline-block;text-align:center">Continue as guest</a></div>`;
+    $("#forgotPw").onclick=async()=>{const emailInput=$("#signinForm [name=email]"),msg=$("#forgotMsg"),btn=$("#forgotPw");
+      const email=emailInput.value.trim().toLowerCase();
+      const show=t=>{msg.textContent=t;msg.style.display="block"};
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show("Enter your email, then tap Forgot password");emailInput.focus();return}
+      if(!window.__shaAuthReset){show("Password reset by email needs a connection — please contact the shop on WhatsApp 076 606 0946.");return}
+      btn.disabled=true;const old=btn.textContent;btn.textContent="Sending…";
+      try{const handled=await window.__shaAuthReset(email);
+        if(handled===false)show("Password reset by email needs a connection — please contact the shop on WhatsApp 076 606 0946.");
+        else if(typeof handled==="string")show(handled);
+        else show("Password reset email sent — check your inbox (and spam)")}
+      catch{show("Could not send the reset email — please try again, or contact the shop on WhatsApp 076 606 0946.")}
+      finally{btn.disabled=false;btn.textContent=old}};
     $("#signinForm").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
       if(window.__shaAuthSignIn&&await window.__shaAuthSignIn(f))return;
       const usr=users().find(x=>x.email===f.email.trim().toLowerCase());
