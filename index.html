@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19191b">
-<meta name="sha-hub-version" content="2026-12-28-invoice-preview-v16"><!-- sha-hub v16 invoice preview -->
+<meta name="sha-hub-version" content="2026-12-28-skyline-lights-v17"><!-- sha-hub v17 skyline lights -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%23e8c15a' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='bold' fill='%23e8c15a' text-anchor='middle'%3ESH%3C/text%3E%3C/svg%3E">
 <meta name="description" content="SHA HUB by SHA Printers & Book Shop, Koswatta, Battaramulla — school book-list packs, stationery, printing, binding and gift packs. Order online, pickup or local delivery.">
 <meta property="og:title" content="SHA HUB — Print & Book Shop">
@@ -36,6 +36,11 @@ h2{font-size:22px;margin:30px 0 12px}
 /* header with skyline */
 .top{position:relative;margin:0 -16px;padding:calc(18px + env(safe-area-inset-top)) 28px 0;height:calc(190px + env(safe-area-inset-top))}
 .sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;stroke:none;z-index:0}
+/* living city lights */
+.sky-win{opacity:.07;transition:opacity 1.1s ease}
+.sky-win.on{opacity:.95;filter:drop-shadow(0 0 3px #f2c14e99)}
+.sky-win.warm.on{opacity:.75}
+@media(prefers-reduced-motion:reduce){.sky-win{transition:none;opacity:.85}}
 .top>*:not(.sky){position:relative;z-index:1}
 .bar{display:flex;align-items:center;gap:10px;margin-bottom:24px}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:900;font-style:italic;font-size:27px;color:var(--gold);line-height:1}
@@ -183,8 +188,8 @@ dialog::backdrop{background:#000a}
 @keyframes drive{from{transform:translateX(-90px)}to{transform:translateX(min(100vw,1200px))}}
 .wheel{transform-box:fill-box;transform-origin:center;animation:spin .6s linear infinite}
 @keyframes spin{to{rotate:1turn}}
-.sky g[fill="#b98d2c"] path{animation:blink 3s ease-in-out infinite alternate}
-@keyframes blink{to{opacity:.35}}
+.sky-win.tw.on{animation:skytw 4.5s ease-in-out infinite alternate}
+@keyframes skytw{from{opacity:.55}to{opacity:1}}
 .hero,.promo{position:relative;overflow:hidden}
 .hero::after,.promo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#ffffff1f 50%,transparent 60%);translate:-100% 0;animation:sweep 5s ease-in-out infinite}
 @keyframes sweep{60%,100%{translate:100% 0}}
@@ -388,7 +393,7 @@ html.adminwide .site-footer,html.adminwide .nav{display:none}
     <svg class="sky" viewBox="0 0 560 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
       <circle cx="398" cy="34" r="23" fill="#6b5420"/>
       <g fill="#29292d"><path d="M0 132h150v-12l24-14 24 14v12h120v-28h26v-44h30v72h14v-96h28v96h12v-62h24v62h14v-120h9v-14h4v14h9v120h16v-80h30v80h12v-52h38v70H0z"/></g>
-      <g fill="#b98d2c" opacity=".75"><path d="M353 66h4v5h-4zm10 16h4v5h-4zm35-36h4v5h-4zm9 26h4v5h-4zm33 4h4v5h-4zm53-8h4v5h-4zm10 20h4v5h-4zm45 2h4v5h-4zm-190 8h4v5h-4z"/></g>
+      <g class="sky-windows" fill="#f2c14e"><rect class="sky-win on" x="353" y="66" width="4" height="5"/><rect class="sky-win on" x="398" y="46" width="4" height="5"/><rect class="sky-win on" x="472" y="28" width="4" height="5"/><rect class="sky-win on" x="514" y="68" width="4" height="5"/><rect class="sky-win on" x="554" y="92" width="4" height="5"/></g>
     </svg>
     <svg class="van" viewBox="0 0 86 40" aria-hidden="true">
       <rect x="2" y="6" width="56" height="25" rx="4" fill="#e6b93f"/><path d="M58 13h15l10 11v7H58z" fill="#d8d8db"/><path d="M62 16h9l7 8H62z" fill="#35556b"/>
@@ -1666,6 +1671,56 @@ addEventListener('hashchange',()=>route());
 prefillCheckout();renderAccount();renderShop();renderCart();renderReviews();route();
 </script>
 
+<script>
+/* SHA HUB skyline — houses' lights turning on/off like an evening city */
+(function(){
+  var sky=document.querySelector(".sky"),g=sky&&sky.querySelector(".sky-windows");
+  if(!g)return;
+  var NS="http://www.w3.org/2000/svg";
+  /* building blocks matching the skyline silhouette: x,y,width,height */
+  var blocks=[[158,118,34,14],[322,110,18,20],[348,66,22,62],[392,42,20,86],[432,76,16,52],[470,18,14,110],[508,58,22,70],[550,86,30,58],[120,124,24,8],[240,124,60,8]];
+  var seed=20261228;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+  var colours=["#f2c14e","#e8b33d","#ffd978","#d99a2b","#fff0b3"],wins=[];
+  g.textContent="";
+  blocks.forEach(function(b){
+    for(var y=b[1]+4;y<b[1]+b[3]-4;y+=9)for(var x=b[0]+4;x<b[0]+b[2]-4;x+=7){
+      if(rnd()<0.34)continue; /* some flats stay dark */
+      var r=document.createElementNS(NS,"rect");
+      var big=rnd()<0.18;
+      r.setAttribute("x",x);r.setAttribute("y",y);
+      r.setAttribute("width",big?5:4);r.setAttribute("height",big?6:5);
+      r.setAttribute("rx","0.7");
+      r.setAttribute("fill",colours[Math.floor(rnd()*colours.length)]);
+      r.setAttribute("class","sky-win"+(rnd()<0.3?" warm":"")+(rnd()<0.22?" tw":""));
+      if(r.classList.contains("tw"))r.style.animationDelay=(rnd()*4).toFixed(2)+"s";
+      g.appendChild(r);wins.push(r);
+    }
+  });
+  var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(calm){wins.forEach(function(w){w.classList.add("on")});return}
+  /* lights come on one by one as evening falls */
+  wins.forEach(function(w,i){
+    w.style.transitionDelay=Math.floor(rnd()*2600)+"ms";
+    if(rnd()<0.62)requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("on")})});
+  });
+  setTimeout(function(){wins.forEach(function(w){w.style.transitionDelay="0ms"})},4200);
+  /* then the city lives: a few windows switch on/off every moment */
+  var visible=true;
+  if("IntersectionObserver" in window)new IntersectionObserver(function(e){visible=e[0].isIntersecting}).observe(sky);
+  setInterval(function(){
+    if(!visible||document.hidden)return;
+    var home=document.getElementById("v-home");
+    if(home&&!home.classList.contains("on"))return;
+    var n=2+Math.floor(Math.random()*3);
+    for(var i=0;i<n;i++){
+      var w=wins[Math.floor(Math.random()*wins.length)];
+      /* bias toward lit so the city never goes dark */
+      if(w.classList.contains("on")&&Math.random()<0.45)w.classList.remove("on");
+      else w.classList.add("on");
+    }
+  },950);
+})();
+</script>
 <script src="firebase-backend.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
