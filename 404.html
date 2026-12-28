@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SHA HUB</title>
+<script>
+/* GitHub Pages serves this file for section URLs like /shop or /account
+   (there is no real file at those paths). Remember the requested path,
+   go to the home page, and index.html restores the path with
+   history.replaceState so the address bar keeps /shop, /account, etc. */
+try {
+  sessionStorage.setItem("sha_redirect", location.pathname + location.search + location.hash);
+} catch (e) {}
+location.replace("/");
+</script>
+</head>
+<body>
+<p>Opening SHA HUB… <a href="/">Continue</a></p>
+</body>
+</html>
