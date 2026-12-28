@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#19191b">
+<link rel="icon" href="assets/logo.jpg">
+<title>SHA HUB</title>
+<meta name="description" content="SHA HUB: school book-list packs, stationery, printing and B2B supply in Battaramulla.">
+<style>
+:root{--bg:#19191b;--card:#212124;--line:#38383d;--text:#ededee;--muted:#9d9da4;--gold:#e6b93f;--deep:#8a6412;--deep2:#73520d;--ok:#9ccc5a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Sinhala",sans-serif;color:var(--text);line-height:1.45}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;padding:0 16px calc(120px + env(safe-area-inset-bottom));overflow:hidden}
+.view{display:none}.view.on{display:block}
+h1{font-size:clamp(27px,7.4vw,36px);letter-spacing:-.6px;line-height:1.2}
+h2{font-size:22px;margin:30px 0 12px}
+.muted{color:var(--muted);font-size:14px}
+/* header with skyline */
+.top{position:relative;margin:0 -16px;padding:calc(18px + env(safe-area-inset-top)) 28px 0;height:calc(190px + env(safe-area-inset-top))}
+.sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;stroke:none;z-index:0}
+.top>*:not(.sky){position:relative;z-index:1}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:900;font-style:italic;font-size:27px;color:var(--gold);line-height:1}
+.brand small{display:block;font-size:8.5px;letter-spacing:3.4px;font-weight:700}
+.brand img{width:40px;height:46px;object-fit:cover;border-radius:9px}
+.round{width:46px;height:46px;border-radius:50%;background:#303034;display:grid;place-items:center;font-size:14px;font-weight:700;position:relative;flex:none}
+/* hero card */
+.hero{position:relative;z-index:2;border-radius:24px;padding:24px 24px 20px;box-shadow:0 10px 30px #0007;color:#fff;
+background:linear-gradient(55deg,transparent 56%,#ffffff12 56% 65%,transparent 65% 68%,#0000001f 68%),var(--deep)}
+.hgrid{display:flex;justify-content:space-between;gap:14px}
+.total{font-size:52px;font-weight:800;letter-spacing:-1px;margin:8px 0 2px;line-height:1.1;font-variant-numeric:tabular-nums}
+.total small{opacity:.65;font-size:inherit}
+.hero p{color:#ffffffc7;font-size:14px}
+.scan{text-align:center;font-weight:700;font-size:14px;flex:none;align-self:center}
+.scan i{width:88px;height:88px;border-radius:22px;background:#ffffff22;border:1px solid #ffffff50;display:grid;place-items:center;margin:0 auto 10px}
+.scan svg{width:42px;height:42px}
+.hrow{display:flex;justify-content:space-between;align-items:center;margin-top:22px;font-weight:700;gap:10px}
+.hrow a,.hrow button{display:flex;align-items:center;gap:12px;font-weight:700}
+.plus{width:42px;height:42px;border-radius:50%;background:#ffffff22;border:1px solid #ffffff44;display:grid;place-items:center}
+/* panels */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px}
+.near{margin-top:22px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#2d2d31;border-radius:99px;padding:10px 16px;font-size:14px;font-weight:600}
+.chip svg{width:18px;height:18px}
+button.chip{color:var(--muted);white-space:nowrap}button.chip.on{background:#d8d8db;color:#18181a}
+.scroll{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.scroll::-webkit-scrollbar{display:none}
+.packs{margin:16px -16px 16px 0;padding-right:16px}
+.pk{flex:0 0 150px;border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left;background:#242427}
+.pk .tag{display:inline-block;border-radius:8px;padding:4px 10px;font-weight:800;font-size:13px;color:#fff;background:#8f6bc9}
+.pk:nth-child(3n+2) .tag{background:var(--gold);color:#221a04}.pk:nth-child(3n) .tag{background:#3f8a8f}
+.pk b{display:block;font-size:22px;margin-top:10px;font-variant-numeric:tabular-nums}
+.pk span.d{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk em{display:inline-block;font-style:normal;font-size:12px;border:1.5px solid #4a4a50;border-radius:8px;padding:2px 9px;margin-top:12px;font-weight:600}
+.search{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:99px;background:#232326;padding:8px 8px 8px 22px}
+.search input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:600 17px inherit;font-family:inherit;padding:11px 0;outline:0}
+.search:focus-within{border-color:var(--gold)}
+.go{width:52px;height:52px;border-radius:50%;background:var(--gold);color:#221a04;display:grid;place-items:center;flex:none}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 4px;font-size:12.5px;font-weight:600;text-align:center}
+.tile span{display:block;font-size:27px;margin-bottom:6px}
+.ticket{margin-top:26px;border-radius:22px;background:#2c5d77;padding:20px;position:relative;display:block}
+.ticket .rib{position:absolute;top:-13px;right:16px;background:var(--gold);color:#17303f;font-weight:800;font-size:13px;padding:5px 14px;transform:rotate(-5deg)}
+.ticket b{display:block;color:#ffd978;font-size:23px;line-height:1.2;margin-bottom:6px}
+/* lists */
+.list{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:0 20px}
+.row{display:flex;align-items:center;gap:14px;padding:17px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0;overflow-wrap:anywhere}.row b{display:block;font-size:17px}
+.row .arr{color:var(--gold)}
+.ico{font-size:28px;width:52px;height:52px;border-radius:15px;background:#2d2d31;display:grid;place-items:center;flex:none}
+.price{font-weight:800;color:var(--gold)}
+.add{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#221a04;display:grid;place-items:center;flex:none}
+.page-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -16px 18px;padding:calc(26px + env(safe-area-inset-top)) 28px 26px;
+background:linear-gradient(55deg,transparent 56%,#ffffff12 56% 65%,transparent 65% 68%,#0000001f 68%),var(--deep);color:#fff}
+.page-h p{font-size:14px;color:#ffffffc7}
+/* forms */
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
+input,select,textarea{width:100%;min-width:0;background:#2a2a2e;border:1px solid var(--line);border-radius:14px;color:var(--text);font:16px Roboto,-apple-system,sans-serif;padding:13px 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:10px;align-items:center}.check input{width:20px;height:20px;accent-color:var(--gold);flex:none}
+.btn{display:block;width:100%;text-align:center;background:var(--gold);color:#221a04;font-weight:800;border-radius:99px;padding:16px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}.sum b{font-size:26px;color:var(--gold)}
+.grades{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px}
+.grades button{aspect-ratio:1;border-radius:13px;background:#2a2a2e;font-weight:800}
+.grades button.on{background:var(--gold);color:#221a04}
+/* nav */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 24px));display:flex;justify-content:space-between;padding:7px;background:#232326f2;border:1px solid var(--line);border-radius:99px;z-index:30;backdrop-filter:blur(12px);box-shadow:0 10px 30px #0008}
+.nav a{flex:1;display:grid;justify-items:center;gap:2px;padding:9px 0;border-radius:99px;font-size:12px;color:var(--muted)}
+.nav a.on{background:#d8d8db;color:#18181a;font-weight:700}
+/* shop: side navigation + grid */
+.shop{display:grid;gap:14px}
+.side{display:none}
+.side h3,.drawer h3{font-size:13px;color:var(--muted);margin:16px 12px 6px;font-weight:600}
+.cat{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;font-size:15px}
+.cat:hover{background:#2a2a2e}.cat.on{background:#d8d8db;color:#18181a;font-weight:700}
+.cat small{margin-left:auto;opacity:.6}
+.tools{display:flex;gap:10px}.tools .search{flex:1;min-width:0;padding-right:18px}
+.tools select{width:auto;max-width:42%;border-radius:99px}
+.menu{display:flex;align-items:center;gap:8px;margin-top:12px}
+.count{margin:12px 4px}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.prod .pic{height:96px;border-radius:14px;background:#2a2a2e;display:grid;place-items:center;font-size:44px}
+.prod .name{font-size:14px;font-weight:600;flex:1;overflow-wrap:anywhere}
+.prod .buy{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.drawer{margin:0 auto 0 0;width:min(300px,84vw);height:100%;max-height:100%;border-radius:0 24px 24px 0;border-width:0 1px 0 0;padding:16px 12px}
+/* desktop */
+@media(min-width:900px){
+.app{max-width:1200px;padding:84px 28px 60px}
+.nav{top:12px;bottom:auto;width:640px}
+.nav a{display:flex;justify-content:center;align-items:center;gap:8px;font-size:14px}.nav svg{width:20px;height:20px}
+.top{margin:0;border-radius:24px 24px 0 0;overflow:hidden}
+.page-h{margin:0 0 20px;border-radius:24px;padding:28px}
+#v-home.on{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:start}
+#v-home>*{grid-column:1/-1;min-width:0}
+#v-home>.hero{grid-column:1;align-self:stretch}#v-home>.near{grid-column:2;margin-top:0;align-self:stretch}
+.tiles{grid-template-columns:repeat(8,1fr)}
+#v-list,#v-print,#v-orders,#v-admin{max-width:720px;margin:auto}
+.shop{grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
+.side{display:block;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px}
+.menu{display:none}
+.prods{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.toast{bottom:30px}
+dialog#cart{margin:auto;border-bottom:1px solid var(--line);border-radius:28px}
+}
+/* promotions */
+.promos{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-bottom:16px}
+.promos:empty{display:none}
+.promo{flex:0 0 100%;scroll-snap-align:start;border-radius:24px;padding:20px;border:1px solid var(--line);background:linear-gradient(120deg,#2b2b30,#3a2e0c);display:block;text-align:left}
+.promos .promo:not(:only-child){flex-basis:90%}
+.promo .pct{font-size:40px;font-weight:900;color:var(--gold);line-height:1.1}
+.promo h3{font-size:21px;margin:2px 0}
+.cd{display:flex;gap:8px;margin-top:12px}
+.cd span{background:#0006;border-radius:12px;padding:8px 0;width:58px;text-align:center;font-size:11px;color:var(--muted)}
+.cd b{display:block;font-size:22px;color:var(--text);font-variant-numeric:tabular-nums}
+.was{color:var(--muted);text-decoration:line-through;font-size:12px;display:block}
+.off{align-self:flex-start;background:#b8392c;color:#fff;border-radius:8px;font-size:12px;font-weight:800;padding:2px 8px}
+.good{color:var(--ok)}
+/* admin */
+.row[style] .grow{flex-basis:100%}
+.tabs{margin-bottom:14px}.acard{margin-bottom:12px}
+.mini{border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:700;white-space:nowrap}
+.prow input{width:110px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpis div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;font-size:12px;color:var(--muted)}.kpis b{display:block;font-size:19px;color:var(--gold)}
+/* cart sheet */
+dialog{margin:auto auto 0;width:min(560px,100%);max-width:100%;max-height:92vh;border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--text);padding:20px}
+dialog::backdrop{background:#000a}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.q{display:flex;align-items:center;gap:10px}.q button{width:32px;height:32px;border-radius:50%;background:#303034}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#d8d8db;color:#18181a;font-weight:700;border-radius:99px;padding:12px 20px;width:max-content;max-width:90%;text-align:center;z-index:40;margin:0;border:0;inset:auto auto 110px 50%}
+.badge[hidden]{display:none}
+.badge{position:absolute;top:-3px;right:-3px;background:var(--gold);color:#221a04;border-radius:99px;min-width:20px;height:20px;font-size:11px;display:grid;place-items:center;font-weight:800}
+@media(max-width:370px){.total{font-size:40px}.scan i{width:70px;height:70px}.tiles{grid-template-columns:repeat(3,1fr)}}
+.top>.van{position:absolute;left:0;bottom:2px;width:86px;height:40px;stroke:none;z-index:1;transform:translateX(62vw)}
+.fly{position:fixed;z-index:50;font-size:34px;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.view.on{animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;translate:0 14px}}
+.anim>*,.view.on .tiles>*,.view.on .packs>*{animation:rise .4s ease-out backwards;animation-delay:calc(var(--i,0)*45ms)}
+.van{animation:drive 11s linear infinite}
+@keyframes drive{from{transform:translateX(-90px)}to{transform:translateX(min(100vw,1200px))}}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin .6s linear infinite}
+@keyframes spin{to{rotate:1turn}}
+.sky g[fill="#b98d2c"] path{animation:blink 3s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.35}}
+.hero,.promo{position:relative;overflow:hidden}
+.hero::after,.promo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#ffffff1f 50%,transparent 60%);translate:-100% 0;animation:sweep 5s ease-in-out infinite}
+@keyframes sweep{60%,100%{translate:100% 0}}
+button,.tile,.prod,.nav a,.pk{transition:scale .15s,translate .2s,background-color .2s,border-color .2s}
+button:active,.tile:active,.nav a:active{scale:.93}
+@media(hover:hover){.prod:hover,.tile:hover,.pk:hover{translate:0 -4px;border-color:var(--gold)}}
+.cd span:last-child b{animation:tickin .4s ease-out}
+@keyframes tickin{from{opacity:0;translate:0 -8px}}
+.bump{animation:bump .4s ease-out}
+@keyframes bump{40%{scale:1.6}}
+dialog#cart[open]{animation:up .3s ease-out}
+@keyframes up{from{translate:0 100%}}
+dialog.drawer[open]{animation:side .25s ease-out}
+@keyframes side{from{translate:-100% 0}}
+.toast:popover-open{animation:rise .25s ease-out}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <header class="top">
+    <svg class="sky" viewBox="0 0 560 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <circle cx="398" cy="34" r="23" fill="#6b5420"/>
+      <g fill="#29292d"><path d="M0 132h150v-12l24-14 24 14v12h120v-28h26v-44h30v72h14v-96h28v96h12v-62h24v62h14v-120h9v-14h4v14h9v120h16v-80h30v80h12v-52h38v70H0z"/></g>
+      <g fill="#b98d2c" opacity=".75"><path d="M353 66h4v5h-4zm10 16h4v5h-4zm35-36h4v5h-4zm9 26h4v5h-4zm33 4h4v5h-4zm53-8h4v5h-4zm10 20h4v5h-4zm45 2h4v5h-4zm-190 8h4v5h-4z"/></g>
+    </svg>
+    <svg class="van" viewBox="0 0 86 40" aria-hidden="true">
+      <rect x="2" y="6" width="56" height="25" rx="4" fill="#e6b93f"/><path d="M58 13h15l10 11v7H58z" fill="#d8d8db"/><path d="M62 16h9l7 8H62z" fill="#35556b"/>
+      <text x="30" y="23" text-anchor="middle" font-size="11" font-weight="900" font-style="italic" fill="#221a04">SHA HUB</text>
+      <g fill="#0d0d0f" stroke="#9d9da4" stroke-width="2"><g class="wheel"><circle cx="17" cy="32" r="6"/><path d="M13 32h8"/></g><g class="wheel"><circle cx="68" cy="32" r="6"/><path d="M64 32h8"/></g></g>
+    </svg>
+    <div class="bar">
+      <a class="brand" href="#home"><img src="assets/logo.jpg" alt="" onerror="this.remove()"><span>SHA HUB<small>BOOKS &amp; MORE</small></span></a>
+      <button class="round" id="langBtn">සිං</button>
+      <button class="round" data-cart aria-label="Cart"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" hidden></span></button>
+    </div>
+    <h1 id="greet">Good morning</h1>
+    <p class="muted" id="today"></p>
+  </header>
+
+  <div class="promos" id="promos" aria-label="Offers"></div>
+
+  <div class="hero">
+    <div class="hgrid">
+      <div><p data-t="Your cart">Your cart</p><div class="total" id="heroTotal"></div><p data-t="Send your book list, we pack it.">Send your book list, we pack it.</p></div>
+      <a class="scan" href="#list"><i><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span data-t="Send list">Send list</span></a>
+    </div>
+    <div class="hrow">
+      <a href="#shop"><span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span data-t="Add items">Add items</span></a>
+      <button data-cart><span data-t="View cart">View cart</span> ›</button>
+    </div>
+  </div>
+
+  <div class="panel near">
+    <span class="chip"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Koswatta, Battaramulla</span>
+    <div class="scroll packs" id="packCards"></div>
+    <form class="search" id="homeSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="hq" placeholder="What do you need?" aria-label="Search products"><button class="go" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></form>
+  </div>
+
+  <h2 data-t="Shop by category">Shop by category</h2>
+  <div class="tiles" id="tiles"></div>
+
+  <a class="ticket" href="#list"><span class="rib">Back to School</span><b data-t="One photo. Whole list packed.">One photo. Whole list packed.</b><span>Itemised quotation · pickup or local delivery · cash on delivery</span></a>
+
+  <h2 data-t="Services">Services</h2>
+  <div class="list">
+    <a class="row" href="#print"><span class="grow"><b data-t="Printing & binding">Printing &amp; binding</b><span class="muted">Tutes, past papers, assignments</span></span><span class="arr">→</span></a>
+    <a class="row" href="#b2b"><span class="grow"><b data-t="Schools & offices">Schools &amp; offices</b><span class="muted">Bulk supply and monthly refills</span></span><span class="arr">→</span></a>
+    <a class="row" href="#orders"><span class="grow"><b data-t="Track an order">Track an order</b><span class="muted">Order number + phone</span></span><span class="arr">→</span></a>
+  </div>
+  <p class="muted" style="margin-top:18px;text-align:center">Prices shown are samples. Confirm with the shop.<br><a href="#admin" style="text-decoration:underline">Owner admin</a></p>
+</section>
+
+<!-- SHOP -->
+<section class="view" id="v-shop">
+  <div class="page-h"><div><h1 data-t="Shop">Shop</h1><p>Sample products and prices</p></div><button class="round" data-cart aria-label="Cart">🛒<span class="badge" hidden></span></button></div>
+  <div class="shop">
+    <aside class="side" id="side" aria-label="Categories"></aside>
+    <div style="min-width:0">
+      <div class="tools"><div class="search"><input id="search" type="search" placeholder="Search books, pens, bags" aria-label="Search"></div>
+      <select id="sort" aria-label="Sort"><option value="">Featured</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select></div>
+      <button class="chip menu" id="openCats">☰ All categories</button>
+      <p class="muted count" id="count"></p>
+      <div class="prods" id="products"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOK LIST -->
+<section class="view" id="v-list">
+  <div class="page-h"><div><h1 data-t="Book list">Book list</h1><p>Send it, or pick a grade pack</p></div></div>
+  <form class="panel" id="quoteForm">
+    <label>Book list photo or PDF<input type="file" accept="image/*,.pdf"></label>
+    <div class="two"><label>Parent name<input required name="name"></label><label>Phone<input required name="phone" type="tel"></label></div>
+    <div class="two"><label>Grade<select name="grade" id="qGrade"></select></label><label>School<input name="school"></label></div>
+    <label>Notes<textarea name="notes" rows="2" placeholder="Covering, name stickers…"></textarea></label>
+    <button class="btn">Request quotation</button>
+  </form>
+  <h2 data-t="Build a grade pack" id="builder">Build a grade pack</h2>
+  <div class="panel">
+    <div class="grades" id="grades"></div>
+    <label class="check row"><input type="checkbox" class="addon" value="450" data-n="Covering"><span class="grow">Book covering</span>Rs. 450</label>
+    <label class="check row"><input type="checkbox" class="addon" value="300" data-n="Name stickers"><span class="grow">Name stickers</span>Rs. 300</label>
+    <label class="check row"><input type="checkbox" class="addon" value="3450" data-n="School bag"><span class="grow">School bag</span>Rs. 3,450</label>
+    <label class="check row"><input type="checkbox" class="addon" value="1450" data-n="Pens + geometry"><span class="grow">Pens + geometry set</span>Rs. 1,450</label>
+    <div class="sum" style="margin:14px 0"><span id="packName"></span><b id="packTotal"></b></div>
+    <button class="btn" id="addPack">Add pack to cart</button>
+  </div>
+</section>
+
+<!-- PRINT -->
+<section class="view" id="v-print">
+  <div class="page-h"><div><h1 data-t="Printing">Printing</h1><p>Sample rates</p></div></div>
+  <form class="panel" id="printForm">
+    <label>File (PDF or image)<input type="file" accept=".pdf,image/*"></label>
+    <div class="two"><label>Pages<input type="number" id="pages" value="40" min="1" required></label><label>Copies<input type="number" id="copies" value="1" min="1" required></label></div>
+    <label>Type<select id="ptype"><option value="10">Black &amp; white, Rs. 10 a page</option><option value="40">Colour, Rs. 40 a page</option></select></label>
+    <label>Binding<select id="bind"><option value="0">No binding</option><option value="250">Spiral, Rs. 250</option><option value="150">Staple + cover, Rs. 150</option></select></label>
+    <div class="two"><label>Name<input required name="name"></label><label>Phone<input required name="phone" type="tel"></label></div>
+    <label class="check"><input type="checkbox" required>I have the right to print this file.</label>
+    <div class="sum"><span>Estimate</span><b id="printTotal"></b></div>
+    <button class="btn">Send print order</button>
+  </form>
+</section>
+
+<!-- ORDERS -->
+<section class="view" id="v-orders">
+  <div class="page-h"><div><h1 data-t="Orders">Orders</h1><p>Track with order number and phone</p></div></div>
+  <form class="panel" id="trackForm">
+    <div class="two"><label>Order number<input required id="tno" placeholder="SHA-1001"></label><label>Phone<input required id="tph" type="tel"></label></div>
+    <button class="btn">Track order</button><p id="trackResult" role="status"></p>
+  </form>
+  <h2>Schools &amp; offices</h2>
+  <form class="panel" id="b2bForm">
+    <label>Organisation<input required name="org"></label>
+    <div class="two"><label>Contact name<input required name="name"></label><label>Phone<input required name="phone" type="tel"></label></div>
+    <label>What do you need?<textarea required name="need" rows="3"></textarea></label>
+    <button class="btn">Request B2B quotation</button>
+  </form>
+</section>
+
+<!-- ADMIN: browser-only demo. Needs a server and real login before launch. -->
+<section class="view" id="v-admin">
+  <div class="page-h"><div><h1>Admin panel</h1><p>Demo: changes are saved in this browser only</p></div></div>
+  <div class="scroll tabs" id="atabs"></div>
+  <div id="apane"></div>
+</section>
+</div>
+
+<nav class="nav">
+  <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+  <a href="#shop"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Shop</a>
+  <a href="#list"><svg viewBox="0 0 24 24"><path d="M8 4h8v3H8zM8 5H5v16h14V5h-3M9 12h6m-6 4h6"/></svg>List</a>
+  <a href="#print"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"/></svg>Print</a>
+  <a href="#orders"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Orders</a>
+</nav>
+
+<dialog id="drawer" class="drawer" aria-label="Categories"><div class="sh"><b>Categories</b><button class="round" id="closeCats" aria-label="Close">✕</button></div><div id="drawerCats"></div></dialog>
+
+<dialog id="cart">
+  <div class="sh"><h2 style="margin:0">Your cart</h2><button class="round" id="close" aria-label="Close">✕</button></div>
+  <div id="lines"></div>
+  <form id="checkout" style="margin-top:16px">
+    <div class="two"><label>Name<input required name="name"></label><label>Phone<input required name="phone" type="tel"></label></div>
+    <label>Fulfilment<select name="fulfil" id="fulfil"><option value="pickup">Pickup from shop, free</option><option value="delivery" id="delOpt">Local delivery</option></select></label>
+    <label>Address (for delivery)<input name="address" id="address"></label>
+    <div class="two"><label>Preferred date<input type="date" name="date"></label><label>Payment<select name="pay"><option>Cash (COD)</option><option>Bank transfer</option></select></label></div>
+    <label>Gift message (optional)<input name="gift"></label>
+    <label class="check"><input type="checkbox" id="covering">Add covering + stickers, Rs. 450</label>
+    <p class="muted" id="firstNote" role="status"></p>
+    <div class="sum"><span>Total</span><b id="cartTotal"></b></div>
+    <button class="btn">Place order</button>
+  </form>
+</dialog>
+<div class="toast" id="toast" popover="manual" role="status"></div>
+
+<script>
+const P=[[1,"CR Book 200 Pages","CR Books",420,"📓"],[2,"Exercise Book 120 Pages","Exercise Books",260,"📘"],[3,"Grade 6 Complete Pack","Grade Packs",8450,"🎒"],[4,"Grade 1 Starter Pack","Grade Packs",3950,"✏️"],[5,"O/L Core Pack","Grade Packs",6900,"📚"],[6,"A/L Commerce Pack","Grade Packs",7400,"📊"],[7,"Blue Pens, pack of 10","Pens",650,"🖊️"],[8,"Geometry Box","Geometry & Maths",1150,"📐"],[9,"Pastel Colours 24","Art & Craft",890,"🎨"],[10,"A4 Paper Ream, 500 sheets","Paper & Board",2350,"🗂️"],[11,"Exam Revision Pack","Grade Packs",2950,"📝"],[12,"School Bag","Bags & Pouches",3450,"🎒"],[13,"Teacher Appreciation Gift Pack","Gifts & Cards",4950,"🎁"],[14,"Exam Success Gift Hamper","Gifts & Cards",3950,"🏆"],[15,"New Year Stationery Hamper","Gifts & Cards",5950,"🧧"],[16,"Back-to-School Gift Box","Gifts & Cards",2950,"🎀"],[101,"Exercise Book 40 Pages","Exercise Books",90,"📘"],[102,"Exercise Book 80 Pages","Exercise Books",170,"📘"],[103,"Square Ruled Book 80 Pages","Exercise Books",180,"📘"],[104,"Drawing Book A4","Exercise Books",220,"📘"],[105,"CR Book 80 Pages","CR Books",240,"📓"],[106,"CR Book 120 Pages","CR Books",300,"📓"],[107,"CR Book 400 Pages","CR Books",780,"📓"],[108,"Primary Maths Workbook","School Workbooks",450,"📗"],[109,"English Practice Workbook","School Workbooks",480,"📗"],[110,"Sinhala Writing Practice Book","School Workbooks",320,"📗"],[111,"Tamil Writing Practice Book","School Workbooks",320,"📗"],[112,"Grade 5 Scholarship Model Papers","Past & Model Papers",550,"📝"],[113,"O/L Past Paper Collection","Past & Model Papers",750,"📝"],[114,"A/L Past Paper Collection","Past & Model Papers",900,"📝"],[115,"Sinhala Children's Story Book","Story Books",350,"📖"],[116,"English Storybook","Story Books",600,"📖"],[117,"Tamil Children's Story Book","Story Books",350,"📖"],[118,"Colouring Story Book","Story Books",300,"📖"],[119,"English–Sinhala Dictionary","Dictionaries & Atlas",1650,"📔"],[120,"English–Tamil Dictionary","Dictionaries & Atlas",1650,"📔"],[121,"School Atlas","Dictionaries & Atlas",950,"📔"],[122,"Colour Paper Pack","Paper & Board",380,"📄"],[123,"Bristol Board, 5 sheets","Paper & Board",350,"📄"],[124,"Graph Paper Pad","Paper & Board",260,"📄"],[125,"Black Pens, pack of 10","Pens",650,"🖊️"],[126,"Gel Pen Set","Pens",480,"🖊️"],[127,"Highlighters, set of 4","Pens",520,"🖊️"],[128,"Whiteboard Markers, set of 4","Pens",600,"🖊️"],[129,"HB Pencils, box of 12","Pencils & Erasers",360,"✏️"],[130,"Mechanical Pencil","Pencils & Erasers",220,"✏️"],[131,"Eraser and Sharpener Set","Pencils & Erasers",150,"✏️"],[132,"Correction Pen","Pencils & Erasers",180,"✏️"],[133,"Colour Pencils 24","Art & Craft",750,"🎨"],[134,"Water Colour Set","Art & Craft",620,"🎨"],[135,"Brush Set","Art & Craft",450,"🎨"],[136,"Clay Pack","Art & Craft",390,"🎨"],[137,"Glue Stick","Art & Craft",160,"🎨"],[138,"Child-safe Scissors","Art & Craft",240,"🎨"],[139,"Ruler 30 cm","Geometry & Maths",90,"📐"],[140,"Protractor and Set Square Pack","Geometry & Maths",280,"📐"],[141,"Compass","Geometry & Maths",350,"📐"],[142,"Basic Calculator","Calculators",950,"🧮"],[143,"Scientific Calculator","Calculators",2900,"🧮"],[144,"Pencil Case","Bags & Pouches",480,"👜"],[145,"Preschool Backpack","Bags & Pouches",2450,"👜"],[146,"Tuition Tote Bag","Bags & Pouches",1200,"👜"],[147,"Lunch Box","Bottles & Lunch Boxes",950,"🍱"],[148,"Water Bottle 750 ml","Bottles & Lunch Boxes",850,"🍱"],[149,"Book Cover Roll","Covers & Labels",250,"🏷️"],[150,"Polythene Book Covers, 10","Covers & Labels",220,"🏷️"],[151,"Name Labels, 24","Covers & Labels",150,"🏷️"],[152,"Box File","Files & Folders",520,"📁"],[153,"Ring Binder","Files & Folders",480,"📁"],[154,"Clear Bag, pack of 5","Files & Folders",300,"📁"],[155,"Display Book 40 Pockets","Files & Folders",650,"📁"],[156,"Stapler with Pins","Office Supplies",680,"🗂️"],[157,"Paper Punch","Office Supplies",590,"🗂️"],[158,"Paper Clips Box","Office Supplies",120,"🗂️"],[159,"Sticky Notes","Office Supplies",220,"🗂️"],[160,"Clear Tape, 3 rolls","Office Supplies",260,"🗂️"],[161,"USB Flash Drive 32 GB","Computer Accessories",1850,"💾"],[162,"Computer Mouse","Computer Accessories",1400,"💾"],[163,"Earphones","Computer Accessories",900,"💾"],[164,"Jigsaw Puzzle","Educational Toys",850,"🧩"],[165,"Alphabet and Number Cards","Educational Toys",420,"🧩"],[166,"Chess Set","Educational Toys",1350,"🧩"],[167,"Carrom Coins Set","Educational Toys",650,"🧩"],[168,"Greeting Card","Gifts & Cards",180,"🎁"],[169,"Gift Wrap, 3 sheets","Gifts & Cards",210,"🎁"],[170,"Journal Notebook","Gifts & Cards",890,"🎁"]].map(([id,name,cat,price,icon])=>({id,name,cat,price,icon}));
+const GROUPS=[["Packs",["Grade Packs"]],["Books & paper",["Exercise Books","CR Books","School Workbooks","Past & Model Papers","Story Books","Dictionaries & Atlas","Paper & Board"]],["Writing",["Pens","Pencils & Erasers"]],["Art & maths",["Art & Craft","Geometry & Maths","Calculators"]],["School gear",["Bags & Pouches","Bottles & Lunch Boxes","Covers & Labels"]],["Office",["Files & Folders","Office Supplies","Computer Accessories"]],["Fun & gifts",["Educational Toys","Gifts & Cards"]]],ICONS={"Grade Packs":"🎒","Exercise Books":"📘","CR Books":"📓","School Workbooks":"📗","Past & Model Papers":"📝","Story Books":"📖","Dictionaries & Atlas":"📔","Paper & Board":"📄","Pens":"🖊️","Pencils & Erasers":"✏️","Art & Craft":"🎨","Geometry & Maths":"📐","Calculators":"🧮","Bags & Pouches":"👜","Bottles & Lunch Boxes":"🍱","Covers & Labels":"🏷️","Files & Folders":"📁","Office Supplies":"🗂️","Computer Accessories":"💾","Educational Toys":"🧩","Gifts & Cards":"🎁"};
+const PACKS={1:3950,2:4400,3:4900,4:5400,5:5900,6:8450,7:7900,8:8200,9:8600,10:6900,11:7200,12:7400,13:7600};
+/* owner settings (demo: this browser only) */
+const DEF={offers:[{id:1,title:"Back to School Sale (sample)",pct:10,cat:"All",start:"2026-12-26T00:00",end:"2027-01-15T23:59",on:true},{id:2,title:"Black Friday (sample)",pct:25,cat:"All",start:"2027-11-26T00:00",end:"2027-11-28T23:59",on:true}],
+  firstOn:true,firstPct:5,stack:true,fee:300,free:7500,prices:{},hidden:[],added:[]};
+let A=DEF;try{A={...DEF,...JSON.parse(localStorage.getItem("sha_admin")||"{}")}}catch{}
+const BASE=Object.fromEntries(P.map(p=>[p.id,p.price]));
+function applyAdmin(){A.added.forEach(a=>{if(!P.some(p=>p.id===a.id)){P.push({...a});BASE[a.id]=a.price}});P.forEach(p=>p.price=A.prices[p.id]??BASE[p.id])}
+applyAdmin();
+const state=o=>{const n=Date.now();return!o.on?"off":n<+new Date(o.start)?"upcoming":n>+new Date(o.end)?"ended":"live"};
+const bestOffer=c=>A.offers.filter(o=>state(o)==="live"&&(o.cat==="All"||o.cat===c)).sort((a,b)=>b.pct-a.pct)[0];
+const cut=(price,o)=>o?Math.round(price*o.pct/100):0;
+const digits=v=>String(v??"").replace(/\D/g,"").replace(/^(94|0)/,"");
+const isFirst=ph=>digits(ph).length===9&&!records.some(r=>r.type==="Order"&&digits(r.phone)===digits(ph));
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),money=n=>"Rs. "+n.toLocaleString("en-LK");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+let cart=load("sha_cart",{}),records=load("sha_records",[]),cat="All",grade=6;
+const save=()=>{try{localStorage.setItem("sha_cart",JSON.stringify(cart));localStorage.setItem("sha_records",JSON.stringify(records))}catch{}};
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidePopover?.();t.showPopover?.();clearTimeout(tt);tt=setTimeout(()=>t.hidePopover?.(),3000)}
+/* cart: product ids, or "pack:grade:addon indexes" */
+function item(k){if(!k.startsWith("pack:"))return P.find(p=>p.id==k&&!A.hidden.includes(p.id));
+  const[,g,a]=k.split(":"),boxes=$$(".addon"),ex=a?a.split(",").map(i=>boxes[i]):[];
+  return{cat:"Grade Packs",name:"Grade "+g+" Pack"+(ex.length?" + "+ex.map(b=>b.dataset.n).join(", "):""),price:PACKS[g]+ex.reduce((s,b)=>s+ +b.value,0)}}
+function totals(){const items=Object.entries(cart).map(([k,q])=>({...item(k),k,q})).filter(x=>x.name);
+  let sub=0,sale=0;items.forEach(x=>{sub+=x.price*x.q;sale+=cut(x.price,bestOffer(x.cat))*x.q});
+  const phone=$("#checkout [name=phone]").value;
+  let first=A.firstOn&&sub&&isFirst(phone)?Math.round((A.stack?sub-sale:sub)*A.firstPct/100):0;
+  if(!A.stack&&first){if(first>sale)sale=0;else first=0}
+  const goods=sub-sale-first,del=sub&&goods<A.free&&$("#fulfil").value==="delivery"?A.fee:0,cov=sub&&$("#covering").checked?450:0;
+  return{items,sub,sale,first,del,cov,total:goods+del+cov}}
+function renderCart(){const{items,sale,first,del,cov,total}=totals(),n=items.reduce((s,x)=>s+x.q,0);
+  $$(".badge").forEach(b=>{if(b.textContent!==String(n)){b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}b.textContent=n;b.hidden=!n});
+  $("#heroTotal").innerHTML="<small>Rs</small> "+total.toLocaleString("en-LK");
+  const line=(l,v,c="")=>v?`<div class="row ${c}"><span class="grow">${l}</span>${v<0?"− "+money(-v):money(v)}</div>`:"";
+  $("#lines").innerHTML=items.length?'<div class="list">'+items.map(x=>`<div class="row"><span class="grow">${esc(x.name)}<br><span class="price">${money(x.price*x.q)}</span></span><span class="q"><button type="button" data-k="${x.k}" data-d="-1" aria-label="Remove one">−</button>${x.q}<button type="button" data-k="${x.k}" data-d="1" aria-label="Add one">+</button></span></div>`).join("")+line("Offer discount",-sale,"good")+line("First order "+A.firstPct+"% off",-first,"good")+line("Delivery",del)+line("Covering + stickers",cov)+"</div>":'<p class="muted">Your cart is empty. Add items from the shop.</p>';
+  const ph=$("#checkout [name=phone]").value;
+  $("#firstNote").textContent=!A.firstOn?"":digits(ph).length!==9?"First order? Enter your phone number to get "+A.firstPct+"% off.":first?"Welcome! Your first-order discount is applied.":isFirst(ph)?"The sale discount is bigger, so it is applied instead.":"The first-order discount is for new customers only.";
+  $("#delOpt").textContent="Local delivery, "+money(A.fee)+" (free over "+money(A.free)+")";
+  $("#cartTotal").textContent=money(total)}
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stagger=el=>[...el.children].forEach((c,i)=>c.style.setProperty("--i",Math.min(i,10)));
+let animT;function animateList(){const g=$("#products");stagger(g);g.classList.add("anim");clearTimeout(animT);animT=setTimeout(()=>g.classList.remove("anim"),900)}
+function fly(btn){const pic=btn.closest(".prod")?.querySelector(".pic"),to=$(".view.on [data-cart].round");
+  if(calm||!pic||!to||!pic.animate)return;const a=pic.getBoundingClientRect(),b=to.getBoundingClientRect(),f=document.createElement("span");
+  f.className="fly";f.textContent=pic.textContent;f.style.left=a.left+a.width/2-17+"px";f.style.top=a.top+a.height/2-20+"px";document.body.append(f);
+  const x=b.left-a.left-a.width/2+28,y=b.top-a.top-a.height/2+24;
+  f.animate([{transform:"none"},{transform:`translate(${x/2}px,${Math.min(y,0)-60}px) scale(1.2)`},{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:.3}],{duration:600,easing:"ease-in-out"}).onfinish=()=>f.remove()}
+function change(k,d){cart[k]=(cart[k]||0)+d;if(cart[k]<=0)delete cart[k];save();renderCart()}
+function renderShop(){const q=$("#search").value.trim().toLowerCase(),o=+$("#sort").value;
+  const btn=(c,i,n)=>`<button class="cat ${c===cat?"on":""}" data-cat="${c}" aria-pressed="${c===cat}"><span>${i}</span>${c}<small>${n}</small></button>`;
+  const V=P.filter(p=>!A.hidden.includes(p.id)),nav=btn("All","🛍️",V.length)+GROUPS.map(([g,cs])=>`<h3>${g}</h3>`+cs.map(c=>btn(c,ICONS[c],V.filter(p=>p.cat===c).length)).join("")).join("");
+  $("#side").innerHTML=$("#drawerCats").innerHTML=nav;
+  const l=V.filter(p=>(cat==="All"||p.cat===cat)&&(p.name+" "+p.cat).toLowerCase().includes(q));if(o)l.sort((a,b)=>(a.price-b.price)*o);
+  $("#count").textContent=(cat==="All"?"All categories":cat)+" · "+l.length+" items";
+  $("#products").innerHTML=l.length?l.map(p=>{const o=bestOffer(p.cat);return`<article class="prod"><div class="pic">${p.icon}</div>${o?`<span class="off">${o.pct}% off</span>`:""}<div class="name">${esc(p.name)}</div><div class="buy"><span>${o?`<span class="was">${money(p.price)}</span>`:""}<span class="price">${money(p.price-cut(p.price,o))}</span></span><button class="add" data-add="${p.id}" aria-label="Add ${esc(p.name)} to cart">+</button></div></article>`}).join(""):'<p class="muted">No items found. Try another word or category.</p>'}
+function packKey(){return"pack:"+grade+":"+[...$$(".addon")].map((b,i)=>b.checked?i:null).filter(i=>i!==null).join(",")}
+function renderPack(){$$("#grades button").forEach(b=>b.classList.toggle("on",+b.dataset.g===grade));
+  $("#packName").textContent="Grade "+grade+" pack";$("#packTotal").textContent=money(item(packKey()).price)}
+function record(type,customer,phone,total,detail){const r={no:"SHA-"+(1001+records.length),type,customer,phone,total,detail,status:"Received",date:new Date().toLocaleString()};records.unshift(r);save();renderAdmin();return r}
+const FLOW=["Received","Quotation sent","Confirmed","Packing","Ready for pickup","Out for delivery","Delivered","Cancelled"];
+let tab="Orders",editing=null,pq="";
+const saveA=()=>{try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{toast("Could not save in this browser")}applyAdmin();renderPromos();renderShop();renderCart()};
+const allCats=()=>GROUPS.flatMap(g=>g[1]);
+const opts=(list,sel)=>list.map(c=>`<option ${c===sel?"selected":""}>${c}</option>`).join("");
+function renderAdmin(){if(!$("#apane"))return;
+  $("#atabs").innerHTML=["Orders","Offers","Products","Settings"].map(t=>`<button class="chip ${t===tab?"on":""}" data-tab="${t}">${t}</button>`).join("");
+  let h="";
+  if(tab==="Orders"){const o=records.filter(r=>r.type==="Order"&&r.status!=="Cancelled");
+    h=`<div class="kpis"><div><b>${records.length}</b>Requests</div><div><b>${o.length}</b>Orders</div><div><b>${money(o.reduce((s,r)=>s+r.total,0))}</b>Order value</div></div>`+
+    (records.length?records.map((r,i)=>`<div class="panel acard"><b>${esc(r.no)} · ${esc(r.type)}</b> ${r.total?`<span class="price">${money(r.total)}</span>`:""}<p class="muted" style="overflow-wrap:anywhere">${esc(r.customer)} ${esc(r.phone)} · ${esc(r.date)}<br>${esc(r.detail)}</p><select data-status="${i}" aria-label="Status of ${esc(r.no)}" style="margin-top:10px">${opts(FLOW,r.status)}</select></div>`).join(""):'<p class="muted">No orders yet. Place a test order from the shop.</p>')}
+  if(tab==="Offers"){const e=A.offers.find(o=>o.id===editing)||{title:"",pct:10,cat:"All",start:"",end:""};
+    h=`<form class="panel acard" id="offerForm"><b>${editing?"Edit offer":"New offer"}</b>
+    <label>Name<input name="title" required maxlength="50" value="${esc(e.title)}" placeholder="Black Friday"></label>
+    <div class="two"><label>Discount %<input name="pct" type="number" min="1" max="90" required value="${e.pct}"></label><label>Applies to<select name="cat">${opts(["All",...allCats()],e.cat)}</select></label></div>
+    <div class="two"><label>Starts<input name="start" type="datetime-local" required value="${e.start}"></label><label>Ends<input name="end" type="datetime-local" required value="${e.end}"></label></div>
+    <button class="btn">Save offer</button></form><div class="list">`+
+    (A.offers.map(o=>`<div class="row" style="flex-wrap:wrap"><span class="grow"><b>${esc(o.title)}</b><span class="muted">${o.pct}% off ${esc(o.cat)} · ${state(o)}<br>${o.start.replace("T"," ")} to ${o.end.replace("T"," ")}</span></span><button class="mini" data-oedit="${o.id}">Edit</button><button class="mini" data-otoggle="${o.id}">${o.on?"Turn off":"Turn on"}</button><button class="mini" data-odel="${o.id}">Delete</button></div>`).join("")||'<p class="row muted">No offers. Add one above.</p>')+'</div>'}
+  if(tab==="Products"){h=`<form class="panel acard" id="prodForm"><b>Add a product</b><label>Name<input name="name" required maxlength="80"></label><div class="two"><label>Price (Rs.)<input name="price" type="number" min="1" required></label><label>Category<select name="cat">${opts(allCats().filter(c=>c!=="Grade Packs"))}</select></label></div><button class="btn">Add product</button></form>
+    <input id="pq" type="search" placeholder="Find a product" value="${esc(pq)}" style="margin-bottom:12px" aria-label="Find a product"><div class="list" id="plist"></div>`}
+  if(tab==="Settings"){h=`<form class="panel" id="setForm"><label class="check"><input type="checkbox" name="firstOn" ${A.firstOn?"checked":""}>Offer a first-order discount</label><label>First-order discount %<input name="firstPct" type="number" min="1" max="90" required value="${A.firstPct}"></label><label class="check"><input type="checkbox" name="stack" ${A.stack?"checked":""}>Add it on top of sale offers</label><div class="two"><label>Delivery fee (Rs.)<input name="fee" type="number" min="0" required value="${A.fee}"></label><label>Free delivery over (Rs.)<input name="free" type="number" min="0" required value="${A.free}"></label></div><button class="btn">Save settings</button></form>`}
+  $("#apane").innerHTML=h;if(tab==="Products")renderPlist()}
+function renderPlist(){const l=P.filter(p=>p.name.toLowerCase().includes(pq.toLowerCase()));
+  $("#plist").innerHTML=l.map(p=>`<div class="row prow"><span class="grow">${esc(p.name)}<br><span class="muted">${esc(p.cat)}${A.hidden.includes(p.id)?" · hidden":""}</span></span><input type="number" min="1" value="${p.price}" data-price="${p.id}" aria-label="Price of ${esc(p.name)}"><button class="mini" data-hide="${p.id}">${A.hidden.includes(p.id)?"Show":"Hide"}</button></div>`).join("")||'<p class="row muted">No products found.</p>'}
+function adminClick(d){
+  if(d.tab){tab=d.tab;editing=null;renderAdmin()}
+  if(d.oedit){editing=+d.oedit;renderAdmin();scrollTo(0,0)}
+  if(d.otoggle){const o=A.offers.find(o=>o.id===+d.otoggle);o.on=!o.on;saveA();renderAdmin()}
+  if(d.odel&&confirm("Delete this offer?")){A.offers=A.offers.filter(o=>o.id!==+d.odel);editing=null;saveA();renderAdmin()}
+  if(d.hide){const i=+d.hide;A.hidden=A.hidden.includes(i)?A.hidden.filter(x=>x!==i):[...A.hidden,i];saveA();renderPlist()}}
+$("#v-admin").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  if(e.target.id==="offerForm"){if(new Date(f.end)<=new Date(f.start))return toast("End must be after start");
+    const o={...f,title:f.title.trim(),pct:+f.pct,id:editing||Date.now(),on:A.offers.find(o=>o.id===editing)?.on??true};
+    A.offers=editing?A.offers.map(x=>x.id===editing?o:x):[...A.offers,o];editing=null}
+  if(e.target.id==="prodForm"){const c=f.cat;A.added=[...A.added,{id:Date.now(),name:f.name.trim(),cat:c,price:+f.price,icon:ICONS[c]}]}
+  if(e.target.id==="setForm")Object.assign(A,{firstOn:!!f.firstOn,stack:!!f.stack,firstPct:+f.firstPct,fee:+f.fee,free:+f.free});
+  saveA();renderAdmin();toast("Saved")});
+$("#v-admin").addEventListener("change",e=>{const d=e.target.dataset;
+  if(d.status){records[d.status].status=e.target.value;save();renderAdmin();toast("Status updated")}
+  if(d.price){const v=Math.round(+e.target.value);if(v>0){A.prices[d.price]=v;saveA();toast("Price saved")}else renderPlist()}});
+$("#v-admin").addEventListener("input",e=>{if(e.target.id==="pq"){pq=e.target.value;renderPlist()}});
+/* promotions with countdown: real end dates, nothing resets */
+let sig="";
+function renderPromos(){const l=A.offers.filter(o=>["live","upcoming"].includes(state(o))).sort((a,b)=>(state(a)==="live"?0:1)-(state(b)==="live"?0:1)||a.start.localeCompare(b.start));
+  const d=o=>new Date(o).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  $("#promos").innerHTML=l.map(o=>`<a class="promo" href="#shop" data-promo="${o.id}"><div class="pct">${o.pct}% off</div><h3>${esc(o.title)}</h3><div class="muted">${o.cat==="All"?"All items":esc(o.cat)} · valid ${d(o.start)} to ${d(o.end)}</div><div class="muted" style="margin-top:10px">${state(o)==="live"?"Ends in":"Starts in"}</div><div class="cd" data-to="${state(o)==="live"?o.end:o.start}"></div></a>`).join("");
+  sig=A.offers.map(state).join();tick()}
+function tick(){$$(".cd").forEach(c=>{let t=Math.max(0,Math.floor((new Date(c.dataset.to)-Date.now())/1000));
+  c.innerHTML=[[t/86400,"days"],[t%86400/3600,"hours"],[t%3600/60,"mins"],[t%60,"secs"]].map(([v,l])=>`<span><b>${String(Math.floor(v)).padStart(2,"0")}</b>${l}</span>`).join("")})}
+setInterval(()=>{if(A.offers.map(state).join()!==sig){renderPromos();renderShop();renderCart()}else tick()},1000);
+function route(){let h=location.hash.slice(1)||"home",v=h==="b2b"?"orders":h;if(!$("#v-"+v))v="home";
+  $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  $$(".nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+v));
+  h==="b2b"?$("#b2bForm").scrollIntoView():scrollTo(0,0);if(v==="shop")animateList()}
+document.addEventListener("click",e=>{const pr=e.target.closest("[data-promo]");if(pr){const o=A.offers.find(o=>o.id===+pr.dataset.promo);if(o){cat=o.cat;$("#search").value="";renderShop()}return}
+  const b=e.target.closest("button,[data-go]");if(!b)return;const d=b.dataset;
+  if("cart"in d){renderCart();$("#cart").showModal()}
+  if(d.add){fly(b);change(d.add,1);toast("Added to cart")}
+  if(d.k)change(d.k,+d.d);
+  if(d.cat){cat=d.cat;$("#search").value="";renderShop();animateList();$("#drawer").close();scrollTo(0,0)}
+  if(d.tile){cat=d.tile;$("#search").value="";renderShop();location.hash="shop"}
+  if(d.pack){grade=+d.pack;renderPack();location.hash="list";setTimeout(()=>$("#builder").scrollIntoView(),50)}
+  if(d.g){grade=+d.g;renderPack()}
+  adminClick(d);});
+$("#close").onclick=()=>$("#cart").close();
+$("#addPack").onclick=()=>{change(packKey(),1);toast("Pack added to cart")};
+$$(".addon").forEach(b=>b.onchange=renderPack);
+$("#search").oninput=renderShop;$("#sort").onchange=renderShop;
+$("#openCats").onclick=()=>$("#drawer").showModal();$("#closeCats").onclick=()=>$("#drawer").close();
+$("#drawer").onclick=e=>{if(e.target===e.currentTarget)e.target.close()};
+$("#homeSearch").onsubmit=e=>{e.preventDefault();cat="All";$("#search").value=$("#hq").value;renderShop();location.hash="shop"};
+$("#covering").onchange=renderCart;
+$("#checkout [name=phone]").oninput=renderCart;
+$("#fulfil").onchange=()=>{$("#address").required=$("#fulfil").value==="delivery";renderCart()};
+function submit(id,fn){$(id).onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const m=fn(f);if(m){e.target.reset();printCalc();toast(m)}}}
+submit("#checkout",f=>{const{items,total,sale,first}=totals();if(!items.length){toast("Your cart is empty");return}
+  const r=record("Order",f.name,f.phone,total,[items.map(x=>x.name+" ×"+x.q).join(", "),f.fulfil,f.address,f.date,f.pay,f.gift&&"Gift: "+f.gift,$("#covering").checked&&"Covering + stickers",sale&&"Sale discount "+money(sale),first&&"First-order discount "+money(first)].filter(Boolean).join(" · "));
+  cart={};save();setTimeout(()=>{renderCart();$("#fulfil").onchange()});$("#cart").close();return"Order received: "+r.no});
+submit("#quoteForm",f=>"Book list received: "+record("Book-list quote",f.name,f.phone,0,[f.grade,f.school,f.notes].filter(Boolean).join(" · ")).no);
+const printCalc=()=>{const t=(+$("#pages").value||0)*(+$("#copies").value||0)*$("#ptype").value+ +$("#bind").value;$("#printTotal").textContent=money(t);return t};
+["pages","copies","ptype","bind"].forEach(i=>$("#"+i).oninput=printCalc);
+submit("#printForm",f=>"Print order received: "+record("Printing",f.name,f.phone,printCalc(),$("#pages").value+" pages × "+$("#copies").value).no);
+submit("#b2bForm",f=>"Request received: "+record("B2B quote",f.org+" ("+f.name+")",f.phone,0,f.need).no);
+$("#trackForm").onsubmit=e=>{e.preventDefault();const n=s=>String(s).replace(/\s/g,""),r=records.find(x=>x.no===$("#tno").value.trim().toUpperCase()&&n(x.phone)===n($("#tph").value));
+  $("#trackResult").innerHTML=r?`<b class="price">${esc(r.status)}</b><br>${esc(r.no)} · ${esc(r.type)}${r.total?" · "+money(r.total):""}`:"No order found. Check the number and phone."};
+/* language */
+const SI={"Your cart":"ඔබේ කරත්තය","Send your book list, we pack it.":"පොත් ලැයිස්තුව එවන්න, අපි පැක් කරන්නම්.","Send list":"ලැයිස්තුව","Add items":"බඩු එකතු කරන්න","View cart":"කරත්තය බලන්න","Shop by category":"වර්ග අනුව","One photo. Whole list packed.":"එක photo එකයි. මුළු ලැයිස්තුවම ready.","Services":"සේවා","Printing & binding":"මුද්‍රණ සහ බයින්ඩින්","Schools & offices":"පාසල් සහ කාර්යාල","Track an order":"ඇණවුම සොයන්න","Shop":"සාප්පුව","Book list":"පොත් ලැයිස්තුව","Build a grade pack":"ශ්‍රේණි pack එකක් හදන්න","Printing":"මුද්‍රණ","Orders":"ඇණවුම්"};
+let si=false;function greet(){const h=new Date().getHours(),i=h<12?0:h<17?1:2;
+  $("#greet").textContent=(si?["සුබ උදෑසනක්","සුබ දහවලක්","සුබ සන්ධ්‍යාවක්"]:["Good morning","Good afternoon","Good evening"])[i];
+  $("#today").textContent=new Date().toLocaleDateString(si?"si-LK":"en-GB",{weekday:"long",day:"numeric",month:"long"})}
+$("#langBtn").onclick=()=>{si=!si;document.documentElement.lang=si?"si":"en";$("#langBtn").textContent=si?"EN":"සිං";$$("[data-t]").forEach(e=>e.textContent=si?SI[e.dataset.t]:e.dataset.t);greet()};
+$("#packCards").innerHTML=Object.entries(PACKS).map(([g,p])=>`<button class="pk" data-pack="${g}"><span class="tag">Grade ${g}</span><b>${money(p)}</b><span class="d">Complete pack</span><em>Sample</em></button>`).join("");
+$("#tiles").innerHTML=GROUPS.flatMap(g=>g[1]).map(c=>`<button class="tile" data-tile="${c}"><span>${ICONS[c]}</span>${c}</button>`).join("");
+$("#grades").innerHTML=Object.keys(PACKS).map(g=>`<button type="button" data-g="${g}">${g}</button>`).join("");
+$("#qGrade").innerHTML=Object.keys(PACKS).map(g=>`<option ${g==6?"selected":""}>Grade ${g}</option>`).join("");
+stagger($("#tiles"));stagger($("#packCards"));
+addEventListener("hashchange",route);
+greet();renderPromos();renderShop();renderPack();renderCart();renderAdmin();printCalc();route();
+</script>
+</body>
+</html>
