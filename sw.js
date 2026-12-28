@@ -1,6 +1,6 @@
 // SHA Bookshop — offline cache (PWA)
-const CACHE = "sha-bookshop-v1";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./assets/logo.jpg"];
+const CACHE = "sha-hub-v3";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg","./terms.html","./refund-policy.html","./privacy-policy.html","./delivery-policy.html"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

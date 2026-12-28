@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19191b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%23e8c15a' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='bold' fill='%23e8c15a' text-anchor='middle'%3ESH%3C/text%3E%3C/svg%3E">
+<meta name="description" content="SHA HUB by SHA Printers & Book Shop, Koswatta, Battaramulla — school book-list packs, stationery, printing, binding and gift packs. Order online, pickup or local delivery.">
+<meta property="og:title" content="SHA HUB — Print & Book Shop">
+<meta property="og:description" content="Send your school book list, we pack it. Stationery, printing and gift packs in Koswatta, Battaramulla.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bookfairdigital.github.io/shahub/">
 
 <title>SHA HUB</title>
 <meta name="description" content="SHA HUB: school book-list packs, stationery, printing and B2B supply in Battaramulla.">
@@ -191,6 +197,21 @@ dialog.drawer[open]{animation:side .25s ease-out}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#050505">
+
+<style>
+.shmark{display:inline-grid;place-items:center;width:42px;height:42px;border:2px solid var(--gold,#e8c15a);border-radius:12px;background:#111;color:var(--gold,#e8c15a);font-family:Georgia,serif;font-weight:800;font-size:17px;margin-right:10px;vertical-align:middle}
+.brand{display:inline-flex;align-items:center}
+.nav a{font-size:11px}
+.wish{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;background:#0009;color:#fff;font-size:17px;z-index:2}
+.wish.on{color:#ff5a76}
+.prod{position:relative}
+.couponcard{border:1.5px dashed var(--gold,#e8c15a);border-radius:16px;padding:14px;margin:10px 0;background:#2a2110}
+.couponcard b{color:var(--gold,#e8c15a);font-size:18px;letter-spacing:1px}
+.acctgrid{display:grid;gap:14px}
+@media(min-width:900px){.nav{width:760px}.nav a{font-size:14px}#v-account{max-width:860px;margin:auto}.acctgrid{grid-template-columns:1fr 1fr}.prods{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media(max-width:899px){.nav{width:min(560px,calc(100% - 16px))}.nav svg{width:20px;height:20px}}
+#waConfirm{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;background:#1faa55;color:#fff;font-weight:800;border-radius:99px;padding:13px 20px;box-shadow:0 10px 30px #0009}
+</style>
 </head>
 <body>
 <div class="app">
@@ -209,7 +230,7 @@ dialog.drawer[open]{animation:side .25s ease-out}
       <g fill="#0d0d0f" stroke="#9d9da4" stroke-width="2"><g class="wheel"><circle cx="17" cy="32" r="6"/><path d="M13 32h8"/></g><g class="wheel"><circle cx="68" cy="32" r="6"/><path d="M64 32h8"/></g></g>
     </svg>
     <div class="bar">
-      <a class="brand" href="#home"><span>SHA HUB<small>BOOKS &amp; MORE</small></span></a>
+      <a class="brand" href="#home"><span class="shmark" aria-hidden="true">SH</span><span>SHA HUB<small>BOOKS &amp; MORE</small></span></a>
       <button class="round" id="langBtn">සිං</button>
       <button class="round" data-cart aria-label="Cart"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" hidden></span></button>
     </div>
@@ -247,12 +268,12 @@ dialog.drawer[open]{animation:side .25s ease-out}
     <a class="row" href="#b2b"><span class="grow"><b data-t="Schools & offices">Schools &amp; offices</b><span class="muted">Bulk supply and monthly refills</span></span><span class="arr">→</span></a>
     <a class="row" href="#orders"><span class="grow"><b data-t="Track an order">Track an order</b><span class="muted">Order number + phone</span></span><span class="arr">→</span></a>
   </div>
-  <p class="muted" style="margin-top:18px;text-align:center">Prices shown are samples. Confirm with the shop.<br><a href="#admin" style="text-decoration:underline">Owner admin</a></p>
+  <p class="muted" style="margin-top:18px;text-align:center">Prices are confirmed by the shop before payment.<br><a href="#admin" style="text-decoration:underline">Owner admin</a></p>
 </section>
 
 <!-- SHOP -->
 <section class="view" id="v-shop">
-  <div class="page-h"><div><h1 data-t="Shop">Shop</h1><p>Sample products and prices</p></div><button class="round" data-cart aria-label="Cart">🛒<span class="badge" hidden></span></button></div>
+  <div class="page-h"><div><h1 data-t="Shop">Shop</h1><p>Books, stationery &amp; more · prices confirmed before payment</p></div><button class="round" data-cart aria-label="Cart">🛒<span class="badge" hidden></span></button></div>
   <div class="shop">
     <aside class="side" id="side" aria-label="Categories"></aside>
     <div style="min-width:0">
@@ -289,7 +310,7 @@ dialog.drawer[open]{animation:side .25s ease-out}
 
 <!-- PRINT -->
 <section class="view" id="v-print">
-  <div class="page-h"><div><h1 data-t="Printing">Printing</h1><p>Sample rates</p></div></div>
+  <div class="page-h"><div><h1 data-t="Printing">Printing</h1><p>Printing &amp; binding · rates confirmed before printing</p></div></div>
   <form class="panel" id="printForm">
     <label>File (PDF or image)<input type="file" accept=".pdf,image/*"></label>
     <div class="two"><label>Pages<input type="number" id="pages" value="40" min="1" required></label><label>Copies<input type="number" id="copies" value="1" min="1" required></label></div>
@@ -318,9 +339,16 @@ dialog.drawer[open]{animation:side .25s ease-out}
   </form>
 </section>
 
-<!-- ADMIN: browser-only demo. Needs a server and real login before launch. -->
+
+<!-- ACCOUNT -->
+<section class="view" id="v-account">
+  <div class="page-h"><div><h1>My account</h1><p>Orders, coupons, points &amp; wishlist</p></div></div>
+  <div id="accountPane"></div>
+</section>
+
+<!-- ADMIN: gated by admin account sign-in (local until backend). -->
 <section class="view" id="v-admin">
-  <div class="page-h"><div><h1>Admin panel</h1><p>Demo: changes are saved in this browser only</p></div></div>
+  <div class="page-h"><div><h1>Admin panel</h1><p>Owner area · sign in with your admin account</p></div></div>
   <div class="scroll tabs" id="atabs"></div>
   <div id="apane"></div>
 </section>
@@ -341,6 +369,7 @@ Phone / WhatsApp: <a href="tel:+94766060946" style="color:#ffd978">076 606 0946<
   <a href="#list"><svg viewBox="0 0 24 24"><path d="M8 4h8v3H8zM8 5H5v16h14V5h-3M9 12h6m-6 4h6"/></svg>List</a>
   <a href="#print"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"/></svg>Print</a>
   <a href="#orders"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Orders</a>
+  <a href="#account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</a>
 </nav>
 
 <dialog id="drawer" class="drawer" aria-label="Categories"><div class="sh"><b>Categories</b><button class="round" id="closeCats" aria-label="Close">✕</button></div><div id="drawerCats"></div></dialog>
@@ -355,6 +384,9 @@ Phone / WhatsApp: <a href="tel:+94766060946" style="color:#ffd978">076 606 0946<
     <div class="two"><label>Preferred date<input type="date" name="date"></label><label>Payment<select name="pay"><option>Cash (COD)</option><option>Bank transfer</option></select></label></div>
     <label>Gift message (optional)<input name="gift"></label>
     <label class="check"><input type="checkbox" id="covering">Add covering + stickers, Rs. 450</label>
+    <div class="two"><label>Coupon code<input id="couponCode" placeholder="SHAWELCOME10"></label><label>&nbsp;<button type="button" class="btn" id="applyCoupon" style="margin-top:0">Apply coupon</button></label></div>
+    <p class="muted" id="couponNote" role="status"></p>
+    <p class="muted" id="acctNote" role="status"></p>
     <p class="muted" id="firstNote" role="status"></p>
     <div class="sum"><span>Total</span><b id="cartTotal"></b></div>
     <button class="btn">Place order</button>
@@ -367,8 +399,8 @@ const P=[[1,"CR Book 200 Pages","CR Books",420,"📓"],[2,"Exercise Book 120 Pag
 const GROUPS=[["Packs",["Grade Packs"]],["Books & paper",["Exercise Books","CR Books","School Workbooks","Past & Model Papers","Story Books","Dictionaries & Atlas","Paper & Board"]],["Writing",["Pens","Pencils & Erasers"]],["Art & maths",["Art & Craft","Geometry & Maths","Calculators"]],["School gear",["Bags & Pouches","Bottles & Lunch Boxes","Covers & Labels"]],["Office",["Files & Folders","Office Supplies","Computer Accessories"]],["Fun & gifts",["Educational Toys","Gifts & Cards"]]],ICONS={"Grade Packs":"🎒","Exercise Books":"📘","CR Books":"📓","School Workbooks":"📗","Past & Model Papers":"📝","Story Books":"📖","Dictionaries & Atlas":"📔","Paper & Board":"📄","Pens":"🖊️","Pencils & Erasers":"✏️","Art & Craft":"🎨","Geometry & Maths":"📐","Calculators":"🧮","Bags & Pouches":"👜","Bottles & Lunch Boxes":"🍱","Covers & Labels":"🏷️","Files & Folders":"📁","Office Supplies":"🗂️","Computer Accessories":"💾","Educational Toys":"🧩","Gifts & Cards":"🎁"};
 const PACKS={1:3950,2:4400,3:4900,4:5400,5:5900,6:8450,7:7900,8:8200,9:8600,10:6900,11:7200,12:7400,13:7600};
 /* owner settings (demo: this browser only) */
-const DEF={offers:[{id:1,title:"Back to School Sale (sample)",pct:10,cat:"All",start:"2026-12-26T00:00",end:"2027-01-15T23:59",on:true},{id:2,title:"Black Friday (sample)",pct:25,cat:"All",start:"2027-11-26T00:00",end:"2027-11-28T23:59",on:true}],
-  firstOn:true,firstPct:5,stack:true,fee:300,free:7500,prices:{},hidden:[],added:[]};
+const DEF={offers:[{id:1,title:"Back to School Sale",pct:10,cat:"All",start:"2026-12-26T00:00",end:"2027-01-15T23:59",on:true},{id:2,title:"Black Friday",pct:25,cat:"All",start:"2027-11-26T00:00",end:"2027-11-28T23:59",on:true}],
+  firstOn:true,firstPct:5,welcomeOn:true,welcomePct:10,stack:true,fee:300,free:7500,prices:{},hidden:[],added:[]};
 let A=DEF;try{A={...DEF,...JSON.parse(localStorage.getItem("sha_admin")||"{}")}}catch{}
 const BASE=Object.fromEntries(P.map(p=>[p.id,p.price]));
 function applyAdmin(){A.added.forEach(a=>{if(!P.some(p=>p.id===a.id)){P.push({...a});BASE[a.id]=a.price}});P.forEach(p=>p.price=A.prices[p.id]??BASE[p.id])}
@@ -393,13 +425,13 @@ function totals(){const items=Object.entries(cart).map(([k,q])=>({...item(k),k,q
   const phone=$("#checkout [name=phone]").value;
   let first=A.firstOn&&sub&&isFirst(phone)?Math.round((A.stack?sub-sale:sub)*A.firstPct/100):0;
   if(!A.stack&&first){if(first>sale)sale=0;else first=0}
-  const goods=sub-sale-first,del=sub&&goods<A.free&&$("#fulfil").value==="delivery"?A.fee:0,cov=sub&&$("#covering").checked?450:0;
-  return{items,sub,sale,first,del,cov,total:goods+del+cov}}
-function renderCart(){const{items,sale,first,del,cov,total}=totals(),n=items.reduce((s,x)=>s+x.q,0);
+  const _cu=window.__couponDiscount?window.__couponDiscount(sub-sale-first):0,goods=sub-sale-first-_cu,del=sub&&goods<A.free&&$("#fulfil").value==="delivery"?A.fee:0,cov=sub&&$("#covering").checked?450:0;
+  return{items,sub,sale,first,coupon:_cu,del,cov,total:goods+del+cov}}
+function renderCart(){const{items,sale,first,coupon,del,cov,total}=totals(),n=items.reduce((s,x)=>s+x.q,0);
   $$(".badge").forEach(b=>{if(b.textContent!==String(n)){b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}b.textContent=n;b.hidden=!n});
   $("#heroTotal").innerHTML="<small>Rs</small> "+total.toLocaleString("en-LK");
   const line=(l,v,c="")=>v?`<div class="row ${c}"><span class="grow">${l}</span>${v<0?"− "+money(-v):money(v)}</div>`:"";
-  $("#lines").innerHTML=items.length?'<div class="list">'+items.map(x=>`<div class="row"><span class="grow">${esc(x.name)}<br><span class="price">${money(x.price*x.q)}</span></span><span class="q"><button type="button" data-k="${x.k}" data-d="-1" aria-label="Remove one">−</button>${x.q}<button type="button" data-k="${x.k}" data-d="1" aria-label="Add one">+</button></span></div>`).join("")+line("Offer discount",-sale,"good")+line("First order "+A.firstPct+"% off",-first,"good")+line("Delivery",del)+line("Covering + stickers",cov)+"</div>":'<p class="muted">Your cart is empty. Add items from the shop.</p>';
+  $("#lines").innerHTML=items.length?'<div class="list">'+items.map(x=>`<div class="row"><span class="grow">${esc(x.name)}<br><span class="price">${money(x.price*x.q)}</span></span><span class="q"><button type="button" data-k="${x.k}" data-d="-1" aria-label="Remove one">−</button>${x.q}<button type="button" data-k="${x.k}" data-d="1" aria-label="Add one">+</button></span></div>`).join("")+line("Offer discount",-sale,"good")+line("First order "+A.firstPct+"% off",-first,"good")+line("Coupon discount",-coupon,"good")+line("Delivery",del)+line("Covering + stickers",cov)+"</div>":'<p class="muted">Your cart is empty. Add items from the shop.</p>';
   const ph=$("#checkout [name=phone]").value;
   $("#firstNote").textContent=!A.firstOn?"":digits(ph).length!==9?"First order? Enter your phone number to get "+A.firstPct+"% off.":first?"Welcome! Your first-order discount is applied.":isFirst(ph)?"The sale discount is bigger, so it is applied instead.":"The first-order discount is for new customers only.";
   $("#delOpt").textContent="Local delivery, "+money(A.fee)+" (free over "+money(A.free)+")";
@@ -499,8 +531,8 @@ $("#covering").onchange=renderCart;
 $("#checkout [name=phone]").oninput=renderCart;
 $("#fulfil").onchange=()=>{$("#address").required=$("#fulfil").value==="delivery";renderCart()};
 function submit(id,fn){$(id).onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const m=fn(f);if(m){e.target.reset();printCalc();toast(m)}}}
-submit("#checkout",f=>{const{items,total,sale,first}=totals();if(!items.length){toast("Your cart is empty");return}
-  const r=record("Order",f.name,f.phone,total,[items.map(x=>x.name+" ×"+x.q).join(", "),f.fulfil,f.address,f.date,f.pay,f.gift&&"Gift: "+f.gift,$("#covering").checked&&"Covering + stickers",sale&&"Sale discount "+money(sale),first&&"First-order discount "+money(first)].filter(Boolean).join(" · "));
+submit("#checkout",f=>{const{items,total,sale,first,coupon}=totals();if(!items.length){toast("Your cart is empty");return}
+  const r=record("Order",f.name,f.phone,total,[items.map(x=>x.name+" ×"+x.q).join(", "),f.fulfil,f.address,f.date,f.pay,f.gift&&"Gift: "+f.gift,$("#covering").checked&&"Covering + stickers",sale&&"Sale discount "+money(sale),first&&"First-order discount "+money(first),coupon&&"Coupon discount "+money(coupon)].filter(Boolean).join(" · "));
   cart={};save();setTimeout(()=>{renderCart();$("#fulfil").onchange()});$("#cart").close();return"Order received: "+r.no});
 submit("#quoteForm",f=>"Book list received: "+record("Book-list quote",f.name,f.phone,0,[f.grade,f.school,f.notes].filter(Boolean).join(" · ")).no);
 const printCalc=()=>{const t=(+$("#pages").value||0)*(+$("#copies").value||0)*$("#ptype").value+ +$("#bind").value;$("#printTotal").textContent=money(t);return t};
@@ -515,7 +547,7 @@ let si=false;function greet(){const h=new Date().getHours(),i=h<12?0:h<17?1:2;
   $("#greet").textContent=(si?["සුබ උදෑසනක්","සුබ දහවලක්","සුබ සන්ධ්‍යාවක්"]:["Good morning","Good afternoon","Good evening"])[i];
   $("#today").textContent=new Date().toLocaleDateString(si?"si-LK":"en-GB",{weekday:"long",day:"numeric",month:"long"})}
 $("#langBtn").onclick=()=>{si=!si;document.documentElement.lang=si?"si":"en";$("#langBtn").textContent=si?"EN":"සිං";$$("[data-t]").forEach(e=>e.textContent=si?SI[e.dataset.t]:e.dataset.t);greet()};
-$("#packCards").innerHTML=Object.entries(PACKS).map(([g,p])=>`<button class="pk" data-pack="${g}"><span class="tag">Grade ${g}</span><b>${money(p)}</b><span class="d">Complete pack</span><em>Sample</em></button>`).join("");
+$("#packCards").innerHTML=Object.entries(PACKS).map(([g,p])=>`<button class="pk" data-pack="${g}"><span class="tag">Grade ${g}</span><b>${money(p)}</b><span class="d">Complete pack</span><em>Packed for you</em></button>`).join("");
 $("#tiles").innerHTML=GROUPS.flatMap(g=>g[1]).map(c=>`<button class="tile" data-tile="${c}"><span>${ICONS[c]}</span>${c}</button>`).join("");
 $("#grades").innerHTML=Object.keys(PACKS).map(g=>`<button type="button" data-g="${g}">${g}</button>`).join("");
 $("#qGrade").innerHTML=Object.keys(PACKS).map(g=>`<option ${g==6?"selected":""}>Grade ${g}</option>`).join("");
@@ -523,6 +555,207 @@ stagger($("#tiles"));stagger($("#packCards"));
 addEventListener("hashchange",route);
 greet();renderPromos();renderShop();renderPack();renderCart();renderAdmin();printCalc();route();
 </script>
+
+<script>
+/* ===== SHA HUB accounts, coupons, loyalty, wishlist (device-local until backend) ===== */
+const UKEY="sha_users",SKEY="sha_session",OKEY="sha_owner";
+const users=()=>load(UKEY,[]), saveUsers=u=>{try{localStorage.setItem(UKEY,JSON.stringify(u))}catch{}};
+const session=()=>localStorage.getItem(SKEY)||"";
+const me=()=>users().find(u=>u.email===session())||null;
+const ownerSet=()=>!!localStorage.getItem(OKEY);
+async function hashPw(salt,pw){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pw));
+  return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch{let h=0;const t=salt+pw;
+  for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return"f"+h.toString(16)}}
+const salt=()=>Math.random().toString(36).slice(2,10);
+window.__couponDiscount=function(base){const code=(localStorage.getItem("sha_coupon")||"").toUpperCase();if(!code||base<=0)return 0;
+  const u=me();if(!u)return 0;const c=(u.coupons||[]).find(c=>c.code===code&&!c.used);if(!c)return 0;
+  return Math.min(base,Math.round(base*c.pct/100))};
+function appliedCoupon(){const code=(localStorage.getItem("sha_coupon")||"").toUpperCase(),u=me();
+  return u?(u.coupons||[]).find(c=>c.code===code&&!c.used):null}
+function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me();
+  if(!u){pane.innerHTML=`
+   <div class="acctgrid">
+   <form class="panel" id="signinForm"><h2 style="margin-top:0">Sign in</h2>
+     <label>Email<input required name="email" type="email" autocomplete="email"></label>
+     <label>Password<input required name="pw" type="password" autocomplete="current-password"></label>
+     <label>Admin PIN (shop owner only)<input name="pin" type="password" inputmode="numeric" placeholder="Leave blank if you are a customer"></label>
+     <button class="btn">Sign in</button>
+     <p class="muted">Customers and the shop owner sign in here with the same form.</p></form>
+   <form class="panel" id="createForm"><h2 style="margin-top:0">Create account</h2>
+     <label>Full name<input required name="name" autocomplete="name"></label>
+     <div class="two"><label>Phone / WhatsApp<input required name="phone" type="tel" autocomplete="tel"></label>
+     <label>Email<input required name="email" type="email" autocomplete="email"></label></div>
+     <label>Password<input required name="pw" type="password" minlength="6" autocomplete="new-password"></label>
+     ${ownerSet()?"":`<label class="check"><input type="checkbox" name="owner" id="ownerChk"> I am the shop owner (create admin account)</label>
+     <label id="pinRow" hidden>Set admin PIN (4+ digits)<input name="pin" inputmode="numeric" minlength="4"></label>`}
+     <button class="btn">Create account &amp; get welcome coupon</button>
+     <p class="muted">New accounts get a welcome discount coupon in their account.</p></form>
+   </div>
+   <div class="panel" style="margin-top:14px"><b>Ordering as a guest?</b>
+     <p class="muted">No account needed — add items to the cart and place your order with just your name and phone number.</p>
+     <a class="btn" href="#shop" style="display:inline-block;text-align:center">Continue as guest</a></div>`;
+    const oc=$("#ownerChk");if(oc)oc.onchange=()=>{$("#pinRow").hidden=!oc.checked};
+    $("#signinForm").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+      const usr=users().find(x=>x.email===f.email.trim().toLowerCase());
+      if(!usr||await hashPw(usr.salt,f.pw)!==usr.pw)return toast("Email or password is wrong");
+      if(usr.role==="admin"){const o=JSON.parse(localStorage.getItem(OKEY)||"{}");
+        if(!f.pin||await hashPw(o.salt||"",f.pin)!==o.pin)return toast("Enter the correct admin PIN")}
+      localStorage.setItem(SKEY,usr.email);toast("Welcome back, "+usr.name.split(" ")[0]);
+      renderAccount();prefillCheckout();renderCart()};
+    $("#createForm").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+      const email=f.email.trim().toLowerCase(),list=users();
+      if(list.some(x=>x.email===email))return toast("Account already exists — sign in");
+      const isOwner=!!f.owner&&!ownerSet();
+      if(isOwner&&(!f.pin||f.pin.length<4))return toast("Set an admin PIN (4+ digits)");
+      const sl=salt(),pct=(A.welcomeOn===false?0:(A.welcomePct||10));
+      const usr={name:f.name.trim(),phone:f.phone.trim(),email,salt:sl,pw:await hashPw(sl,f.pw),
+        role:isOwner?"admin":"customer",points:0,addresses:[],wishlist:[],created:new Date().toISOString(),
+        coupons:pct?[{code:"SHAWELCOME"+pct,pct,used:false,label:"Welcome coupon"}]:[]};
+      list.push(usr);saveUsers(list);
+      if(isOwner){const ps=salt();localStorage.setItem(OKEY,JSON.stringify({email,salt:ps,pin:await hashPw(ps,f.pin)}))}
+      localStorage.setItem(SKEY,email);
+      toast(isOwner?"Admin account created":("Account created — welcome coupon SHAWELCOME"+pct+" added"));
+      renderAccount();prefillCheckout();renderCart()};
+    return}
+  const myOrders=load("sha_myorders",[]).filter(o=>digits(o.phone)===digits(u.phone));
+  const wish=(u.wishlist||[]).map(id=>P.find(p=>p.id===id)).filter(Boolean);
+  pane.innerHTML=`
+   <div class="panel"><h2 style="margin-top:0">Hello, ${esc(u.name)} ${u.role==="admin"?'· <span class="price">Admin</span>':""}</h2>
+     <p class="muted">${esc(u.email)} · ${esc(u.phone)}</p>
+     <div class="kpis"><div><b>${u.points||0}</b>Loyalty points</div>
+     <div><b>${(u.coupons||[]).filter(c=>!c.used).length}</b>Coupons ready</div>
+     <div><b>${myOrders.length}</b>Orders</div></div>
+     ${u.role==="admin"?'<a class="btn" href="#admin" style="display:inline-block;text-align:center;margin-right:8px">Open admin panel</a>':""}
+     <button class="mini" id="signOut">Sign out</button></div>
+   <h2>My coupons</h2>${(u.coupons||[]).length?u.coupons.map(c=>`<div class="couponcard"><b>${esc(c.code)}</b>
+     <span class="muted"> · ${c.pct}% off · ${c.used?"Used":"Ready to use"}</span>
+     ${c.used?"":`<button class="mini" data-usecoupon="${esc(c.code)}" style="float:right">Use at checkout</button>`}</div>`).join("")
+     :'<p class="muted">No coupons yet.</p>'}
+   <h2>Saved address</h2><form class="panel" id="addrForm">
+     <label>Delivery address<input name="address" value="${esc((u.addresses||[])[0]||"")}" placeholder="House no, road, area"></label>
+     <button class="btn">Save address</button></form>
+   <h2>Wishlist</h2>${wish.length?'<div class="list">'+wish.map(p=>`<div class="row"><span class="grow">${esc(p.name)}<br><span class="price">${money(p.price)}</span></span>
+     <button class="mini" data-add="${p.id}">Add to cart</button></div>`).join("")+"</div>"
+     :'<p class="muted">Tap the heart on any product to save it here.</p>'}
+   <h2>My orders</h2>${myOrders.length?myOrders.map((o,i)=>`<div class="panel acard"><b>${esc(o.no)}</b>
+     <span class="price">${money(o.total)}</span><p class="muted">${esc(o.date)} · ${esc(o.summary||"")}</p>
+     <button class="mini" data-reorder="${i}">Reorder</button></div>`).join("")
+     :'<p class="muted">No orders yet on this account.</p>'}
+   <p class="muted" style="margin-top:16px">Account is saved on this device for now; online sync comes with the app backend.</p>`;
+  $("#signOut").onclick=()=>{localStorage.removeItem(SKEY);localStorage.removeItem("sha_coupon");
+    toast("Signed out");renderAccount();renderCart()};
+  $("#addrForm").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+    const list=users(),x=list.find(y=>y.email===u.email);x.addresses=[f.address.trim()];saveUsers(list);
+    toast("Address saved");prefillCheckout()};
+  pane.querySelectorAll("[data-usecoupon]").forEach(b=>b.onclick=()=>{
+    localStorage.setItem("sha_coupon",b.dataset.usecoupon);$("#couponCode").value=b.dataset.usecoupon;
+    toast("Coupon applied — open your cart");renderCart();location.hash="shop"});
+  pane.querySelectorAll("[data-reorder]").forEach(b=>b.onclick=()=>{
+    const o=myOrders[+b.dataset.reorder];Object.entries(o.items||{}).forEach(([k,q])=>{cart[k]=(cart[k]||0)+q});
+    save();renderCart();toast("Added to cart — review and order")});
+}
+function prefillCheckout(){const u=me();if(!u)return;
+  const n=$("#checkout [name=name]"),ph=$("#checkout [name=phone]"),ad=$("#address");
+  if(n&&!n.value)n.value=u.name;if(ph&&!ph.value)ph.value=u.phone;
+  if(ad&&!ad.value&&(u.addresses||[])[0])ad.value=u.addresses[0]}
+/* coupon field + account note in cart */
+const _renderCart=renderCart;
+renderCart=function(){_renderCart();const u=me(),note=$("#acctNote"),cn=$("#couponNote");
+  if(note)note.innerHTML=u?("Signed in as <b>"+esc(u.name)+"</b> · "+(u.points||0)+" loyalty points")
+    :'Ordering as guest · <a href="#account" style="text-decoration:underline">Create an account</a> for a welcome coupon';
+  const c=appliedCoupon();
+  if(cn)cn.textContent=c?("Coupon "+c.code+" applied: "+c.pct+"% off"):(u&&(u.coupons||[]).some(x=>!x.used)?
+    "You have a welcome coupon in your account — enter its code above.":"");
+  const ci=$("#couponCode");if(ci&&!ci.value)ci.value=localStorage.getItem("sha_coupon")||""};
+$("#applyCoupon").onclick=()=>{const code=$("#couponCode").value.trim().toUpperCase();
+  if(!me())return toast("Sign in to use a coupon");
+  const c=(me().coupons||[]).find(x=>x.code===code&&!x.used);
+  if(!c)return toast("Coupon not found or already used");
+  localStorage.setItem("sha_coupon",code);renderCart();toast("Coupon applied: "+c.pct+"% off")};
+/* wishlist hearts on products */
+const _renderShop=renderShop;
+renderShop=function(){_renderShop();const u=me(),wl=u?(u.wishlist||[]):[];
+  $$("#products .prod").forEach(card=>{const add=card.querySelector("[data-add]");if(!add)return;
+    const id=+add.dataset.add,b=document.createElement("button");b.className="wish"+(wl.includes(id)?" on":"");
+    b.textContent=wl.includes(id)?"♥":"♡";b.setAttribute("aria-label","Save to wishlist");
+    b.onclick=()=>{const usr=me();if(!usr){toast("Create an account to use the wishlist");location.hash="account";return}
+      const list=users(),x=list.find(y=>y.email===usr.email);x.wishlist=x.wishlist||[];
+      x.wishlist=x.wishlist.includes(id)?x.wishlist.filter(i=>i!==id):[...x.wishlist,id];
+      saveUsers(list);renderShop();toast("Wishlist updated")};
+    card.appendChild(b)})};
+/* admin gate + customers tab + coupon settings */
+const _renderAdmin=renderAdmin;
+renderAdmin=function(){const u=me();
+  if(!u||u.role!=="admin"){$("#atabs").innerHTML="";
+    $("#apane").innerHTML=`<div class="panel"><b>Owner sign-in required</b>
+      <p class="muted">Sign in with the admin account to open the admin panel.</p>
+      <a class="btn" href="#account" style="display:inline-block;text-align:center">Go to sign in</a></div>`;return}
+  if(tab==="Customers"){
+    $("#atabs").innerHTML=["Orders","Offers","Products","Customers","Settings"].map(t=>
+      `<button class="chip ${t===tab?"on":""}" data-tab="${t}">${t}</button>`).join("");
+    const list=users();
+    $("#apane").innerHTML=`<div class="kpis"><div><b>${list.length}</b>Accounts (this device)</div>
+      <div><b>${list.reduce((s,x)=>s+(x.points||0),0)}</b>Points given</div>
+      <div><b>${list.reduce((s,x)=>s+(x.coupons||[]).filter(c=>c.used).length,0)}</b>Coupons used</div></div>`+
+      (list.length?list.map(x=>`<div class="panel acard"><b>${esc(x.name)}</b> ${x.role==="admin"?'<span class="price">Admin</span>':""}
+        <p class="muted">${esc(x.email)} · ${esc(x.phone)} · ${x.points||0} points<br>
+        Coupons: ${(x.coupons||[]).map(c=>esc(c.code)+(c.used?" (used)":"")).join(", ")||"none"}</p></div>`).join("")
+        :'<p class="muted">No accounts yet.</p>');
+    return}
+  _renderAdmin();
+  const tabs=$("#atabs");
+  if(tabs&&![...tabs.children].some(b=>b.dataset.tab==="Customers")){
+    const b=document.createElement("button");b.className="chip";b.dataset.tab="Customers";
+    b.textContent="Customers";tabs.insertBefore(b,tabs.children[3]||null)}
+  if(tab==="Settings"){const f=$("#setForm");if(f&&!f.welcomePct){
+    const d=document.createElement("div");d.innerHTML=
+     `<label class="check"><input type="checkbox" name="welcomeOn" ${A.welcomeOn===false?"":"checked"}>Give welcome coupon to new accounts</label>
+      <label>Welcome coupon %<input name="welcomePct" type="number" min="1" max="90" value="${A.welcomePct||10}"></label>`;
+    f.insertBefore(d,f.querySelector("button"))}}};
+$("#v-admin").addEventListener("submit",e=>{if(e.target.id==="setForm"){
+  const f=Object.fromEntries(new FormData(e.target));
+  A.welcomeOn=!!f.welcomeOn;A.welcomePct=Math.min(90,Math.max(1,+f.welcomePct||10));
+  try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{}}});
+/* routing with account + admin gate */
+function route(){let h=location.hash.slice(1)||"home",v=h==="b2b"?"orders":h;if(!$("#v-"+v))v="home";
+  $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  $$(".nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+v));
+  if(v==="account")renderAccount();
+  if(v==="admin")renderAdmin();
+  h==="b2b"?$("#b2bForm").scrollIntoView():scrollTo(0,0);if(v==="shop")animateList()}
+/* order capture: points, coupon use, my orders, WhatsApp confirm */
+$("#checkout").addEventListener("submit",e=>{const{items,total}=totals();if(!items.length)return;
+  const f=Object.fromEntries(new FormData(e.target)),u=me(),c=appliedCoupon();
+  const summary=items.map(x=>x.name+" ×"+x.q).join(", ");
+  setTimeout(()=>{const rec=records.find(r=>r.type==="Order");
+    const mine=load("sha_myorders",[]);
+    mine.unshift({no:rec?rec.no:"SHA order",phone:f.phone,total,summary,
+      items:Object.fromEntries(items.map(x=>[x.k,x.q])),date:new Date().toLocaleString()});
+    try{localStorage.setItem("sha_myorders",JSON.stringify(mine.slice(0,30)))}catch{}
+    if(u){const list=users(),x=list.find(y=>y.email===u.email);
+      x.points=(x.points||0)+Math.floor(total/100);
+      if(c){const cc=(x.coupons||[]).find(y=>y.code===c.code);if(cc)cc.used=true;
+        localStorage.removeItem("sha_coupon");$("#couponCode").value=""}
+      saveUsers(list)}
+    const wa=document.createElement("a");wa.id="waConfirm";wa.target="_blank";wa.rel="noopener";
+    wa.href="https://wa.me/94766060946?text="+encodeURIComponent(
+      "Hello SHA HUB, I placed an order"+(rec?" ("+rec.no+")":"")+": "+summary+" — Total "+money(total)+". Name: "+f.name);
+    wa.textContent="Confirm order on WhatsApp";document.body.appendChild(wa);
+    setTimeout(()=>wa.remove(),60000);wa.onclick=()=>setTimeout(()=>wa.remove(),500);
+    renderAccount()},50)},true);
+/* popular row on home */
+(function(){const home=$("#v-home");if(!home||$("#popularRow"))return;
+  const picks=[3,1,7,8,12,10].map(id=>P.find(p=>p.id===id)).filter(Boolean);
+  const sec=document.createElement("div");sec.id="popularRow";
+  sec.innerHTML="<h2>Popular right now</h2><div class='scroll packs'>"+picks.map(p=>
+    `<button class="pk" data-add="${p.id}"><span class="tag">${esc(p.cat)}</span><b>${money(p.price)}</b>
+     <span class="d">${esc(p.name)}</span><em>Add to cart +</em></button>`).join("")+"</div>";
+  const svc=[...home.querySelectorAll("h2")].find(h=>h.textContent.includes("Services"));
+  home.insertBefore(sec,svc||null)})();
+addEventListener('hashchange',()=>setTimeout(route,0));
+prefillCheckout();renderAccount();renderShop();renderCart();route();
+</script>
+
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>

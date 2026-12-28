@@ -1,1 +1,18 @@
-{"background_color": "#050505", "description": "School book-list packs, stationery, printing and gift packs \u2014 Koswatta, Battaramulla.", "display": "standalone", "name": "SHA HUB", "scope": "./", "short_name": "SHA HUB", "start_url": "./index.html", "theme_color": "#050505"}
+{
+ "background_color": "#111111",
+ "description": "School book-list packs, stationery, printing and gift packs \u2014 Koswatta, Battaramulla.",
+ "display": "standalone",
+ "name": "SHA HUB \u2014 Print & Book Shop",
+ "scope": "./",
+ "short_name": "SHA HUB",
+ "start_url": "./index.html",
+ "theme_color": "#111111",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}
