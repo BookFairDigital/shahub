@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19191b">
+<meta name="sha-hub-version" content="2026-12-28-invoice-preview-v16"><!-- sha-hub v16 invoice preview -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%23e8c15a' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='bold' fill='%23e8c15a' text-anchor='middle'%3ESH%3C/text%3E%3C/svg%3E">
 <meta name="description" content="SHA HUB by SHA Printers & Book Shop, Koswatta, Battaramulla — school book-list packs, stationery, printing, binding and gift packs. Order online, pickup or local delivery.">
 <meta property="og:title" content="SHA HUB — Print & Book Shop">
@@ -318,12 +319,10 @@ html.adminwide .site-footer,html.adminwide .nav{display:none}
 }
 
 #printArea{display:none}
-@media print{
- @page{size:A4;margin:12mm}
- body>*{display:none!important}
- #printArea{display:block!important;color:#1a1a1a;background:#fff;font-family:Georgia,serif;
-   -webkit-print-color-adjust:exact;print-color-adjust:exact}
- .invoice{max-width:760px;margin:0 auto}
+/* invoice letterhead — shared by on-screen preview modal and print */
+.invoice{max-width:760px;margin:0 auto;background:#fff;color:#1a1a1a;font-family:Georgia,serif;
+ -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.invoice *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .inv-head{background:#0d0d0f;color:#f2e7c9;display:flex;justify-content:space-between;align-items:center;
    gap:16px;padding:20px 24px;border-bottom:4px solid #c9a227}
  .inv-brand{display:flex;align-items:center;gap:14px}
@@ -344,10 +343,10 @@ html.adminwide .site-footer,html.adminwide .nav{display:none}
  .inv-meta small{color:#666}
  .inv-pin{border:2px dashed #c9a227;border-radius:14px;padding:8px 20px;text-align:center}
  .inv-pin small{display:block;color:#666}.inv-pin b{font-size:32px;letter-spacing:6px}
- #printArea table{width:100%;border-collapse:collapse;margin:8px 0 16px}
- #printArea th{background:#0d0d0f;color:#e8c15a;text-align:left;padding:10px 12px;font-size:13px;letter-spacing:1px}
- #printArea td{border-bottom:1px solid #ddd;padding:10px 12px;font-size:15px}
- #printArea .r{text-align:right}
+ .invoice table{width:100%;border-collapse:collapse;margin:8px 0 16px}
+ .invoice th{background:#0d0d0f;color:#e8c15a;text-align:left;padding:10px 12px;font-size:13px;letter-spacing:1px}
+ .invoice td{border-bottom:1px solid #ddd;padding:10px 12px;font-size:15px}
+ .invoice .r{text-align:right}
  .inv-totals{margin-left:auto;width:320px;font-size:15px}
  .inv-totals div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee}
  .inv-totals .grand{font-size:20px;border-bottom:3px double #c9a227}
@@ -355,6 +354,28 @@ html.adminwide .site-footer,html.adminwide .nav{display:none}
  .inv-foot{margin-top:30px;border-top:4px solid #c9a227;padding-top:14px;text-align:center;
    font-size:13px;color:#444;line-height:1.7}
  .inv-foot p{margin:3px 0}
+.inv-head{flex-wrap:wrap}
+.inv-meta{flex-wrap:wrap}
+#invModal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);overflow-y:auto;
+ padding:18px 12px calc(28px + env(safe-area-inset-bottom))}
+#invModal[hidden]{display:none}
+.inv-modal-box{max-width:840px;margin:0 auto}
+.inv-toolbar{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;
+ background:#19191b;padding:10px 2px 14px}
+.inv-toolbar b{margin-right:auto;color:#e8c15a;font-size:17px}
+.inv-toolbar button{border-radius:12px;padding:12px 18px;font-weight:800;font-size:15px}
+.inv-print-btn{background:var(--gold);color:#221a04}
+.inv-close-btn{background:#303034;color:#ededee;border:1px solid #4a4a50}
+.inv-sheet{background:#fff;border-radius:6px;padding:26px 28px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+@media(max-width:640px){.inv-sheet{padding:16px 14px}.inv-word{font-size:25px}
+ .inv-contact{text-align:left}.inv-totals{width:100%}}
+@media print{
+ @page{size:A4;margin:12mm}
+ body>*{display:none!important}
+ #invModal{display:none!important}
+ #printArea{display:block!important;background:#fff;
+   -webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printArea .invoice{max-width:none}
 }
 </style>
 </head>
@@ -804,10 +825,37 @@ function invoiceHTML(r){
       <p><small>This is a computer-generated invoice. Keep it for returns and collection${r.pin?" — show your collection PIN at the shop":""}.</small></p>
     </div>
   </div>`}
-function printInvoice(r){let area=$("#printArea");
+function ensurePrintArea(){let area=$("#printArea");
   if(!area){area=document.createElement("div");area.id="printArea";document.body.appendChild(area)}
-  area.innerHTML=invoiceHTML(r);window.print()}
+  return area}
+function showInvoicePreview(r){
+  let modal=$("#invModal");
+  if(!modal){modal=document.createElement("div");modal.id="invModal";
+    modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");
+    modal.setAttribute("aria-label","Invoice preview");
+    modal.innerHTML=`<div class="inv-modal-box">
+      <div class="inv-toolbar"><b>Invoice preview</b>
+        <button type="button" class="inv-print-btn" id="invDoPrint">Print / Save as PDF</button>
+        <button type="button" class="inv-close-btn" id="invClose">Close</button></div>
+      <div class="inv-sheet" id="invSheet"></div></div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener("click",e=>{if(e.target===modal)closeInvoicePreview()});
+    modal.querySelector("#invClose").onclick=closeInvoicePreview;
+    modal.querySelector("#invDoPrint").onclick=()=>{
+      ensurePrintArea().innerHTML=modal.querySelector("#invSheet").innerHTML;
+      window.print()};
+    document.addEventListener("keydown",e=>{
+      if(e.key==="Escape"&&!modal.hidden)closeInvoicePreview()})}
+  modal.querySelector("#invSheet").innerHTML=invoiceHTML(r);
+  ensurePrintArea().innerHTML=invoiceHTML(r);
+  modal.hidden=false;modal.scrollTop=0;
+  document.body.style.overflow="hidden";
+  const pb=modal.querySelector("#invDoPrint");if(pb)pb.focus()}
+function closeInvoicePreview(){const modal=$("#invModal");
+  if(modal)modal.hidden=true;document.body.style.overflow=""}
+function printInvoice(r){showInvoicePreview(r)}
 window.__shaPrintInvoice=printInvoice;
+window.__shaInvoicePreview=showInvoicePreview;
 /* new-order alert (admin) */
 let knownOrders=null;
 window.__shaNewOrder=function(r){if(knownOrders&&!knownOrders.has(r.no)){knownOrders.add(r.no);
