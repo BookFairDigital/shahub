@@ -6,8 +6,7 @@ rules_version = '2';
 // Firestore Database -> Rules tab -> Publish.
 // (Full steps in FIREBASE-SETUP.md)
 //
-// BEFORE PUBLISHING: replace "owner@example.com" below with the
-// shop owner's real sign-in email. You can list more than one
+// Published in Firebase Console 2026-12-28 for project bookfair-digital.
 // admin email, separated by commas. Admins can also be added
 // later by creating a document in the "admins" collection whose
 // document ID is the admin's email address.
@@ -22,7 +21,7 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && (
         // >>> REPLACE with the owner's real email <<<
-        request.auth.token.email in ["owner@example.com"]
+        request.auth.token.email in ["n.imethdm@gmail.com"]
         || exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
       );
     }

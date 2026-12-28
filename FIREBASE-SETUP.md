@@ -1,5 +1,15 @@
 # SHA HUB — Firebase backend setup (owner guide)
 
+> **STATUS: CONNECTED 2026-12-28.** Project `bookfair-digital` (existing
+> BookFair Digital project — account had reached the new-project limit),
+> Email/Password auth enabled, Firestore created (production mode,
+> asia-southeast1), security rules published with admin email
+> n.imethdm@gmail.com, web config filled into `firebase-config.js`.
+> Remaining owner step: on the live site, Account → Create account with
+> n.imethdm@gmail.com, tick "I am the shop owner", set a PIN; then place
+> a test order and confirm it appears in the admin panel. The original
+> steps below are kept for reference.
+
 The website code is already ready. Until this setup is done, the site keeps
 working as it does today: accounts and orders are saved on each customer's own
 device only. After this setup, accounts, orders, products and settings are

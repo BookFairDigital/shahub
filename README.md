@@ -12,17 +12,18 @@ PWA offline cache (sw.js).
 
 ## Backend
 
-Accounts/orders/admin currently run device-local (localStorage).
-A ready-to-connect Firebase backend is built in:
+CONNECTED 2026-12-28 to Firebase project `bookfair-digital`
+(Email/Password auth + Firestore, asia-southeast1, rules published).
+Accounts/orders/admin sync online; localStorage is offline cache/fallback:
 
-- `firebase-config.js` — paste the Firebase web config values here.
-  While empty, the site runs in local mode with no external requests.
+- `firebase-config.js` — filled with the bookfair-digital web config
+  and admin email. Emptying it returns the site to local mode.
 - `firebase-backend.js` — when config is filled: Firebase Auth accounts,
   Firestore `users/{uid}` profiles, `orders` (guest + account),
   `config/settings` + `config/products` for admin settings/products.
   localStorage stays as offline cache/fallback.
-- `firestore.rules` — publish in Firebase Console (replace the placeholder
-  admin email first). `storage.rules` is a locked placeholder, not needed yet.
+- `firestore.rules` — as published in Firebase Console (admin email set).
+  `storage.rules` is a locked placeholder, not needed yet.
 - `FIREBASE-SETUP.md` — step-by-step owner guide (web forms only).
 
 Admin panel shows the backend status at the top once signed in as owner.
@@ -31,5 +32,6 @@ Admin panel shows the backend status at the top once signed in as owner.
 
 Replace placeholder products/prices with the real price list and photos,
 confirm the WhatsApp number and business email, set delivery areas/fees,
-and connect the Firebase backend above. Online card payment wording is
+Firebase backend is connected; owner must create the owner account
+on the site (admin email + owner tick + PIN) and place a test order. Online card payment wording is
 added only after a payment gateway account is approved.

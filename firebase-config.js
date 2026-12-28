@@ -1,7 +1,8 @@
 /* ============================================================
    SHA HUB — Firebase configuration
    ------------------------------------------------------------
-   HOW TO CONNECT (see FIREBASE-SETUP.md for full steps):
+   CONNECTED 2026-12-28 to Firebase project "bookfair-digital"
+   (existing BookFair Digital project). Original steps:
    1. Create a Firebase project at https://console.firebase.google.com
    2. Add a Web app (</> icon) to the project.
    3. Firebase will show a config block like:
@@ -19,12 +20,12 @@
    a private key, or your Google password with anyone.
    ============================================================ */
 window.SHA_FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyDRbywr7YOpP5bNiIb53ONdHsEgDZa1wn8",
+  authDomain: "bookfair-digital.firebaseapp.com",
+  projectId: "bookfair-digital",
+  storageBucket: "bookfair-digital.firebasestorage.app",
+  messagingSenderId: "979143731510",
+  appId: "1:979143731510:web:eaa539ddfb860ffbd06b97"
 };
 
 /* Shop owner / admin email addresses (the email used to sign in
@@ -32,4 +33,4 @@ window.SHA_FIREBASE_CONFIG = {
    Also add the same email in firestore.rules (see FIREBASE-SETUP.md).
    Leave empty if not set yet — the local owner + PIN sign-in
    keeps working either way. */
-window.SHA_ADMIN_EMAILS = [];
+window.SHA_ADMIN_EMAILS = ["n.imethdm@gmail.com"];
