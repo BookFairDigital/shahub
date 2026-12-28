@@ -319,12 +319,42 @@ html.adminwide .site-footer,html.adminwide .nav{display:none}
 
 #printArea{display:none}
 @media print{
+ @page{size:A4;margin:12mm}
  body>*{display:none!important}
- #printArea{display:block!important;color:#000;background:#fff;padding:24px;font-family:Georgia,serif}
- #printArea h1{font-size:24px;margin:0 0 4px}#printArea h2{font-size:18px}
- #printArea table{width:100%;border-collapse:collapse;margin:16px 0}
- #printArea th,#printArea td{border-bottom:1px solid #999;padding:8px;text-align:left}
- #printArea .invtotal{font-size:20px;font-weight:800;text-align:right}
+ #printArea{display:block!important;color:#1a1a1a;background:#fff;font-family:Georgia,serif;
+   -webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .invoice{max-width:760px;margin:0 auto}
+ .inv-head{background:#0d0d0f;color:#f2e7c9;display:flex;justify-content:space-between;align-items:center;
+   gap:16px;padding:20px 24px;border-bottom:4px solid #c9a227}
+ .inv-brand{display:flex;align-items:center;gap:14px}
+ .inv-mark{display:grid;place-items:center;width:54px;height:54px;border:2px solid #e8c15a;border-radius:14px;
+   color:#e8c15a;font-weight:800;font-size:21px}
+ .inv-word{display:block;font-size:32px;letter-spacing:3px;color:#e8c15a;line-height:1}
+ .inv-brand small{color:#d8cdaa;font-size:14px}
+ .inv-contact{text-align:right;font-size:13px;line-height:1.6}
+ .inv-contact b{color:#e8c15a;font-size:16px}
+ .inv-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 6px}
+ .inv-title h2{margin:0;font-size:24px;letter-spacing:4px}
+ .inv-stamp{border:3px solid;border-radius:10px;padding:5px 16px;font-weight:900;letter-spacing:2px;
+   transform:rotate(-4deg);font-size:16px}
+ .inv-stamp.paid{color:#177245;border-color:#177245}
+ .inv-stamp.verify{color:#9a6b00;border-color:#c9a227}
+ .inv-stamp.due{color:#b8392c;border-color:#b8392c}
+ .inv-meta{display:flex;justify-content:space-between;gap:20px;margin:14px 0 18px;font-size:15px}
+ .inv-meta small{color:#666}
+ .inv-pin{border:2px dashed #c9a227;border-radius:14px;padding:8px 20px;text-align:center}
+ .inv-pin small{display:block;color:#666}.inv-pin b{font-size:32px;letter-spacing:6px}
+ #printArea table{width:100%;border-collapse:collapse;margin:8px 0 16px}
+ #printArea th{background:#0d0d0f;color:#e8c15a;text-align:left;padding:10px 12px;font-size:13px;letter-spacing:1px}
+ #printArea td{border-bottom:1px solid #ddd;padding:10px 12px;font-size:15px}
+ #printArea .r{text-align:right}
+ .inv-totals{margin-left:auto;width:320px;font-size:15px}
+ .inv-totals div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee}
+ .inv-totals .grand{font-size:20px;border-bottom:3px double #c9a227}
+ .inv-totals .grand b{color:#8a6d14}
+ .inv-foot{margin-top:30px;border-top:4px solid #c9a227;padding-top:14px;text-align:center;
+   font-size:13px;color:#444;line-height:1.7}
+ .inv-foot p{margin:3px 0}
 }
 </style>
 </head>
@@ -724,22 +754,60 @@ function renderReviews(){const home=$("#v-home");if(!home)return;let sec=$("#rev
     home.insertBefore(sec,svc||null)}
   sec.innerHTML="<h2>Customer reviews</h2><div class='list'>"+ok.slice(0,6).map(r=>
     `<div class="row"><span class="grow"><b>${"★".repeat(r.rating||5)}${"☆".repeat(5-(r.rating||5))}</b> ${esc(r.text)}<br><span class="muted">— ${esc(r.name)}${r.product?" · "+esc(r.product):""}</span></span></div>`).join("")+"</div>"}
-/* invoice / packing slip print */
+/* invoice / packing slip print — SHA HUB letterhead, black/gold */
+function invoiceHTML(r){
+  const paid=/verified|paid/i.test(r.paymentStatus||"")&&!/unpaid|to verify|awaiting/i.test(r.paymentStatus||"");
+  const toVerify=/verify|awaiting/i.test(r.paymentStatus||"");
+  const stamp=paid?'<span class="inv-stamp paid">PAID</span>':toVerify?'<span class="inv-stamp verify">TO VERIFY</span>'
+    :'<span class="inv-stamp due">'+(r.type==="Printing"?"PAY AT SHOP":"BALANCE DUE")+'</span>';
+  const mb=r.moneyBreak||{};
+  const lines=(r.itemsDetail&&r.itemsDetail.length)?r.itemsDetail.map(x=>
+      `<tr><td>${esc(x.name)}</td><td class="r">${x.q}</td><td class="r">${money(x.price)}</td><td class="r">${money(x.price*x.q)}</td></tr>`).join("")
+    :r.type==="Printing"?`<tr><td>Printing — ${esc(r.fileName||"file")}<br><small>${esc(r.pages||"?")} pages × ${esc(r.copies||1)} copies · ${esc(r.colour||"")} · ${esc(r.sides||"")}-sided · ${esc(r.paper||"A4")}${r.binding&&r.binding!=="none"?" · "+esc(r.binding)+" binding":""}</small></td><td class="r">${esc(r.copies||1)}</td><td class="r">—</td><td class="r">${money(r.total||0)}</td></tr>`
+    :`<tr><td colspan="3">${esc(itemsSummary(r))}</td><td class="r">${money(r.total||0)}</td></tr>`;
+  const subtotal=(r.itemsDetail&&r.itemsDetail.length)?r.itemsDetail.reduce((a,x)=>a+x.price*x.q,0):null;
+  const disc=(mb.sale||0)+(mb.first||0)+(mb.coupon||0);
+  const row=(l,v,cls="")=>v?`<tr class="${cls}"><td colspan="3" class="r">${l}</td><td class="r">${v}</td></tr>`:"";
+  return `<div class="invoice">
+    <div class="inv-head">
+      <div class="inv-brand"><span class="inv-mark">SH</span>
+        <span><b class="inv-word">SHA HUB</b><small>SHA Printers &amp; Book Shop</small></span></div>
+      <div class="inv-contact">235, Koswatta, Battaramulla, Sri Lanka<br>
+        Phone / WhatsApp: 076 606 0946<br><b>shahub.lk</b></div>
+    </div>
+    <div class="inv-title"><h2>${r.type==="Printing"?"PRINT ORDER RECEIPT":"INVOICE"}</h2>${stamp}</div>
+    <div class="inv-meta">
+      <div><b>${esc(r.no)}</b><br><small>${esc(r.date||new Date().toLocaleString())}</small>
+      ${delivDate(r)?"<br><small>"+(r.type==="Printing"?"Needed by":"Delivery")+" "+esc(delivDate(r))+"</small>":""}</div>
+      <div class="inv-cust"><small>Billed to</small><br><b>${esc(r.customer)}</b><br>${esc(r.phone)}${r.address?"<br>"+esc(r.address):""}</div>
+      ${r.pin?`<div class="inv-pin"><small>Collection PIN</small><b>${esc(r.pin)}</b></div>`:""}
+    </div>
+    <table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead>
+    <tbody>${lines}
+    ${subtotal!==null&&disc?row("Subtotal",money(subtotal)):""}
+    ${disc?row("Discount","− "+money(disc)):""}
+    ${mb.delivery?row("Delivery fee",money(mb.delivery)):""}
+    ${mb.covering?row("Covering + stickers",money(mb.covering)):""}
+    </tbody></table>
+    <div class="inv-totals">
+      <div><span>Payment method</span><b>${esc(r.pay||r.payMethod||"Cash (COD)")}</b></div>
+      <div><span>Payment status</span><b>${esc(r.paymentStatus||(paid?"Paid":"Pay at shop / on delivery"))}</b></div>
+      <div class="grand"><span>TOTAL</span><b>${money(r.total||0)}</b></div>
+      <div><span>Amount paid</span><b>${money(paid?(r.total||0):0)}</b></div>
+      <div><span>Balance due</span><b>${money(paid?0:(r.total||0))}</b></div>
+    </div>
+    <div class="inv-foot">
+      <p><b>Thank you for shopping with SHA HUB!</b></p>
+      <p>Damaged, defective or wrong items can be returned within 7 days with this invoice.
+      ${paid?"":"Prices are confirmed by the shop before payment."}</p>
+      <p>Order online at <b>shahub.lk</b> · WhatsApp <b>076 606 0946</b> · 235, Koswatta, Battaramulla</p>
+      <p><small>This is a computer-generated invoice. Keep it for returns and collection${r.pin?" — show your collection PIN at the shop":""}.</small></p>
+    </div>
+  </div>`}
 function printInvoice(r){let area=$("#printArea");
   if(!area){area=document.createElement("div");area.id="printArea";document.body.appendChild(area)}
-  const lines=(r.itemsDetail&&r.itemsDetail.length)?r.itemsDetail.map(x=>
-    `<tr><td>${esc(x.name)}</td><td>${x.q}</td><td>${money(x.price)}</td><td>${money(x.price*x.q)}</td></tr>`).join("")
-    :`<tr><td colspan="4">${esc(itemsSummary(r))}</td></tr>`;
-  area.innerHTML=`<div class="invoice"><h1>SHA Printers &amp; Book Shop</h1>
-    <p>235, Koswatta, Battaramulla, Sri Lanka · Phone / WhatsApp: 076 606 0946</p><hr>
-    <h2>Invoice / packing slip — ${esc(r.no)}</h2>
-    <p>Date: ${esc(r.date||"")}${delivDate(r)?" · Delivery date: "+esc(delivDate(r)):""}<br>
-    Customer: <b>${esc(r.customer)}</b> · ${esc(r.phone)}${r.address?"<br>Address: "+esc(r.address):""}<br>
-    Payment: ${esc(r.pay||"Cash (COD)")} · Status: ${esc(r.status)}</p>
-    <table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${lines}</tbody></table>
-    <p class="invtotal">Total: ${money(r.total||0)}</p>
-    <p>Delivery fee and discounts, if any, are included in the total above.<br>Thank you for shopping with SHA HUB.</p></div>`;
-  window.print()}
+  area.innerHTML=invoiceHTML(r);window.print()}
+window.__shaPrintInvoice=printInvoice;
 /* new-order alert (admin) */
 let knownOrders=null;
 window.__shaNewOrder=function(r){if(knownOrders&&!knownOrders.has(r.no)){knownOrders.add(r.no);
@@ -1142,7 +1210,7 @@ submit("#checkout",f=>{const{items,total,sale,first,coupon}=totals();if(!items.l
   if(err)err.textContent="";
   const promoCode=(localStorage.getItem("sha_coupon")||"").toUpperCase(),promo=promoCoupon(promoCode);
   const r=record("Order",f.name,f.phone,total,[items.map(x=>x.name+" ×"+x.q).join(", "),f.fulfil,f.address,f.date,f.pay,f.gift&&"Gift: "+f.gift,f.notes&&"Notes: "+f.notes,(window.__me&&window.__me())?"Account order":"Guest order",$("#covering").checked&&"Covering + stickers",sale&&"Sale discount "+money(sale),first&&"First-order discount "+money(first),coupon&&"Coupon "+(promo?promoCode+" ":"")+"discount "+money(coupon)].filter(Boolean).join(" · "),
-    {fulfil:f.fulfil,address:f.address||"",deliveryDate:f.date||"",pay:f.pay,guest:!(window.__me&&window.__me()),
+    {fulfil:f.fulfil,address:f.address||"",deliveryDate:f.date||"",pay:f.pay,guest:!(window.__me&&window.__me()),moneyBreak:{sale,first,coupon,delivery:totals().del,covering:totals().cov},
      itemsDetail:items.map(x=>({id:x.id||null,k:x.k,name:x.name,q:x.q,price:x.price})),couponCode:coupon?promoCode:""});
   let stockChanged=false;
   items.forEach(x=>{if(x.id&&stockOf(x.id)!==null){setStock(x.id,stockOf(x.id)-x.q,"Order "+r.no);stockChanged=true}});
@@ -1388,11 +1456,13 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
    <h2>My print orders</h2>${records.filter(r=>r.type==="Printing"&&digits(r.phone)===digits(u.phone)).map(r=>
      `<div class="panel acard"><b>${esc(r.no)}</b> <span class="badge2 b-pend">PIN ${esc(r.pin||"—")}</span>
       <span class="price">${money(r.total)}</span>
-      <p class="muted">${esc(r.fileName||"")} · ${esc(r.printStatus||r.status)} · ${esc(r.paymentStatus||"")}<br>Show the PIN at the shop to collect.</p></div>`).join("")
+      <p class="muted">${esc(r.fileName||"")} · ${esc(r.printStatus||r.status)} · ${esc(r.paymentStatus||"")}<br>Show the PIN at the shop to collect.</p>
+      <button class="mini" data-myinvoice="${esc(r.no)}">Print receipt</button></div>`).join("")
      ||'<p class="muted">No print orders yet.</p>'}
    <h2>My orders</h2>${myOrders.length?myOrders.map((o,i)=>`<div class="panel acard"><b>${esc(o.no)}</b>
      <span class="price">${money(o.total)}</span><p class="muted">${esc(o.date)} · ${esc(o.summary||"")}</p>
-     <button class="mini" data-reorder="${i}">Reorder</button></div>`).join("")
+     <button class="mini" data-reorder="${i}">Reorder</button>
+     <button class="mini" data-myinvoice="${esc(o.no)}">Print invoice</button></div>`).join("")
      :'<p class="muted">No orders yet on this account.</p>'}
    <h2>Leave a review</h2><form class="panel" id="reviewForm">
      <label>Product (optional)<select name="product"><option value="">SHA HUB shop</option>${P.slice(0,60).map(p=>`<option>${esc(p.name)}</option>`).join("")}</select></label>
@@ -1413,6 +1483,11 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
   pane.querySelectorAll("[data-usecoupon]").forEach(b=>b.onclick=()=>{
     localStorage.setItem("sha_coupon",b.dataset.usecoupon);$("#couponCode").value=b.dataset.usecoupon;
     toast("Coupon applied — open your cart");renderCart();__shaGo("shop")});
+  pane.querySelectorAll("[data-myinvoice]").forEach(b=>b.onclick=()=>{
+    const full=records.find(x=>x.no===b.dataset.myinvoice);
+    const mine=myOrders.find(x=>x.no===b.dataset.myinvoice);
+    window.__shaPrintInvoice(full||{no:b.dataset.myinvoice,customer:u.name,phone:u.phone,
+      total:mine?mine.total:0,detail:mine?mine.summary:"",date:mine?mine.date:""})});
   pane.querySelectorAll("[data-reorder]").forEach(b=>b.onclick=()=>{
     const o=myOrders[+b.dataset.reorder];Object.entries(o.items||{}).forEach(([k,q])=>{cart[k]=(cart[k]||0)+q});
     save();renderCart();toast("Added to cart — review and order")});
@@ -1486,11 +1561,15 @@ $("#checkout").addEventListener("submit",e=>{const{items,total}=totals();if(!ite
       <p class="muted">${esc(summary)}</p>
       <p class="muted">We will confirm stock and the final price before payment. Keep your order number for tracking.</p>
       <a class="btn" href="${waHref}" target="_blank" rel="noopener" style="display:block;text-align:center">Confirm order on WhatsApp</a>
+      <button type="button" class="btn" id="doneInvoice" style="background:transparent;border:1px solid var(--line);color:var(--text)">Print invoice</button>
       ${u?"":`<div class="gate"><h3>Want your welcome coupon?</h3>
         <p class="muted">Create a free account to track orders, earn loyalty points and get a welcome discount coupon for your next order.</p>
         <button type="button" class="btn" id="doneCreate">Create account</button></div>`}
       <button type="button" class="btn" id="doneShop" style="background:transparent;border:1px solid var(--line);color:var(--text)">Continue shopping</button>`;
     const dc=$("#doneCreate");if(dc)dc.onclick=()=>{$("#orderDone").close();__shaGo("account")};
+    const di=$("#doneInvoice");if(di)di.onclick=()=>{const full=records.find(x=>x.no===(rec&&rec.no));
+      window.__shaPrintInvoice(full||{no:rec?rec.no:"SHA order",customer:f.name,phone:f.phone,total,
+        detail:summary,date:new Date().toLocaleString(),pay:f.pay,address:f.address||""})};
     $("#doneShop").onclick=()=>{$("#orderDone").close();__shaGo("shop")};
     $("#orderDone").showModal();
     renderAccount()},50)},true);

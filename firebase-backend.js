@@ -220,7 +220,7 @@
         date: o.date || "", createdAt: o.createdAt && o.createdAt.toDate ? o.createdAt.toDate().toISOString() : (o.date || ""),
         fulfil: o.fulfil || "", address: o.address || "", deliveryDate: o.deliveryDate || "",
         pay: o.pay || "", guest: !!o.guest, couponCode: o.couponCode || "",
-        convertedFrom: o.convertedFrom || "", itemsDetail: o.itemsDetail || [],
+        convertedFrom: o.convertedFrom || "", itemsDetail: o.itemsDetail || [], moneyBreak: o.moneyBreak || {},
         pin: o.pin || "", payMethod: o.payMethod || "", paymentStatus: o.paymentStatus || "",
         fileName: o.fileName || "", fileSize: o.fileSize || 0, pages: o.pages || 0,
         copies: o.copies || 0, colour: o.colour || "", sides: o.sides || "",
@@ -354,7 +354,7 @@
         copies: r.copies || 0, colour: r.colour || "", sides: r.sides || "",
         paper: r.paper || "", binding: r.binding || "", printStatus: r.printStatus || "",
         storageProvider: r.storageProvider || "", driveFileId: r.driveFileId || "", driveUrl: r.driveUrl || "",
-        itemsDetail: r.itemsDetail || [],
+        itemsDetail: r.itemsDetail || [], moneyBreak: r.moneyBreak || {},
         items: itemsCopy,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
