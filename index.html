@@ -426,15 +426,42 @@ html.adminwide .site-footer,html.adminwide .nav{display:none}
 <section class="view" id="v-print">
   <div class="page-h"><div><h1 data-t="Printing">Printing</h1><p>Printing &amp; binding · rates confirmed before printing</p></div></div>
   <form class="panel" id="printForm">
-    <label>File (PDF or image)<input type="file" accept=".pdf,image/*"></label>
-    <div class="two"><label>Pages<input type="number" id="pages" value="40" min="1" required></label><label>Copies<input type="number" id="copies" value="1" min="1" required></label></div>
-    <label>Type<select id="ptype"><option value="10">Black &amp; white, Rs. 10 a page</option><option value="40">Colour, Rs. 40 a page</option></select></label>
-    <label>Binding<select id="bind"><option value="0">No binding</option><option value="250">Spiral, Rs. 250</option><option value="150">Staple + cover, Rs. 150</option></select></label>
-    <div class="two"><label>Name<input required name="name"></label><label>Phone<input required name="phone" type="tel"></label></div>
+    <h3 style="margin-top:0">1 · Your file</h3>
+    <label>File (PDF, image or document)<input type="file" id="printFile" accept=".pdf,image/*,.doc,.docx"></label>
+    <p class="muted" id="fileInfo">Choose a file to see its name, size and page count. The file itself is sent to the shop on WhatsApp in the last step — this page works out the details and price.</p>
+    <img id="filePreview" alt="" style="display:none;max-width:100%;border-radius:14px;margin-bottom:12px">
+    <div class="two"><label>Pages<input type="number" id="pages" value="1" min="1" required></label>
+    <label>Copies<input type="number" id="copies" value="1" min="1" required></label></div>
+    <div class="two"><label>Colour<select id="ptype"><option value="bw">Black &amp; white</option><option value="colour">Colour</option></select></label>
+    <label>Sides<select id="psides"><option value="single">Single-sided</option><option value="double">Double-sided</option></select></label></div>
+    <div class="two"><label>Paper size<select id="ppaper"><option value="A4">A4</option><option value="A3">A3</option></select></label>
+    <label>Binding<select id="bind"><option value="none">No binding</option><option value="spiral">Spiral binding</option><option value="staple">Staple + cover</option></select></label></div>
+    <h3>2 · Collection</h3>
+    <div class="two"><label>Pickup or delivery<select id="pfulfil"><option value="pickup">Pickup from shop</option><option value="delivery">Local delivery</option></select></label>
+    <label>Date needed<input type="date" id="pdate"></label></div>
+    <label>Delivery address<input id="paddress" placeholder="House no, road, area"></label>
+    <div class="two"><label>Your name<input required name="name" id="pname"></label>
+    <label>WhatsApp number<input required name="phone" id="pphone" type="tel" placeholder="076 606 0946"></label></div>
+    <h3>3 · Payment</h3>
+    <label class="check" style="border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px"><input type="radio" name="ppay" value="shop" checked>Pay at the shop when you collect</label>
+    <label class="check" style="border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px"><input type="radio" name="ppay" value="bank">Bank transfer</label>
+    <div id="bankBox" class="panel" style="display:none;margin-bottom:8px">
+      <p class="muted" id="bankDetailsText"></p>
+      <label>Payment slip (optional)<input type="file" id="slipFile" accept="image/*,.pdf"></label>
+      <p class="muted" id="slipInfo"></p>
+      <img id="slipPreview" alt="" style="display:none;max-width:100%;border-radius:14px">
+    </div>
+    <label class="check" style="border:1px solid var(--line);border-radius:14px;padding:12px;opacity:.55;margin-bottom:8px"><input type="radio" name="ppay" value="online" disabled>Online card payment — coming soon</label>
     <label class="check"><input type="checkbox" required>I have the right to print this file.</label>
+    <p class="muted" id="printBreakdown"></p>
     <div class="sum"><span>Estimate</span><b id="printTotal"></b></div>
-    <button class="btn">Send print order</button>
+    <p class="err" id="printErr" role="alert"></p>
+    <button class="btn">Place print order &amp; get collection PIN</button>
   </form>
+  <dialog id="printDone" aria-labelledby="printDoneTitle">
+    <div class="sh"><h2 style="margin:0" id="printDoneTitle">Print order received</h2><button class="round" id="printDoneClose" aria-label="Close">✕</button></div>
+    <div id="printDoneBody"></div>
+  </dialog>
 </section>
 
 <!-- ORDERS -->
@@ -578,7 +605,7 @@ const PACKS={1:3950,2:4400,3:4900,4:5400,5:5900,6:8450,7:7900,8:8200,9:8600,10:6
 const DEF={offers:[{id:1,title:"Back to School Sale",pct:10,cat:"All",start:"2026-12-26T00:00",end:"2027-01-15T23:59",on:true},{id:2,title:"Black Friday",pct:25,cat:"All",start:"2027-11-26T00:00",end:"2027-11-28T23:59",on:true}],
   firstOn:true,firstPct:5,welcomeOn:true,welcomePct:10,stack:true,fee:300,free:7500,prices:{},hidden:[],added:[],stock:{},sku:{},stockLog:[],lowStock:5};
 let A=DEF;try{A={...DEF,...JSON.parse(localStorage.getItem("sha_admin")||"{}")}}catch{}
-A.stock=A.stock||{};A.sku=A.sku||{};A.stockLog=A.stockLog||[];A.lowStock=A.lowStock||5;A.cost=A.cost||{};A.staffEmails=A.staffEmails||[];
+A.stock=A.stock||{};A.sku=A.sku||{};A.stockLog=A.stockLog||[];A.lowStock=A.lowStock||5;A.cost=A.cost||{};A.staffEmails=A.staffEmails||[];A.printRates={bw:10,colour:40,bwA3:20,colourA3:80,spiral:250,staple:150,...(A.printRates||{})};A.bankDetails=A.bankDetails||"";A.storage={provider:"whatsapp",endpoint:"",folder:"SHA HUB Print Orders",token:"",...(A.storage||{})};
 const BASE=Object.fromEntries(P.map(p=>[p.id,p.price]));
 function applyAdmin(){A.added.forEach(a=>{if(!P.some(p=>p.id===a.id)){P.push({...a});BASE[a.id]=a.price}});P.forEach(p=>{p.price=A.prices[p.id]??BASE[p.id];p.stock=stockOf(p.id);p.sku=A.sku[p.id]||p.sku||""})}
 /* stock: A.stock[id] present = tracked; absent = not tracked yet (never invented) */
@@ -725,9 +752,9 @@ setInterval(()=>{const u=typeof me==="function"?me():null;if(!canAdmin(u))return
   if(knownOrders===null){knownOrders=new Set(records.map(r=>r.no));return}
   records.forEach(r=>{if(isOrder(r)&&!knownOrders.has(r.no))window.__shaNewOrder(r)})},30000);
 
-const ADMIN_TABS=[["Dashboard","▦"],["Orders","🧾"],["Deliveries","🚚"],["Inventory","📦"],["Products","🛍️"],["Promotions","🏷️"],["Customers","👥"],["Reviews","★"],["Settings","⚙️"]];
+const ADMIN_TABS=[["Dashboard","▦"],["Orders","🧾"],["Deliveries","🚚"],["Printing","🖨️"],["Inventory","📦"],["Products","🛍️"],["Promotions","🏷️"],["Customers","👥"],["Reviews","★"],["Settings","⚙️"]];
 function renderSidebar(){const u=typeof me==="function"?me():null,staff=isStaffUser(u)&&!isOwnerUser(u);
-  const tabs=staff?ADMIN_TABS.filter(([t])=>["Orders","Deliveries","Inventory"].includes(t)):ADMIN_TABS;
+  const tabs=staff?ADMIN_TABS.filter(([t])=>["Orders","Deliveries","Printing","Inventory"].includes(t)):ADMIN_TABS;
   if(staff&&!tabs.some(([t])=>t===tab))tab="Orders";
   const pend=records.filter(isPending).length,revPend=reviews().filter(r=>r.status==="pending").length;
   $("#aside").innerHTML=`<div class="abrand"><span class="shmark" aria-hidden="true">SH</span><span><b>SHA HUB</b><small>${staff?"Staff":"Admin"} console</small></span></div>
@@ -738,7 +765,7 @@ function renderSidebar(){const u=typeof me==="function"?me():null,staff=isStaffU
   const so=$("#adminSignOut");if(so)so.onclick=()=>{if(typeof doSignOut==="function")doSignOut()};
   $("#adminTitle").textContent=tab;
   $("#adminSub").textContent={Dashboard:"Today at a glance",Orders:"All orders & requests",Deliveries:"Route list — today & tomorrow",
-    Inventory:"Stock on hand",Products:"Catalogue & prices",Promotions:"Banners, discounts & coupon codes",
+    Printing:"Print queue & collection PINs",Inventory:"Stock on hand",Products:"Catalogue & prices",Promotions:"Banners, discounts & coupon codes",
     Customers:"Accounts, history & saved carts",Reviews:"Approve customer reviews",Settings:"Shop settings"}[tab]||"Shop management"}
 function orderCard(r,i,staff){return `<div class="ocard"><div class="ohead"><b>${esc(r.no)}</b><span class="muted">${esc(r.type)}</span>
   ${statusBadge(r.status)}${r.guest?'<span class="badge2 b-unt">Guest</span>':""}
@@ -821,6 +848,26 @@ function renderAdmin(){if(!$("#apane"))return;
       :'<p class="muted">No deliveries.</p>'}</div>`;
     h=sec("Today — "+todayKey(0),deliveriesOn(0))+sec("Tomorrow — "+todayKey(1),deliveriesOn(1))+
       `<button class="btn" id="printRoute" style="max-width:320px">Print route list</button>`}
+  if(tab==="Printing"){const list=records.map((r,i)=>[r,i]).filter(([r])=>r.type==="Printing");
+    h=list.length?list.map(([r,i])=>`<div class="ocard"><div class="ohead"><b>${esc(r.no)}</b>
+      <span class="badge2 b-pend">PIN ${esc(r.pin||"—")}</span>
+      <span class="badge2 ${r.printStatus==="Collected"?"b-done":r.printStatus==="Ready"?"b-in":"b-conf"}">${esc(r.printStatus||r.status)}</span>
+      <span class="badge2 ${/verify|awaiting/i.test(r.paymentStatus||"")?"b-low":/verified|paid/i.test(r.paymentStatus||"")?"b-in":"b-unt"}">${esc(r.paymentStatus||"Unpaid")}</span>
+      <span class="price">${money(r.total||0)}</span></div>
+      <p><b style="color:var(--text)">${esc(r.customer)}</b> · ${esc(r.phone)} · ${esc(r.date||"")}</p>
+      <p>📄 ${esc(r.fileName||itemsSummary(r))}${r.fileSize?" · "+Math.round(r.fileSize/1024)+" KB":""}
+      ${r.driveUrl?' · <a href="'+esc(r.driveUrl)+'" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--gold)">Open file (Drive)</a>'
+        :' · <span class="muted">file via WhatsApp</span>'}</p>
+      <p>${esc(r.pages||"?")} pages × ${esc(r.copies||1)} · ${esc(r.colour||"")} · ${esc(r.sides||"")}-sided · ${esc(r.paper||"A4")}${r.binding&&r.binding!=="none"?" · "+esc(r.binding)+" binding":""} · ${esc(r.fulfil||"pickup")}${r.deliveryDate?" · needed "+esc(r.deliveryDate):""}</p>
+      ${r.address?`<p>📍 ${esc(r.address)}</p>`:""}
+      <div class="ofoot">
+      ${!/verified/i.test(r.paymentStatus||"")?`<button class="mini" data-payverify="${i}">Verify payment</button>`:""}
+      <button class="mini" data-printstatus="${i}:Printing">Mark printing</button>
+      <button class="mini" data-printstatus="${i}:Ready">Mark ready</button>
+      <button class="mini" data-printstatus="${i}:Collected">Collected (check PIN)</button>
+      <a class="wabtn" href="${waLink(r.phone,"Hello "+r.customer+", your SHA HUB printing ("+r.no+") is ready to collect. Please show collection PIN "+(r.pin||"")+" at the shop.")}" target="_blank" rel="noopener">WhatsApp customer</a>
+      </div></div>`).join("")
+      :'<p class="muted">No print orders yet. Customers place them from the Printing page.</p>'}
   if(tab==="Inventory"){h=`<div class="invtools">
       <input id="iq" type="search" placeholder="Search product or SKU" value="${esc(invQ)}" aria-label="Search inventory">
       <select id="ifilter" aria-label="Stock filter">${[["all","All products"],["tracked","Tracked"],["low","Low stock"],["out","Out of stock"],["untracked","Not tracked"]].map(([v,l])=>
@@ -904,6 +951,23 @@ function renderAdmin(){if(!$("#apane"))return;
     <button type="button" class="mini" id="notifyPerm">Enable browser notifications</button>
     <p class="muted">New orders alert here in admin (badge + optional sound/browser notification) while admin is open.
     Instant WhatsApp/email push to a closed phone needs a server (Cloud Functions) — planned later; the addresses above are stored ready for it.</p>
+    <h3>Printing rates</h3>
+    <div class="two"><label>B&W A4 (Rs./page)<input name="rateBw" type="number" min="0" value="${printRates().bw}"></label>
+    <label>Colour A4 (Rs./page)<input name="rateColour" type="number" min="0" value="${printRates().colour}"></label></div>
+    <div class="two"><label>B&W A3 (Rs./page)<input name="rateBwA3" type="number" min="0" value="${printRates().bwA3}"></label>
+    <label>Colour A3 (Rs./page)<input name="rateColourA3" type="number" min="0" value="${printRates().colourA3}"></label></div>
+    <div class="two"><label>Spiral binding (Rs./copy)<input name="rateSpiral" type="number" min="0" value="${printRates().spiral}"></label>
+    <label>Staple + cover (Rs./copy)<input name="rateStaple" type="number" min="0" value="${printRates().staple}"></label></div>
+    <label>Bank transfer details (shown to print customers; blank = confirm on WhatsApp)<textarea name="bankDetails" rows="3" placeholder="Bank, branch, account name, account number">${esc(A.bankDetails||"")}</textarea></label>
+    <h3>File storage (print uploads)</h3>
+    <label>Storage provider<select name="storageProvider">
+      <option value="whatsapp" ${(A.storage?.provider||"whatsapp")==="whatsapp"?"selected":""}>WhatsApp attach (customer sends file in chat)</option>
+      <option value="google-drive" ${A.storage?.provider==="google-drive"?"selected":""}>Google Drive (Apps Script endpoint)</option>
+      <option value="firebase" ${A.storage?.provider==="firebase"?"selected":""}>Firebase Storage (coming later)</option></select></label>
+    <label>Google Drive upload endpoint URL<input name="driveEndpoint" value="${esc(A.storage?.endpoint||"")}" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <div class="two"><label>Drive folder name<input name="driveFolder" value="${esc(A.storage?.folder||"SHA HUB Print Orders")}"></label>
+    <label>Upload token (must match Apps Script)<input name="driveToken" value="${esc(A.storage?.token||"")}" placeholder="choose a long random word"></label></div>
+    <p class="muted">Setup: deploy google-drive-upload.gs as a web app (steps in STORAGE-SETUP.md), paste its URL + token here and choose Google Drive. Until then print files come via WhatsApp. The endpoint URL is not a password — the token stops casual misuse.</p>
     <h3>Staff accounts</h3>
     <label>Staff emails (one per line)<textarea name="staffEmails" rows="3" placeholder="staff@example.com">${esc((A.staffEmails||[]).join("\n"))}</textarea></label>
     <p class="muted">Staff sign in normally and see Orders, Deliveries and Inventory (stock update) only — no prices/cost, profit, promotions or settings.
@@ -967,6 +1031,13 @@ function adminClick(d){
       {fulfil:"pickup",address:"",deliveryDate:"",pay:"Cash (COD)",itemsDetail:q.itemsDetail||[],convertedFrom:q.no});
     q.convertedTo=r.no;q.status="Confirmed";save();window.__shaOnStatus?.(q);
     tab="Orders";ofilter="Pending";renderAdmin();toast("Order created: "+r.no)}
+  if(d.payverify!==undefined&&d.payverify!==""){const r=records[+d.payverify];
+    r.paymentStatus="Paid — verified by admin";save();window.__shaOnStatus?.(r);renderAdmin();toast("Payment verified")}
+  if(d.printstatus){const[idx,st]=d.printstatus.split(":"),r=records[+idx];
+    if(st==="Collected"){const entered=prompt("Enter the customer's collection PIN for "+r.no);
+      if(entered===null)return;if(String(entered).trim()!==String(r.pin))return toast("PIN does not match — not collected")}
+    r.printStatus=st;r.status=st==="Collected"?"Delivered":st==="Ready"?"Ready for pickup":"Packing";
+    save();window.__shaOnStatus?.(r);renderAdmin();toast(r.no+": "+st)}
   if(d.revok!==undefined&&d.revok!==null&&d.revok!==""){const l=reviews();l[+d.revok].status="approved";
     saveReviews(l);window.__shaOnReviewStatus?.(l[+d.revok]);renderAdmin();renderReviews();toast("Review approved")}
   if(d.revno!==undefined&&d.revno!==null&&d.revno!==""){const l=reviews();l[+d.revno].status="rejected";
@@ -985,7 +1056,7 @@ $("#v-admin").addEventListener("submit",e=>{e.preventDefault();const f=Object.fr
   if(e.target.id==="setForm")Object.assign(A,{firstOn:!!f.firstOn,stack:!!f.stack,firstPct:+f.firstPct,
     fee:+f.fee,free:+f.free,welcomeOn:!!f.welcomeOn,welcomePct:Math.min(90,Math.max(1,+f.welcomePct||10)),
     lowStock:Math.max(0,+f.lowStock||0),notifyEmail:(f.notifyEmail||"").trim(),notifyWhats:(f.notifyWhats||"").trim(),
-    notifySound:!!f.notifySound,staffEmails:String(f.staffEmails||"").split(/\s+/).map(x=>x.trim().toLowerCase()).filter(Boolean)});
+    notifySound:!!f.notifySound,staffEmails:String(f.staffEmails||"").split(/\s+/).map(x=>x.trim().toLowerCase()).filter(Boolean),bankDetails:(f.bankDetails||"").trim(),storage:{provider:f.storageProvider||"whatsapp",endpoint:(f.driveEndpoint||"").trim(),folder:(f.driveFolder||"SHA HUB Print Orders").trim(),token:(f.driveToken||"").trim()},printRates:{bw:+f.rateBw||0,colour:+f.rateColour||0,bwA3:+f.rateBwA3||0,colourA3:+f.rateColourA3||0,spiral:+f.rateSpiral||0,staple:+f.rateStaple||0}});
   saveA();renderAdmin();toast("Saved")});
 $("#v-admin").addEventListener("change",e=>{const d=e.target.dataset;
   if(d.status!==undefined&&d.status!==""){const r=records[+d.status],old=r.status;r.status=e.target.value;
@@ -1080,12 +1151,117 @@ submit("#checkout",f=>{const{items,total,sale,first,coupon}=totals();if(!items.l
     if(u){u.usedPromos=[...new Set([...(u.usedPromos||[]),promoCode])];saveUsers(list)}localStorage.removeItem("sha_coupon")}
   cart={};save();setTimeout(()=>{renderCart();$("#fulfil").onchange()});$("#cart").close();return"Order received: "+r.no});
 submit("#quoteForm",f=>"Book list received: "+record("Book-list quote",f.name,f.phone,0,[f.grade,f.school,f.notes].filter(Boolean).join(" · ")).no);
-const printCalc=()=>{const t=(+$("#pages").value||0)*(+$("#copies").value||0)*$("#ptype").value+ +$("#bind").value;$("#printTotal").textContent=money(t);return t};
-["pages","copies","ptype","bind"].forEach(i=>$("#"+i).oninput=printCalc);
-submit("#printForm",f=>"Print order received: "+record("Printing",f.name,f.phone,printCalc(),$("#pages").value+" pages × "+$("#copies").value).no);
+/* ---- file storage abstraction: swap provider in Settings ----
+   SHAStorage.upload(file, meta) -> {provider, id, url, fallback?, reason?}
+   Providers: "whatsapp" (customer attaches file in chat),
+   "google-drive" (owner's Apps Script web app endpoint),
+   "firebase" (future Firebase Storage; falls back for now). */
+window.SHAStorage={
+  provider(){return (A.storage&&A.storage.provider)||"whatsapp"},
+  async upload(file,meta){
+    const cfg=A.storage||{};
+    if(cfg.provider==="google-drive"&&cfg.endpoint){
+      try{
+        const data=await new Promise((res,rej)=>{const fr=new FileReader();
+          fr.onload=()=>res(String(fr.result).split(",")[1]||"");fr.onerror=rej;fr.readAsDataURL(file)});
+        const resp=await fetch(cfg.endpoint,{method:"POST",
+          headers:{"Content-Type":"text/plain;charset=utf-8"},
+          body:JSON.stringify({token:cfg.token||"",filename:file.name,mime:file.type||"application/octet-stream",
+            size:file.size,folder:cfg.folder||"SHA HUB Print Orders",
+            orderNo:meta.orderNo||"",pin:meta.pin||"",data})});
+        const out=await resp.json();
+        if(!out||!out.ok)throw new Error((out&&out.error)||"Drive upload failed");
+        return{provider:"google-drive",id:out.fileId||"",url:out.url||""};
+      }catch(e){return{provider:"whatsapp",fallback:true,reason:String(e&&e.message||e)}}
+    }
+    return{provider:"whatsapp",fallback:true,
+      reason:cfg.provider==="firebase"?"Firebase Storage not enabled yet":
+        cfg.provider==="google-drive"?"Drive endpoint not set in Settings":"WhatsApp attach flow"};
+  }};
+const printRates=()=>A.printRates||{bw:10,colour:40,bwA3:20,colourA3:80,spiral:250,staple:150};
+function printQuote(){const pages=Math.max(0,+$("#pages").value||0),copies=Math.max(0,+$("#copies").value||0);
+  const colour=$("#ptype").value,paper=$("#ppaper").value,bind=$("#bind").value,r=printRates();
+  const rate=paper==="A3"?(colour==="colour"?r.colourA3:r.bwA3):(colour==="colour"?r.colour:r.bw);
+  const printCost=pages*copies*rate,bindCost=(bind==="spiral"?r.spiral:bind==="staple"?r.staple:0)*copies;
+  const delivery=$("#pfulfil").value==="delivery"&&(printCost+bindCost)<A.free?A.fee:0;
+  const sheets=$("#psides").value==="double"?Math.ceil(pages/2)*copies:pages*copies;
+  return{pages,copies,colour,paper,bind,rate,printCost,bindCost,delivery,sheets,total:printCost+bindCost+delivery}}
+const printCalc=()=>{const q=printQuote();
+  $("#printTotal").textContent=money(q.total);
+  $("#printBreakdown").textContent=q.pages+" pages × "+q.copies+" copies × "+money(q.rate)+" ("+(q.colour==="colour"?"colour":"B&W")+" "+q.paper+") = "+money(q.printCost)
+    +(q.bindCost?" · binding "+money(q.bindCost):"")+(q.delivery?" · delivery "+money(q.delivery):"")
+    +" · "+q.sheets+" sheet(s). Final price confirmed by the shop.";
+  const bd=$("#bankDetailsText");if(bd)bd.textContent=A.bankDetails?A.bankDetails:"Bank details will be confirmed by the shop on WhatsApp — place the order, then send your slip in the WhatsApp chat.";
+  return q.total};
+["pages","copies","ptype","bind","psides","ppaper","pfulfil"].forEach(i=>{const el=$("#"+i);if(el)el.oninput=printCalc});
+$$('input[name="ppay"]').forEach(r=>r.onchange=()=>{$("#bankBox").style.display=
+  document.querySelector('input[name="ppay"]:checked').value==="bank"?"block":"none"});
+async function pdfPages(file){try{const buf=await file.arrayBuffer();
+  const text=new TextDecoder("latin1").decode(buf.slice(0,4000000));
+  const counts=[...text.matchAll(/\/Count\s+(\d+)/g)].map(m=>+m[1]);
+  if(counts.length)return Math.max(...counts);
+  const pages=(text.match(/\/Type\s*\/Page[^s]/g)||[]).length;return pages||null}catch{return null}}
+const PRINT_MAX_MB=20;
+const printFileOk=f=>f&&f.size<=PRINT_MAX_MB*1024*1024&&
+  (/^(application\/pdf|image\/|application\/msword|application\/vnd\.openxmlformats)/.test(f.type)||/\.(pdf|png|jpe?g|webp|doc|docx)$/i.test(f.name));
+$("#printFile").onchange=async e=>{const f=e.target.files[0],info=$("#fileInfo"),img=$("#filePreview");
+  img.style.display="none";if(!f){info.textContent="Choose a file to see its name, size and page count.";return}
+  if(!printFileOk(f)){info.textContent="That file cannot be accepted — PDF, image or Word document, up to "+PRINT_MAX_MB+" MB please.";
+    e.target.value="";return}
+  let extra="";
+  if(f.type.startsWith("image/")){try{img.src=URL.createObjectURL(f);img.style.display="block"}catch{}extra=" · 1 page (image)";$("#pages").value=1}
+  else if(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf")){const n=await pdfPages(f);
+    if(n){$("#pages").value=n;extra=" · "+n+" page(s) detected"}else extra=" · enter the page count below"}
+  info.textContent=f.name+" · "+(f.size/1024).toFixed(0)+" KB"+extra;printCalc()};
+$("#slipFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+  $("#slipInfo").textContent="Slip: "+f.name+" · "+(f.size/1024).toFixed(0)+" KB — attach it in the WhatsApp chat too.";
+  if(f.type.startsWith("image/")){try{const img=$("#slipPreview");img.src=URL.createObjectURL(f);img.style.display="block"}catch{}}};
+$("#printForm").onsubmit=async e=>{e.preventDefault();const q=printQuote(),err=$("#printErr");
+  const name=$("#pname").value.trim(),phone=$("#pphone").value.trim(),file=$("#printFile").files[0];
+  const bad=m=>{err.textContent=m;toast(m)};
+  if(!name)return bad("Please enter your name.");
+  if(digits(phone).length!==9)return bad("Please enter a valid WhatsApp number.");
+  if(!file)return bad("Please choose the file to print.");
+  if(!printFileOk(file))return bad("PDF, image or Word document up to "+PRINT_MAX_MB+" MB please.");
+  if($("#pfulfil").value==="delivery"&&!$("#paddress").value.trim())return bad("Please enter the delivery address.");
+  err.textContent="";
+  const pay=document.querySelector('input[name="ppay"]:checked').value;
+  const slip=$("#slipFile").files[0];
+  const paymentStatus=pay==="bank"?(slip?"Slip sent — to verify":"Bank transfer — awaiting slip"):"Unpaid — pay at shop";
+  const pin=String(Math.floor(1000+Math.random()*9000));
+  const optsText=q.pages+" pages × "+q.copies+" copies, "+(q.colour==="colour"?"colour":"B&W")+", "+$("#psides").value+"-sided, "+q.paper
+    +(q.bind!=="none"?", "+q.bind+" binding":"")+", "+$("#pfulfil").value+($("#pdate").value?" by "+$("#pdate").value:"");
+  const r=record("Printing",name,phone,q.total,
+    file.name+" · "+optsText+" · PIN "+pin+" · "+paymentStatus,
+    {pin,payMethod:pay,paymentStatus,fileName:file.name,fileSize:file.size,
+     pages:q.pages,copies:q.copies,colour:q.colour,sides:$("#psides").value,paper:q.paper,binding:q.bind,
+     fulfil:$("#pfulfil").value,address:$("#paddress").value.trim(),deliveryDate:$("#pdate").value||"",
+     printStatus:"Received",guest:!(window.__me&&window.__me())});
+  const stored=await window.SHAStorage.upload(file,{orderNo:r.no,pin});
+  r.storageProvider=stored.provider;r.driveFileId=stored.id||"";r.driveUrl=stored.url||"";
+  save();window.__shaOnStatus?.(r);
+  const wa="https://wa.me/94766060946?text="+encodeURIComponent(
+    "Hello SHA HUB, print order "+r.no+" (collection PIN "+pin+"). File: "+file.name+". "+optsText+
+    ". Total "+money(q.total)+". Payment: "+paymentStatus+". Name: "+name+
+    (stored.provider==="google-drive"?". File uploaded to shop Drive.":". I will attach the file"+(slip?" and payment slip":"")+" in this chat."));
+  $("#printDoneBody").innerHTML=`<p>Order <b>${esc(r.no)}</b> · Total <b>${money(q.total)}</b></p>
+    <div style="text-align:center;border:2px dashed var(--gold);border-radius:18px;padding:18px;margin:14px 0">
+      <div class="muted">Your collection PIN</div>
+      <div style="font-size:52px;font-weight:900;letter-spacing:8px;color:var(--gold)">${pin}</div>
+      <div class="muted">Show this PIN at the shop to collect your printing.</div></div>
+    ${stored.provider==="google-drive"
+      ?'<p class="muted">✅ Your file was uploaded to the shop. Send the WhatsApp message below so we see your order straight away'+(slip?" and attach your payment slip":"")+'.</p>'
+      :'<p class="muted">Last step: send the order to us on WhatsApp and <b>attach your file</b>'+(slip?" and payment slip":"")+' in the chat — the file is not stored on the website.</p>'}
+    <a class="btn" href="${wa}" target="_blank" rel="noopener" style="display:block;text-align:center">Send order to SHA on WhatsApp</a>
+    <button type="button" class="btn" id="printDoneOk" style="background:transparent;border:1px solid var(--line);color:var(--text)">Done</button>`;
+  $("#printDoneOk").onclick=()=>$("#printDone").close();
+  try{$("#printDone").showModal()}catch{}
+  e.target.reset();$("#fileInfo").textContent="Choose a file to see its name, size and page count.";
+  $("#bankBox").style.display="none";printCalc()};
+$("#printDoneClose").onclick=()=>$("#printDone").close();
 submit("#b2bForm",f=>"Request received: "+record("B2B quote",f.org+" ("+f.name+")",f.phone,0,f.need).no);
 $("#trackForm").onsubmit=e=>{e.preventDefault();const n=s=>String(s).replace(/\s/g,""),r=records.find(x=>x.no===$("#tno").value.trim().toUpperCase()&&n(x.phone)===n($("#tph").value));
-  $("#trackResult").innerHTML=r?`<b class="price">${esc(r.status)}</b><br>${esc(r.no)} · ${esc(r.type)}${r.total?" · "+money(r.total):""}`:"No order found. Check the number and phone."};
+  $("#trackResult").innerHTML=r?`<b class="price">${esc(r.printStatus||r.status)}</b><br>${esc(r.no)} · ${esc(r.type)}${r.total?" · "+money(r.total):""}${r.pin?"<br>Collection PIN: <b>"+esc(r.pin)+"</b>":""}${r.paymentStatus?"<br>Payment: "+esc(r.paymentStatus):""}`:"No order found. Check the number and phone."};
 /* language */
 const SI={"Your cart":"ඔබේ කරත්තය","Send your book list, we pack it.":"පොත් ලැයිස්තුව එවන්න, අපි පැක් කරන්නම්.","Send list":"ලැයිස්තුව","Add items":"බඩු එකතු කරන්න","View cart":"කරත්තය බලන්න","Shop by category":"වර්ග අනුව","One photo. Whole list packed.":"එක photo එකයි. මුළු ලැයිස්තුවම ready.","Services":"සේවා","Printing & binding":"මුද්‍රණ සහ බයින්ඩින්","Schools & offices":"පාසල් සහ කාර්යාල","Track an order":"ඇණවුම සොයන්න","Shop":"සාප්පුව","Book list":"පොත් ලැයිස්තුව","Build a grade pack":"ශ්‍රේණි pack එකක් හදන්න","Printing":"මුද්‍රණ","Orders":"ඇණවුම්"};
 let si=false;function greet(){const h=new Date().getHours(),i=h<12?0:h<17?1:2;
@@ -1209,6 +1385,11 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
    <h2>Wishlist</h2>${wish.length?'<div class="list">'+wish.map(p=>`<div class="row"><span class="grow">${esc(p.name)}<br><span class="price">${money(p.price)}</span></span>
      <button class="mini" data-add="${p.id}">Add to cart</button></div>`).join("")+"</div>"
      :'<p class="muted">Tap the heart on any product to save it here.</p>'}
+   <h2>My print orders</h2>${records.filter(r=>r.type==="Printing"&&digits(r.phone)===digits(u.phone)).map(r=>
+     `<div class="panel acard"><b>${esc(r.no)}</b> <span class="badge2 b-pend">PIN ${esc(r.pin||"—")}</span>
+      <span class="price">${money(r.total)}</span>
+      <p class="muted">${esc(r.fileName||"")} · ${esc(r.printStatus||r.status)} · ${esc(r.paymentStatus||"")}<br>Show the PIN at the shop to collect.</p></div>`).join("")
+     ||'<p class="muted">No print orders yet.</p>'}
    <h2>My orders</h2>${myOrders.length?myOrders.map((o,i)=>`<div class="panel acard"><b>${esc(o.no)}</b>
      <span class="price">${money(o.total)}</span><p class="muted">${esc(o.date)} · ${esc(o.summary||"")}</p>
      <button class="mini" data-reorder="${i}">Reorder</button></div>`).join("")

@@ -220,7 +220,13 @@
         date: o.date || "", createdAt: o.createdAt && o.createdAt.toDate ? o.createdAt.toDate().toISOString() : (o.date || ""),
         fulfil: o.fulfil || "", address: o.address || "", deliveryDate: o.deliveryDate || "",
         pay: o.pay || "", guest: !!o.guest, couponCode: o.couponCode || "",
-        convertedFrom: o.convertedFrom || "", itemsDetail: o.itemsDetail || [], _fid: doc.id });
+        convertedFrom: o.convertedFrom || "", itemsDetail: o.itemsDetail || [],
+        pin: o.pin || "", payMethod: o.payMethod || "", paymentStatus: o.paymentStatus || "",
+        fileName: o.fileName || "", fileSize: o.fileSize || 0, pages: o.pages || 0,
+        copies: o.copies || 0, colour: o.colour || "", sides: o.sides || "",
+        paper: o.paper || "", binding: o.binding || "", printStatus: o.printStatus || "",
+        storageProvider: o.storageProvider || "", driveFileId: o.driveFileId || "", driveUrl: o.driveUrl || "",
+        _fid: doc.id });
     });
     var localOnly = records.filter(function (r) {
       return !r._fid && !cloud.some(function (c) { return c.no === r.no; });
@@ -343,6 +349,11 @@
         fulfil: r.fulfil || "", address: r.address || "",
         deliveryDate: r.deliveryDate || "", pay: r.pay || "",
         couponCode: r.couponCode || "", convertedFrom: r.convertedFrom || "",
+        pin: r.pin || "", payMethod: r.payMethod || "", paymentStatus: r.paymentStatus || "",
+        fileName: r.fileName || "", fileSize: r.fileSize || 0, pages: r.pages || 0,
+        copies: r.copies || 0, colour: r.colour || "", sides: r.sides || "",
+        paper: r.paper || "", binding: r.binding || "", printStatus: r.printStatus || "",
+        storageProvider: r.storageProvider || "", driveFileId: r.driveFileId || "", driveUrl: r.driveUrl || "",
         itemsDetail: r.itemsDetail || [],
         items: itemsCopy,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -362,6 +373,8 @@
         if (!snap.empty) ref = snap.docs[0].ref;
       }
       if (ref) await ref.update({ status: r.status, convertedTo: r.convertedTo || "",
+        printStatus: r.printStatus || "", paymentStatus: r.paymentStatus || "",
+        storageProvider: r.storageProvider || "", driveFileId: r.driveFileId || "", driveUrl: r.driveUrl || "",
         updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
     }).catch(function (e) { console.warn("SHA backend status:", e); });
   };
