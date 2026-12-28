@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// SHA HUB does not use Firebase Storage yet (no file uploads).
+// If Storage is ever enabled, this keeps it locked until real
+// upload rules are written. You do not need to publish this file.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

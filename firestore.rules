@@ -1,0 +1,103 @@
+rules_version = '2';
+
+// ============================================================
+// SHA HUB — Firestore security rules
+// Paste this whole file into Firebase Console ->
+// Firestore Database -> Rules tab -> Publish.
+// (Full steps in FIREBASE-SETUP.md)
+//
+// BEFORE PUBLISHING: replace "owner@example.com" below with the
+// shop owner's real sign-in email. You can list more than one
+// admin email, separated by commas. Admins can also be added
+// later by creating a document in the "admins" collection whose
+// document ID is the admin's email address.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        // >>> REPLACE with the owner's real email <<<
+        request.auth.token.email in ["owner@example.com"]
+        || exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+      );
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Shop settings + product catalogue: anyone may read
+    // (the website needs prices before sign-in), only admins write.
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /products/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Customer profiles: each customer reads/writes only their
+    // own document; admins can read all (Customers tab).
+    // A customer cannot promote themselves to admin.
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.email == request.auth.token.email
+        && (request.resource.data.role == "customer" || isAdmin());
+      allow update: if isAdmin()
+        || (isOwner(uid)
+            && request.resource.data.email == resource.data.email
+            && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    // Orders & requests: anyone (including guests) may create one
+    // with sensible fields, but nobody can read other people's
+    // orders. Only the signed-in owner of an order, or an admin,
+    // can read it. Only admins change status.
+    match /orders/{orderId} {
+      allow create: if
+        request.resource.data.keys().hasAll(
+          ["no", "type", "customer", "phone", "total", "detail", "status", "guest"])
+        && request.resource.data.no is string
+        && request.resource.data.no.size() <= 40
+        && request.resource.data.type is string
+        && request.resource.data.type.size() <= 40
+        && request.resource.data.customer is string
+        && request.resource.data.customer.size() > 0
+        && request.resource.data.customer.size() <= 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 30
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.total <= 10000000
+        && request.resource.data.detail is string
+        && request.resource.data.detail.size() <= 2000
+        && request.resource.data.status == "Received"
+        && request.resource.data.guest is bool
+        && (request.resource.data.uid == null
+            || (isSignedIn() && request.resource.data.uid == request.auth.uid));
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Admin list: a signed-in user may check their own entry;
+    // only admins (or the Firebase Console) can change the list.
+    match /admins/{email} {
+      allow read: if isAdmin()
+        || (isSignedIn() && request.auth.token.email == email);
+      allow write: if isAdmin();
+    }
+
+    // Everything else is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

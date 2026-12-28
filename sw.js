@@ -1,6 +1,11 @@
-// SHA Bookshop — offline cache (PWA)
-const CACHE = "sha-hub-v4";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg","./terms.html","./refund-policy.html","./privacy-policy.html","./delivery-policy.html"];
+// SHA HUB — offline cache (PWA)
+// Network-first for everything same-origin, so firebase-config.js
+// is always fresh when online (a stale placeholder config must
+// never block the backend) and only used from cache offline.
+const CACHE = "sha-hub-v5";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg",
+  "./firebase-config.js", "./firebase-backend.js",
+  "./terms.html", "./refund-policy.html", "./privacy-policy.html", "./delivery-policy.html"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -16,6 +21,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  // Never intercept cross-origin traffic (Firebase SDK/API calls).
+  if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
     fetch(event.request)
       .then((res) => {

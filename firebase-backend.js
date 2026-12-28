@@ -1,0 +1,394 @@
+/* ============================================================
+   SHA HUB — Firebase backend (ready-to-connect)
+   ------------------------------------------------------------
+   If firebase-config.js is still empty, this file does nothing
+   except show a small status line in the admin panel. The site
+   keeps working in local (device-only) mode with no external
+   requests.
+
+   When the config is filled in, the Firebase SDKs are loaded
+   from Google's CDN and:
+     - accounts use Firebase Auth (email + password),
+       profile saved in Firestore users/{uid}
+     - every order/request is written to Firestore orders/
+       (guest orders too), admin sees all orders,
+       signed-in customers see their own orders
+     - shop settings/products load from Firestore config/
+       docs when present; admin saves write back there
+   localStorage stays as the offline cache/fallback, so the
+   cart and existing screens keep working unchanged.
+   ============================================================ */
+(function () {
+  "use strict";
+  var cfg = window.SHA_FIREBASE_CONFIG || {};
+  var adminEmails = (window.SHA_ADMIN_EMAILS || []).map(function (e) {
+    return String(e).trim().toLowerCase();
+  });
+  var configured = !!(cfg.apiKey && cfg.projectId && cfg.appId);
+  var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  var auth = null, db = null, connected = false, initError = "";
+  var suppressUserSync = false, settingsTimer = null, userTimer = null;
+
+  window.SHA_BACKEND = {
+    configured: configured,
+    get connected() { return connected; },
+    statusText: function () {
+      if (connected) return "Backend: Firebase connected (" + cfg.projectId + ")";
+      if (initError) return "Backend: Firebase error — " + initError + " (using local mode)";
+      if (configured) return "Backend: connecting to Firebase…";
+      return "Backend: local (not connected) — see FIREBASE-SETUP.md";
+    }
+  };
+
+  /* ---- small status line, admin panel only ---- */
+  if (typeof renderAdmin === "function") {
+    var _renderAdminFb = renderAdmin;
+    renderAdmin = function () {
+      _renderAdminFb();
+      try {
+        var u = (typeof me === "function") ? me() : null;
+        var pane = document.querySelector("#apane");
+        if (u && u.role === "admin" && pane && !pane.querySelector("#fbStatus")) {
+          var d = document.createElement("p");
+          d.id = "fbStatus";
+          d.className = "muted";
+          d.style.margin = "0 0 12px";
+          d.textContent = window.SHA_BACKEND.statusText();
+          pane.insertBefore(d, pane.firstChild);
+        }
+      } catch (e) { /* status line is optional */ }
+    };
+  }
+
+  if (!configured) return; /* local mode: zero external requests */
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src; s.onload = resolve;
+      s.onerror = function () { reject(new Error("Could not load " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  var ready = (async function () {
+    await loadScript(SDK + "firebase-app-compat.js");
+    await loadScript(SDK + "firebase-auth-compat.js");
+    await loadScript(SDK + "firebase-firestore-compat.js");
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    try { await db.enablePersistence({ synchronizeTabs: true }); } catch (e) { /* multi-tab/offline cache is optional */ }
+    connected = true;
+    auth.onAuthStateChanged(function (user) {
+      if (user) syncFromCloud(user).catch(function (e) { console.warn("SHA backend sync:", e); });
+    });
+    loadShopConfig().catch(function (e) { console.warn("SHA backend config:", e); });
+    if (typeof renderAdmin === "function") renderAdmin();
+    return true;
+  })().catch(function (e) {
+    initError = (e && e.message) || "connection failed";
+    console.warn("SHA backend:", e);
+    return false;
+  });
+  window.SHA_BACKEND.ready = ready;
+
+  /* ---- helpers ---- */
+  function isAdminEmail(email) { return adminEmails.indexOf(String(email || "").toLowerCase()) >= 0; }
+  async function adminsDocExists(email) {
+    try {
+      var snap = await db.collection("admins").doc(String(email).toLowerCase()).get();
+      return snap.exists;
+    } catch (e) { return false; }
+  }
+  function mirrorUser(profile) {
+    /* Keep the existing screens working: mirror the cloud profile
+       into the local users list (no password stored locally). */
+    suppressUserSync = true;
+    try {
+      var list = users();
+      var i = list.findIndex(function (x) { return x.email === profile.email; });
+      var merged = Object.assign({}, i >= 0 ? list[i] : {}, profile, { salt: "", pw: "" });
+      if (i >= 0) list[i] = merged; else list.push(merged);
+      saveUsers(list);
+      return merged;
+    } finally { suppressUserSync = false; }
+  }
+  function profileFromDoc(uid, data, email) {
+    data = data || {};
+    return {
+      uid: uid,
+      name: data.name || (email || "").split("@")[0],
+      phone: data.phone || "",
+      email: (data.email || email || "").toLowerCase(),
+      role: data.role === "admin" ? "admin" : "customer",
+      points: data.points || 0,
+      addresses: data.addresses || (data.address ? [data.address] : []),
+      wishlist: data.wishlist || [],
+      coupons: data.coupons || [],
+      created: data.created || new Date().toISOString()
+    };
+  }
+  async function fetchProfile(user) {
+    var snap = await db.collection("users").doc(user.uid).get();
+    var profile = profileFromDoc(user.uid, snap.exists ? snap.data() : null, user.email);
+    if (isAdminEmail(profile.email) || await adminsDocExists(profile.email)) profile.role = "admin";
+    var local = users().find(function (x) { return x.email === profile.email; });
+    if (local && local.role === "admin" && profile.role !== "admin") profile.role = "admin";
+    return profile;
+  }
+  async function writeProfile(profile) {
+    var data = {
+      name: profile.name, phone: profile.phone, email: profile.email,
+      address: (profile.addresses || [])[0] || "", addresses: profile.addresses || [],
+      wishlist: profile.wishlist || [], points: profile.points || 0,
+      coupons: profile.coupons || [], role: profile.role || "customer",
+      created: profile.created || new Date().toISOString(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    try {
+      await db.collection("users").doc(profile.uid).set(data, { merge: true });
+    } catch (e) {
+      /* Rules only allow role:"admin" for listed admin emails.
+         Never lock the owner out: retry as customer in the cloud,
+         the local owner+PIN gate still applies on this device. */
+      if (data.role === "admin") {
+        data.role = "customer";
+        await db.collection("users").doc(profile.uid).set(data, { merge: true });
+      } else throw e;
+    }
+  }
+  function refreshScreens() {
+    try { renderAccount(); } catch (e) {}
+    try { prefillCheckout(); } catch (e) {}
+    try { renderCart(); } catch (e) {}
+    try { renderAdmin(); } catch (e) {}
+  }
+  async function syncFromCloud(user) {
+    var profile = await fetchProfile(user);
+    mirrorUser(profile);
+    localStorage.setItem(SKEY, profile.email);
+    await syncMyOrders(user);
+    if (profile.role === "admin") { await syncAllOrders(); await syncAllCustomers(); }
+    refreshScreens();
+  }
+  async function syncMyOrders(user) {
+    var snap = await db.collection("orders").where("uid", "==", user.uid).get();
+    var mine = load("sha_myorders", []);
+    snap.forEach(function (doc) {
+      var o = doc.data();
+      if (!mine.some(function (x) { return x.no === o.no; })) {
+        mine.push({ no: o.no, phone: o.phone, total: o.total, summary: o.detail || "",
+          items: o.items || {}, date: o.date || "" });
+      }
+    });
+    try { localStorage.setItem("sha_myorders", JSON.stringify(mine.slice(0, 30))); } catch (e) {}
+  }
+  async function syncAllOrders() {
+    var snap = await db.collection("orders").orderBy("createdAt", "desc").limit(200).get();
+    var cloud = [];
+    snap.forEach(function (doc) {
+      var o = doc.data();
+      cloud.push({ no: o.no, type: o.type, customer: o.customer, phone: o.phone,
+        total: o.total, detail: o.detail, status: o.status || "Received",
+        date: o.date || "", _fid: doc.id });
+    });
+    var localOnly = records.filter(function (r) {
+      return !r._fid && !cloud.some(function (c) { return c.no === r.no; });
+    });
+    records.length = 0;
+    cloud.concat(localOnly).forEach(function (r) { records.push(r); });
+    save();
+  }
+  async function syncAllCustomers() {
+    try {
+      var snap = await db.collection("users").get();
+      snap.forEach(function (doc) {
+        var p = profileFromDoc(doc.id, doc.data(), doc.data().email);
+        var local = users().find(function (x) { return x.email === p.email; });
+        if (local && local.role === "admin") p.role = "admin";
+        mirrorUser(p);
+      });
+    } catch (e) { console.warn("SHA backend customers:", e); }
+  }
+  async function loadShopConfig() {
+    var settingsSnap = await db.collection("config").doc("settings").get();
+    var productsSnap = await db.collection("config").doc("products").get();
+    if (settingsSnap.exists) {
+      var s = settingsSnap.data();
+      delete s.updatedAt;
+      Object.assign(A, s);
+    }
+    if (productsSnap.exists) {
+      var p = productsSnap.data();
+      if (Array.isArray(p.items) && p.items.length) {
+        P.length = 0;
+        p.items.forEach(function (item) { P.push(item); });
+        Object.keys(BASE).forEach(function (k) { delete BASE[k]; });
+        P.forEach(function (item) { BASE[item.id] = item.price; });
+      }
+      if (p.added) A.added = p.added;
+      if (p.prices) A.prices = p.prices;
+      if (p.hidden) A.hidden = p.hidden;
+    }
+    if (settingsSnap.exists || productsSnap.exists) {
+      try { localStorage.setItem("sha_admin", JSON.stringify(A)); } catch (e) {}
+      applyAdmin(); renderPromos(); renderShop(); renderCart(); renderAdmin();
+    }
+  }
+
+  /* ---- hooks called from index.html ---- */
+  window.__shaPrepareRecord = function (r) {
+    /* Unique order numbers across devices once the backend is on. */
+    r.no = "SHA-" + Date.now().toString(36).toUpperCase().slice(-6) +
+      Math.random().toString(36).slice(2, 4).toUpperCase();
+  };
+  window.__shaOnRecord = function (r) {
+    var itemsCopy = r.type === "Order" ? Object.assign({}, cart) : {};
+    ready.then(async function (ok) {
+      if (!ok || !db) return;
+      var user = auth.currentUser;
+      var u = (typeof me === "function") ? me() : null;
+      var doc = await db.collection("orders").add({
+        no: r.no, type: r.type, customer: r.customer, phone: r.phone,
+        total: r.total || 0, detail: r.detail || "", status: r.status || "Received",
+        date: r.date, guest: !user, uid: user ? user.uid : null,
+        email: u ? u.email : "",
+        items: itemsCopy,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      r._fid = doc.id;
+      save();
+    }).catch(function (e) { console.warn("SHA backend order save:", e); });
+  };
+  window.__shaOnStatus = function (r) {
+    if (!r) return;
+    ready.then(async function (ok) {
+      if (!ok || !db) return;
+      var ref = null;
+      if (r._fid) ref = db.collection("orders").doc(r._fid);
+      else {
+        var snap = await db.collection("orders").where("no", "==", r.no).limit(1).get();
+        if (!snap.empty) ref = snap.docs[0].ref;
+      }
+      if (ref) await ref.update({ status: r.status,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    }).catch(function (e) { console.warn("SHA backend status:", e); });
+  };
+  window.__shaOnSettings = function () {
+    clearTimeout(settingsTimer);
+    settingsTimer = setTimeout(function () {
+      ready.then(async function (ok) {
+        if (!ok || !db || !auth.currentUser) return;
+        var stamp = firebase.firestore.FieldValue.serverTimestamp();
+        await db.collection("config").doc("settings").set(
+          Object.assign({}, A, { updatedAt: stamp }), { merge: true });
+        await db.collection("config").doc("products").set({
+          items: P, added: A.added, prices: A.prices, hidden: A.hidden, updatedAt: stamp
+        }, { merge: true });
+      }).catch(function (e) { console.warn("SHA backend settings save:", e); });
+    }, 600);
+  };
+  window.__shaOnUsers = function () {
+    if (suppressUserSync) return;
+    clearTimeout(userTimer);
+    userTimer = setTimeout(function () {
+      ready.then(async function (ok) {
+        if (!ok || !db || !auth.currentUser) return;
+        var u = (typeof me === "function") ? me() : null;
+        if (!u || u.email !== (auth.currentUser.email || "").toLowerCase()) return;
+        await writeProfile(Object.assign({}, u, { uid: auth.currentUser.uid }));
+      }).catch(function (e) { console.warn("SHA backend profile save:", e); });
+    }, 600);
+  };
+  window.__shaOnSignOut = function () {
+    ready.then(function (ok) { if (ok && auth) return auth.signOut(); })
+      .catch(function () {});
+  };
+
+  function authErrorMessage(e) {
+    var code = (e && e.code) || "";
+    if (code.indexOf("email-already-in-use") >= 0) return "Account already exists — sign in";
+    if (code.indexOf("weak-password") >= 0) return "Password must be at least 6 characters";
+    if (code.indexOf("invalid-email") >= 0) return "Please enter a valid email address";
+    if (code.indexOf("wrong-password") >= 0 || code.indexOf("invalid-credential") >= 0 ||
+        code.indexOf("user-not-found") >= 0) return "Email or password is wrong";
+    if (code.indexOf("too-many-requests") >= 0) return "Too many tries — wait a few minutes and try again";
+    if (code.indexOf("network") >= 0) return "No internet connection — check and try again";
+    return "Could not complete that — please try again";
+  }
+
+  /* Return true when Firebase handled the form (success or a
+     shown error); false means "fall back to local mode". */
+  window.__shaAuthCreate = async function (f) {
+    if (!(await ready) || !auth) return false;
+    var email = f.email.trim().toLowerCase();
+    var isOwner = !!f.owner && !ownerSet();
+    if (isOwner && (!f.pin || f.pin.length < 4)) { toast("Set an admin PIN (4+ digits)"); return true; }
+    var cred;
+    try {
+      cred = await auth.createUserWithEmailAndPassword(email, f.pw);
+    } catch (e) { toast(authErrorMessage(e)); return true; }
+    var pct = (A.welcomeOn === false ? 0 : (A.welcomePct || 10));
+    var profile = {
+      uid: cred.user.uid, name: f.name.trim(), phone: f.phone.trim(), email: email,
+      role: (isOwner || isAdminEmail(email)) ? "admin" : "customer",
+      points: 0, addresses: [], wishlist: [], created: new Date().toISOString(),
+      coupons: pct ? [{ code: "SHAWELCOME" + pct, pct: pct, used: false, label: "Welcome coupon" }] : []
+    };
+    try { await writeProfile(profile); } catch (e) { console.warn("SHA backend profile:", e); }
+    if (isOwner) {
+      var ps = salt();
+      localStorage.setItem(OKEY, JSON.stringify({ email: email, salt: ps, pin: await hashPw(ps, f.pin) }));
+    }
+    mirrorUser(profile);
+    localStorage.setItem(SKEY, email);
+    toast(profile.role === "admin" ? "Admin account created"
+      : ("Account created — welcome coupon SHAWELCOME" + pct + " added"));
+    refreshScreens();
+    if (typeof afterAuthReturn === "function") afterAuthReturn();
+    return true;
+  };
+
+  window.__shaAuthSignIn = async function (f) {
+    if (!(await ready) || !auth) return false;
+    var email = f.email.trim().toLowerCase();
+    var cred;
+    try {
+      cred = await auth.signInWithEmailAndPassword(email, f.pw);
+    } catch (e) { toast(authErrorMessage(e)); return true; }
+    var profile = await fetchProfile(cred.user);
+    if (profile.role === "admin") {
+      /* Keep the existing owner + PIN gate on top of Firebase. */
+      if (ownerSet()) {
+        var o = JSON.parse(localStorage.getItem(OKEY) || "{}");
+        if (!f.pin || await hashPw(o.salt || "", f.pin) !== o.pin) {
+          await auth.signOut();
+          toast("Enter the correct admin PIN");
+          return true;
+        }
+      } else {
+        /* First sign-in on this device: the PIN entered now
+           becomes this device's admin PIN (never locked out). */
+        if (!f.pin || f.pin.length < 4) {
+          await auth.signOut();
+          toast("Enter an admin PIN (4+ digits) — it will be saved on this device");
+          return true;
+        }
+        var ps = salt();
+        localStorage.setItem(OKEY, JSON.stringify({ email: email, salt: ps, pin: await hashPw(ps, f.pin) }));
+      }
+    }
+    mirrorUser(profile);
+    localStorage.setItem(SKEY, email);
+    toast("Welcome back, " + profile.name.split(" ")[0]);
+    await syncMyOrders(cred.user).catch(function () {});
+    if (profile.role === "admin") {
+      await syncAllOrders().catch(function () {});
+      await syncAllCustomers().catch(function () {});
+    }
+    refreshScreens();
+    if (typeof afterAuthReturn === "function") afterAuthReturn();
+    return true;
+  };
+})();

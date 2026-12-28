@@ -415,6 +415,7 @@ Phone / WhatsApp: <a href="tel:+94766060946" style="color:#ffd978">076 606 0946<
 </dialog>
 <div class="toast" id="toast" popover="manual" role="status"></div>
 
+<script src="firebase-config.js"></script>
 <script>
 const P=[[1,"CR Book 200 Pages","CR Books",420,"📓"],[2,"Exercise Book 120 Pages","Exercise Books",260,"📘"],[3,"Grade 6 Complete Pack","Grade Packs",8450,"🎒"],[4,"Grade 1 Starter Pack","Grade Packs",3950,"✏️"],[5,"O/L Core Pack","Grade Packs",6900,"📚"],[6,"A/L Commerce Pack","Grade Packs",7400,"📊"],[7,"Blue Pens, pack of 10","Pens",650,"🖊️"],[8,"Geometry Box","Geometry & Maths",1150,"📐"],[9,"Pastel Colours 24","Art & Craft",890,"🎨"],[10,"A4 Paper Ream, 500 sheets","Paper & Board",2350,"🗂️"],[11,"Exam Revision Pack","Grade Packs",2950,"📝"],[12,"School Bag","Bags & Pouches",3450,"🎒"],[13,"Teacher Appreciation Gift Pack","Gifts & Cards",4950,"🎁"],[14,"Exam Success Gift Hamper","Gifts & Cards",3950,"🏆"],[15,"New Year Stationery Hamper","Gifts & Cards",5950,"🧧"],[16,"Back-to-School Gift Box","Gifts & Cards",2950,"🎀"],[101,"Exercise Book 40 Pages","Exercise Books",90,"📘"],[102,"Exercise Book 80 Pages","Exercise Books",170,"📘"],[103,"Square Ruled Book 80 Pages","Exercise Books",180,"📘"],[104,"Drawing Book A4","Exercise Books",220,"📘"],[105,"CR Book 80 Pages","CR Books",240,"📓"],[106,"CR Book 120 Pages","CR Books",300,"📓"],[107,"CR Book 400 Pages","CR Books",780,"📓"],[108,"Primary Maths Workbook","School Workbooks",450,"📗"],[109,"English Practice Workbook","School Workbooks",480,"📗"],[110,"Sinhala Writing Practice Book","School Workbooks",320,"📗"],[111,"Tamil Writing Practice Book","School Workbooks",320,"📗"],[112,"Grade 5 Scholarship Model Papers","Past & Model Papers",550,"📝"],[113,"O/L Past Paper Collection","Past & Model Papers",750,"📝"],[114,"A/L Past Paper Collection","Past & Model Papers",900,"📝"],[115,"Sinhala Children's Story Book","Story Books",350,"📖"],[116,"English Storybook","Story Books",600,"📖"],[117,"Tamil Children's Story Book","Story Books",350,"📖"],[118,"Colouring Story Book","Story Books",300,"📖"],[119,"English–Sinhala Dictionary","Dictionaries & Atlas",1650,"📔"],[120,"English–Tamil Dictionary","Dictionaries & Atlas",1650,"📔"],[121,"School Atlas","Dictionaries & Atlas",950,"📔"],[122,"Colour Paper Pack","Paper & Board",380,"📄"],[123,"Bristol Board, 5 sheets","Paper & Board",350,"📄"],[124,"Graph Paper Pad","Paper & Board",260,"📄"],[125,"Black Pens, pack of 10","Pens",650,"🖊️"],[126,"Gel Pen Set","Pens",480,"🖊️"],[127,"Highlighters, set of 4","Pens",520,"🖊️"],[128,"Whiteboard Markers, set of 4","Pens",600,"🖊️"],[129,"HB Pencils, box of 12","Pencils & Erasers",360,"✏️"],[130,"Mechanical Pencil","Pencils & Erasers",220,"✏️"],[131,"Eraser and Sharpener Set","Pencils & Erasers",150,"✏️"],[132,"Correction Pen","Pencils & Erasers",180,"✏️"],[133,"Colour Pencils 24","Art & Craft",750,"🎨"],[134,"Water Colour Set","Art & Craft",620,"🎨"],[135,"Brush Set","Art & Craft",450,"🎨"],[136,"Clay Pack","Art & Craft",390,"🎨"],[137,"Glue Stick","Art & Craft",160,"🎨"],[138,"Child-safe Scissors","Art & Craft",240,"🎨"],[139,"Ruler 30 cm","Geometry & Maths",90,"📐"],[140,"Protractor and Set Square Pack","Geometry & Maths",280,"📐"],[141,"Compass","Geometry & Maths",350,"📐"],[142,"Basic Calculator","Calculators",950,"🧮"],[143,"Scientific Calculator","Calculators",2900,"🧮"],[144,"Pencil Case","Bags & Pouches",480,"👜"],[145,"Preschool Backpack","Bags & Pouches",2450,"👜"],[146,"Tuition Tote Bag","Bags & Pouches",1200,"👜"],[147,"Lunch Box","Bottles & Lunch Boxes",950,"🍱"],[148,"Water Bottle 750 ml","Bottles & Lunch Boxes",850,"🍱"],[149,"Book Cover Roll","Covers & Labels",250,"🏷️"],[150,"Polythene Book Covers, 10","Covers & Labels",220,"🏷️"],[151,"Name Labels, 24","Covers & Labels",150,"🏷️"],[152,"Box File","Files & Folders",520,"📁"],[153,"Ring Binder","Files & Folders",480,"📁"],[154,"Clear Bag, pack of 5","Files & Folders",300,"📁"],[155,"Display Book 40 Pockets","Files & Folders",650,"📁"],[156,"Stapler with Pins","Office Supplies",680,"🗂️"],[157,"Paper Punch","Office Supplies",590,"🗂️"],[158,"Paper Clips Box","Office Supplies",120,"🗂️"],[159,"Sticky Notes","Office Supplies",220,"🗂️"],[160,"Clear Tape, 3 rolls","Office Supplies",260,"🗂️"],[161,"USB Flash Drive 32 GB","Computer Accessories",1850,"💾"],[162,"Computer Mouse","Computer Accessories",1400,"💾"],[163,"Earphones","Computer Accessories",900,"💾"],[164,"Jigsaw Puzzle","Educational Toys",850,"🧩"],[165,"Alphabet and Number Cards","Educational Toys",420,"🧩"],[166,"Chess Set","Educational Toys",1350,"🧩"],[167,"Carrom Coins Set","Educational Toys",650,"🧩"],[168,"Greeting Card","Gifts & Cards",180,"🎁"],[169,"Gift Wrap, 3 sheets","Gifts & Cards",210,"🎁"],[170,"Journal Notebook","Gifts & Cards",890,"🎁"]].map(([id,name,cat,price,icon])=>({id,name,cat,price,icon}));
 const GROUPS=[["Packs",["Grade Packs"]],["Books & paper",["Exercise Books","CR Books","School Workbooks","Past & Model Papers","Story Books","Dictionaries & Atlas","Paper & Board"]],["Writing",["Pens","Pencils & Erasers"]],["Art & maths",["Art & Craft","Geometry & Maths","Calculators"]],["School gear",["Bags & Pouches","Bottles & Lunch Boxes","Covers & Labels"]],["Office",["Files & Folders","Office Supplies","Computer Accessories"]],["Fun & gifts",["Educational Toys","Gifts & Cards"]]],ICONS={"Grade Packs":"🎒","Exercise Books":"📘","CR Books":"📓","School Workbooks":"📗","Past & Model Papers":"📝","Story Books":"📖","Dictionaries & Atlas":"📔","Paper & Board":"📄","Pens":"🖊️","Pencils & Erasers":"✏️","Art & Craft":"🎨","Geometry & Maths":"📐","Calculators":"🧮","Bags & Pouches":"👜","Bottles & Lunch Boxes":"🍱","Covers & Labels":"🏷️","Files & Folders":"📁","Office Supplies":"🗂️","Computer Accessories":"💾","Educational Toys":"🧩","Gifts & Cards":"🎁"};
@@ -476,10 +477,10 @@ function renderShop(){const q=$("#search").value.trim().toLowerCase(),o=+$("#sor
 function packKey(){return"pack:"+grade+":"+[...$$(".addon")].map((b,i)=>b.checked?i:null).filter(i=>i!==null).join(",")}
 function renderPack(){$$("#grades button").forEach(b=>b.classList.toggle("on",+b.dataset.g===grade));
   $("#packName").textContent="Grade "+grade+" pack";$("#packTotal").textContent=money(item(packKey()).price)}
-function record(type,customer,phone,total,detail){const r={no:"SHA-"+(1001+records.length),type,customer,phone,total,detail,status:"Received",date:new Date().toLocaleString()};records.unshift(r);save();renderAdmin();return r}
+function record(type,customer,phone,total,detail){const r={no:"SHA-"+(1001+records.length),type,customer,phone,total,detail,status:"Received",date:new Date().toLocaleString()};window.__shaPrepareRecord?.(r);records.unshift(r);save();renderAdmin();window.__shaOnRecord?.(r);return r}
 const FLOW=["Received","Quotation sent","Confirmed","Packing","Ready for pickup","Out for delivery","Delivered","Cancelled"];
 let tab="Orders",editing=null,pq="";
-const saveA=()=>{try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{toast("Could not save in this browser")}applyAdmin();renderPromos();renderShop();renderCart()};
+const saveA=()=>{try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{toast("Could not save in this browser")}applyAdmin();renderPromos();renderShop();renderCart();window.__shaOnSettings?.()};
 const allCats=()=>GROUPS.flatMap(g=>g[1]);
 const opts=(list,sel)=>list.map(c=>`<option ${c===sel?"selected":""}>${c}</option>`).join("");
 function renderAdmin(){if(!$("#apane"))return;
@@ -515,7 +516,7 @@ $("#v-admin").addEventListener("submit",e=>{e.preventDefault();const f=Object.fr
   if(e.target.id==="setForm")Object.assign(A,{firstOn:!!f.firstOn,stack:!!f.stack,firstPct:+f.firstPct,fee:+f.fee,free:+f.free});
   saveA();renderAdmin();toast("Saved")});
 $("#v-admin").addEventListener("change",e=>{const d=e.target.dataset;
-  if(d.status){records[d.status].status=e.target.value;save();renderAdmin();toast("Status updated")}
+  if(d.status){records[d.status].status=e.target.value;save();renderAdmin();window.__shaOnStatus?.(records[d.status]);toast("Status updated")}
   if(d.price){const v=Math.round(+e.target.value);if(v>0){A.prices[d.price]=v;saveA();toast("Price saved")}else renderPlist()}});
 $("#v-admin").addEventListener("input",e=>{if(e.target.id==="pq"){pq=e.target.value;renderPlist()}});
 /* promotions with countdown: real end dates, nothing resets */
@@ -585,7 +586,7 @@ greet();renderPromos();renderShop();renderPack();renderCart();renderAdmin();prin
 <script>
 /* ===== SHA HUB accounts, coupons, loyalty, wishlist (device-local until backend) ===== */
 const UKEY="sha_users",SKEY="sha_session",OKEY="sha_owner";
-const users=()=>load(UKEY,[]), saveUsers=u=>{try{localStorage.setItem(UKEY,JSON.stringify(u))}catch{}};
+const users=()=>load(UKEY,[]), saveUsers=u=>{try{localStorage.setItem(UKEY,JSON.stringify(u))}catch{}window.__shaOnUsers?.()};
 const session=()=>localStorage.getItem(SKEY)||"";
 const me=()=>users().find(u=>u.email===session())||null;
 const ownerSet=()=>!!localStorage.getItem(OKEY);
@@ -622,6 +623,7 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
      <a class="btn" href="#shop" style="display:inline-block;text-align:center">Continue as guest</a></div>`;
     const oc=$("#ownerChk");if(oc)oc.onchange=()=>{$("#pinRow").hidden=!oc.checked};
     $("#signinForm").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+      if(window.__shaAuthSignIn&&await window.__shaAuthSignIn(f))return;
       const usr=users().find(x=>x.email===f.email.trim().toLowerCase());
       if(!usr||await hashPw(usr.salt,f.pw)!==usr.pw)return toast("Email or password is wrong");
       if(usr.role==="admin"){const o=JSON.parse(localStorage.getItem(OKEY)||"{}");
@@ -629,6 +631,7 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
       localStorage.setItem(SKEY,usr.email);toast("Welcome back, "+usr.name.split(" ")[0]);
       renderAccount();prefillCheckout();renderCart();afterAuthReturn()};
     $("#createForm").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+      if(window.__shaAuthCreate&&await window.__shaAuthCreate(f))return;
       const email=f.email.trim().toLowerCase(),list=users();
       if(list.some(x=>x.email===email))return toast("Account already exists — sign in");
       const isOwner=!!f.owner&&!ownerSet();
@@ -668,7 +671,7 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
      <button class="mini" data-reorder="${i}">Reorder</button></div>`).join("")
      :'<p class="muted">No orders yet on this account.</p>'}
    <p class="muted" style="margin-top:16px">Account is saved on this device for now; online sync comes with the app backend.</p>`;
-  $("#signOut").onclick=()=>{sessionStorage.removeItem("sha_guest");localStorage.removeItem(SKEY);localStorage.removeItem("sha_coupon");
+  $("#signOut").onclick=()=>{window.__shaOnSignOut?.();sessionStorage.removeItem("sha_guest");localStorage.removeItem(SKEY);localStorage.removeItem("sha_coupon");
     toast("Signed out");renderAccount();renderCart()};
   $("#addrForm").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
     const list=users(),x=list.find(y=>y.email===u.email);x.addresses=[f.address.trim()];saveUsers(list);
@@ -820,6 +823,7 @@ addEventListener('hashchange',()=>setTimeout(route,0));
 prefillCheckout();renderAccount();renderShop();renderCart();route();
 </script>
 
+<script src="firebase-backend.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>
