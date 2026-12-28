@@ -116,6 +116,14 @@
     return (typeof A !== "undefined" && (A.staffEmails || []).map(function (e) {
       return String(e).trim().toLowerCase(); }).indexOf(String(email || "").toLowerCase()) >= 0);
   }
+  var PURGE_ORDERS = ["SHA-77THY5N2"]; /* one-time test-order cleanup */
+  function isTombstoned(no) {
+    if (PURGE_ORDERS.indexOf(no) >= 0) return true;
+    if (typeof window.__shaIsTombstoned === "function") return window.__shaIsTombstoned(no);
+    try {
+      return JSON.parse(localStorage.getItem("sha_deleted_orders") || "[]").indexOf(no) >= 0;
+    } catch (e) { return false; }
+  }
   async function adminsDocExists(email) {
     try {
       var snap = await db.collection("admins").doc(String(email).toLowerCase()).get();
@@ -199,16 +207,43 @@
     refreshScreens();
   }
   async function syncMyOrders(user) {
-    var snap = await db.collection("orders").where("uid", "==", user.uid).get();
-    var mine = load("sha_myorders", []);
-    snap.forEach(function (doc) {
-      var o = doc.data();
-      if (!mine.some(function (x) { return x.no === o.no; })) {
-        mine.push({ no: o.no, phone: o.phone, total: o.total, summary: o.detail || "",
-          items: o.items || {}, date: o.date || "" });
-      }
+    /* Firestore is the truth for this account: entries belonging
+       to this uid/email that are no longer in Firestore (deleted)
+       are dropped locally, never kept or re-uploaded. Other
+       accounts' cached entries are dropped too, so a new account
+       on this device never inherits someone else's orders. */
+    var byUid = await db.collection("orders").where("uid", "==", user.uid).get();
+    var docs = {};
+    byUid.forEach(function (doc) { docs[doc.id] = doc; });
+    try {
+      var byEmail = await db.collection("orders")
+        .where("email", "==", String(user.email || "").toLowerCase()).get();
+      byEmail.forEach(function (doc) { docs[doc.id] = doc; });
+    } catch (e) { /* uid query alone is enough */ }
+    var cloud = Object.keys(docs).map(function (id) {
+      var o = docs[id].data();
+      return { no: o.no, phone: o.phone, total: o.total, summary: o.detail || "",
+        items: o.items || {}, date: o.date || "", type: o.type || "Order",
+        status: o.status || "", pin: o.pin || "", fileName: o.fileName || "",
+        printStatus: o.printStatus || "", paymentStatus: o.paymentStatus || "",
+        uid: o.uid || user.uid, email: String(o.email || user.email || "").toLowerCase(),
+        _fid: id, _synced: true };
+    }).filter(function (o) { return !isTombstoned(o.no); });
+    var cloudNos = cloud.map(function (o) { return o.no; });
+    var email = String(user.email || "").toLowerCase();
+    var localOnly = load("sha_myorders", []).filter(function (o) {
+      /* Keep only this account's genuinely unsynced local orders
+         (placed offline, never reached Firestore). Synced entries
+         missing from the cloud were deleted: drop them. */
+      return o && !o._fid && !o._synced && !isTombstoned(o.no) &&
+        cloudNos.indexOf(o.no) < 0 &&
+        ((o.uid && o.uid === user.uid) ||
+         (o.email && String(o.email).toLowerCase() === email));
     });
-    try { localStorage.setItem("sha_myorders", JSON.stringify(mine.slice(0, 30))); } catch (e) {}
+    try {
+      localStorage.setItem("sha_myorders",
+        JSON.stringify(cloud.concat(localOnly).slice(0, 30)));
+    } catch (e) {}
   }
   async function syncAllOrders() {
     var snap = await db.collection("orders").orderBy("createdAt", "desc").limit(200).get();
@@ -226,14 +261,25 @@
         copies: o.copies || 0, colour: o.colour || "", sides: o.sides || "",
         paper: o.paper || "", binding: o.binding || "", printStatus: o.printStatus || "",
         storageProvider: o.storageProvider || "", driveFileId: o.driveFileId || "", driveUrl: o.driveUrl || "",
-        _fid: doc.id });
+        uid: o.uid || "", email: String(o.email || "").toLowerCase(),
+        _fid: doc.id, _synced: true });
     });
+    cloud = cloud.filter(function (c) { return !isTombstoned(c.no); });
+    /* Firestore is the source of truth: a local record that was
+       ever synced (_fid/_synced) but is no longer in Firestore
+       was deleted there — drop it, never re-upload it. Only
+       genuinely unsynced local orders survive, and they upload
+       once below. */
     var localOnly = records.filter(function (r) {
-      return !r._fid && !cloud.some(function (c) { return c.no === r.no; });
+      return !r._fid && !r._synced && !isTombstoned(r.no) &&
+        !cloud.some(function (c) { return c.no === r.no; });
     });
     records.length = 0;
     cloud.concat(localOnly).forEach(function (r) { records.push(r); });
     save();
+    localOnly.forEach(function (r) {
+      if (window.__shaOnRecord) window.__shaOnRecord(r);
+    });
   }
   async function syncAllCustomers() {
     try {
@@ -280,14 +326,34 @@
         .onSnapshot(function (snap) {
           var changed = false;
           snap.docChanges().forEach(function (ch) {
-            if (ch.type !== "added") return;
             var o = ch.doc.data();
+            if (ch.type === "removed" || isTombstoned(o.no)) {
+              var before = records.length;
+              for (var i = records.length - 1; i >= 0; i--) {
+                if (records[i].no === o.no || records[i]._fid === ch.doc.id) records.splice(i, 1);
+              }
+              if (records.length !== before) changed = true;
+              return;
+            }
+            if (ch.type === "modified") {
+              var ex = records.find(function (r) { return r.no === o.no; });
+              if (ex) {
+                ex.status = o.status || ex.status;
+                ex.printStatus = o.printStatus || ex.printStatus;
+                ex.paymentStatus = o.paymentStatus || ex.paymentStatus;
+                ex._fid = ch.doc.id; ex._synced = true; changed = true;
+              }
+              return;
+            }
+            if (ch.type !== "added") return;
             if (records.some(function (r) { return r.no === o.no; })) return;
             var rec = { no: o.no, type: o.type, customer: o.customer, phone: o.phone,
               total: o.total, detail: o.detail, status: o.status || "Received",
               date: o.date || "", fulfil: o.fulfil || "", address: o.address || "",
               deliveryDate: o.deliveryDate || "", pay: o.pay || "", guest: !!o.guest,
-              itemsDetail: o.itemsDetail || [], _fid: ch.doc.id };
+              itemsDetail: o.itemsDetail || [], uid: o.uid || "",
+              email: String(o.email || "").toLowerCase(),
+              _fid: ch.doc.id, _synced: true };
             records.unshift(rec); changed = true;
             if (typeof window.__shaNewOrder === "function") window.__shaNewOrder(rec);
           });
@@ -336,6 +402,7 @@
       Math.random().toString(36).slice(2, 4).toUpperCase();
   };
   window.__shaOnRecord = function (r) {
+    if (!r || isTombstoned(r.no) || r._fid || r._synced) return;
     var itemsCopy = r.type === "Order" ? Object.assign({}, cart) : {};
     ready.then(async function (ok) {
       if (!ok || !db) return;
@@ -344,8 +411,10 @@
       var doc = await db.collection("orders").add({
         no: r.no, type: r.type, customer: r.customer, phone: r.phone,
         total: r.total || 0, detail: r.detail || "", status: r.status || "Received",
-        date: r.date, guest: !user, uid: user ? user.uid : null,
-        email: u ? u.email : "",
+        date: r.date,
+        guest: !(user && (!r.uid || r.uid === user.uid)),
+        uid: (user && (!r.uid || r.uid === user.uid)) ? user.uid : null,
+        email: String(r.email || (u ? u.email : "") || "").toLowerCase(),
         fulfil: r.fulfil || "", address: r.address || "",
         deliveryDate: r.deliveryDate || "", pay: r.pay || "",
         couponCode: r.couponCode || "", convertedFrom: r.convertedFrom || "",
@@ -358,12 +427,30 @@
         items: itemsCopy,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
-      r._fid = doc.id;
+      r._fid = doc.id; r._synced = true;
+      if (user && !r.uid) r.uid = user.uid;
+      if (!r.email && u) r.email = String(u.email || "").toLowerCase();
       save();
     }).catch(function (e) { console.warn("SHA backend order save:", e); });
   };
+  /* Permanent delete (owner only in UI; rules enforce admin).
+     Returns true when the cloud doc is gone / never existed. */
+  window.__shaOnDeleteOrder = async function (r) {
+    if (!r) return false;
+    var ok = await ready;
+    if (!ok || !db) return false;
+    if (r._fid) {
+      await db.collection("orders").doc(r._fid).delete();
+      return true;
+    }
+    var snap = await db.collection("orders").where("no", "==", r.no).get();
+    var jobs = [];
+    snap.forEach(function (doc) { jobs.push(doc.ref.delete()); });
+    await Promise.all(jobs);
+    return true;
+  };
   window.__shaOnStatus = function (r) {
-    if (!r) return;
+    if (!r || isTombstoned(r.no)) return;
     ready.then(async function (ok) {
       if (!ok || !db) return;
       var ref = null;
