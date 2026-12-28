@@ -28,6 +28,8 @@
   var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
   var auth = null, db = null, connected = false, initError = "";
   var suppressUserSync = false, settingsTimer = null, userTimer = null;
+  var currentUser = null, signingOut = false;
+  window.__shaFirebaseUser = function () { return currentUser ? { email: currentUser.email || "" } : null; };
 
   window.SHA_BACKEND = {
     configured: configured,
@@ -48,7 +50,7 @@
       try {
         var u = (typeof me === "function") ? me() : null;
         var pane = document.querySelector("#apane");
-        if (u && u.role === "admin" && pane && !pane.querySelector("#fbStatus")) {
+        if (u && (u.role === "admin" || isAdminEmail(u.email)) && pane && !pane.querySelector("#fbStatus")) {
           var d = document.createElement("p");
           d.id = "fbStatus";
           d.className = "muted";
@@ -81,7 +83,22 @@
     try { await db.enablePersistence({ synchronizeTabs: true }); } catch (e) { /* multi-tab/offline cache is optional */ }
     connected = true;
     auth.onAuthStateChanged(function (user) {
-      if (user) syncFromCloud(user).catch(function (e) { console.warn("SHA backend sync:", e); });
+      currentUser = user || null;
+      if (user && !signingOut) {
+        syncFromCloud(user).catch(function (e) { console.warn("SHA backend sync:", e); });
+      } else if (!user && signingOut) {
+        signingOut = false;
+        try {
+          sessionStorage.removeItem("sha_guest");
+          localStorage.removeItem(SKEY);
+          localStorage.removeItem("sha_coupon");
+        } catch (e) {}
+        refreshScreens();
+      } else if (!user) {
+        /* Firebase session gone but a local session may remain:
+           re-render so Account shows the correct state. */
+        try { renderAccount(); } catch (e) {}
+      }
     });
     loadShopConfig().catch(function (e) { console.warn("SHA backend config:", e); });
     if (typeof renderAdmin === "function") renderAdmin();
@@ -150,8 +167,8 @@
       await db.collection("users").doc(profile.uid).set(data, { merge: true });
     } catch (e) {
       /* Rules only allow role:"admin" for listed admin emails.
-         Never lock the owner out: retry as customer in the cloud,
-         the local owner+PIN gate still applies on this device. */
+         Never lock the owner out: retry as customer in the cloud;
+         admin access is still recognised by email on sign-in. */
       if (data.role === "admin") {
         data.role = "customer";
         await db.collection("users").doc(profile.uid).set(data, { merge: true });
@@ -166,6 +183,7 @@
   }
   async function syncFromCloud(user) {
     var profile = await fetchProfile(user);
+    if (signingOut || !auth.currentUser) return; /* signed out mid-sync */
     mirrorUser(profile);
     localStorage.setItem(SKEY, profile.email);
     await syncMyOrders(user);
@@ -301,9 +319,16 @@
       }).catch(function (e) { console.warn("SHA backend profile save:", e); });
     }, 600);
   };
-  window.__shaOnSignOut = function () {
-    ready.then(function (ok) { if (ok && auth) return auth.signOut(); })
-      .catch(function () {});
+  window.__shaOnSignOut = async function () {
+    signingOut = true;
+    try {
+      var ok = await ready;
+      if (ok && auth && auth.currentUser) await auth.signOut();
+      currentUser = null;
+    } catch (e) { /* local sign-out still proceeds in index.html */ }
+    /* If onAuthStateChanged already fired it cleared the flag;
+       otherwise clear it here so a later sign-in is not blocked. */
+    signingOut = false;
   };
 
   function authErrorMessage(e) {
@@ -323,8 +348,6 @@
   window.__shaAuthCreate = async function (f) {
     if (!(await ready) || !auth) return false;
     var email = f.email.trim().toLowerCase();
-    var isOwner = !!f.owner && !ownerSet();
-    if (isOwner && (!f.pin || f.pin.length < 4)) { toast("Set an admin PIN (4+ digits)"); return true; }
     var cred;
     try {
       cred = await auth.createUserWithEmailAndPassword(email, f.pw);
@@ -332,19 +355,14 @@
     var pct = (A.welcomeOn === false ? 0 : (A.welcomePct || 10));
     var profile = {
       uid: cred.user.uid, name: f.name.trim(), phone: f.phone.trim(), email: email,
-      role: (isOwner || isAdminEmail(email)) ? "admin" : "customer",
+      role: (isAdminEmail(email) || await adminsDocExists(email)) ? "admin" : "customer",
       points: 0, addresses: [], wishlist: [], created: new Date().toISOString(),
       coupons: pct ? [{ code: "SHAWELCOME" + pct, pct: pct, used: false, label: "Welcome coupon" }] : []
     };
     try { await writeProfile(profile); } catch (e) { console.warn("SHA backend profile:", e); }
-    if (isOwner) {
-      var ps = salt();
-      localStorage.setItem(OKEY, JSON.stringify({ email: email, salt: ps, pin: await hashPw(ps, f.pin) }));
-    }
     mirrorUser(profile);
     localStorage.setItem(SKEY, email);
-    toast(profile.role === "admin" ? "Admin account created"
-      : ("Account created — welcome coupon SHAWELCOME" + pct + " added"));
+    toast("Account created — welcome coupon SHAWELCOME" + pct + " added");
     refreshScreens();
     if (typeof afterAuthReturn === "function") afterAuthReturn();
     return true;
@@ -358,27 +376,6 @@
       cred = await auth.signInWithEmailAndPassword(email, f.pw);
     } catch (e) { toast(authErrorMessage(e)); return true; }
     var profile = await fetchProfile(cred.user);
-    if (profile.role === "admin") {
-      /* Keep the existing owner + PIN gate on top of Firebase. */
-      if (ownerSet()) {
-        var o = JSON.parse(localStorage.getItem(OKEY) || "{}");
-        if (!f.pin || await hashPw(o.salt || "", f.pin) !== o.pin) {
-          await auth.signOut();
-          toast("Enter the correct admin PIN");
-          return true;
-        }
-      } else {
-        /* First sign-in on this device: the PIN entered now
-           becomes this device's admin PIN (never locked out). */
-        if (!f.pin || f.pin.length < 4) {
-          await auth.signOut();
-          toast("Enter an admin PIN (4+ digits) — it will be saved on this device");
-          return true;
-        }
-        var ps = salt();
-        localStorage.setItem(OKEY, JSON.stringify({ email: email, salt: ps, pin: await hashPw(ps, f.pin) }));
-      }
-    }
     mirrorUser(profile);
     localStorage.setItem(SKEY, email);
     toast("Welcome back, " + profile.name.split(" ")[0]);

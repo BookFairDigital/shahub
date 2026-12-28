@@ -33,5 +33,5 @@ Admin panel shows the backend status at the top once signed in as owner.
 Replace placeholder products/prices with the real price list and photos,
 confirm the WhatsApp number and business email, set delivery areas/fees,
 Firebase backend is connected; owner must create the owner account
-on the site (admin email + owner tick + PIN) and place a test order. Online card payment wording is
+on the site (normal sign-in with the admin email; the admin panel button then appears in Account) and place a test order. Online card payment wording is
 added only after a payment gateway account is approved.

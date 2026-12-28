@@ -31,6 +31,6 @@ window.SHA_FIREBASE_CONFIG = {
 /* Shop owner / admin email addresses (the email used to sign in
    on the website). Example: ["owner@gmail.com"]
    Also add the same email in firestore.rules (see FIREBASE-SETUP.md).
-   Leave empty if not set yet — the local owner + PIN sign-in
-   keeps working either way. */
+   Signing in on the site with one of these emails shows the
+   admin panel button in Account. No special form or PIN. */
 window.SHA_ADMIN_EMAILS = ["n.imethdm@gmail.com"];

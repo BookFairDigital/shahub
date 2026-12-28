@@ -351,9 +351,9 @@ dialog.drawer[open]{animation:side .25s ease-out}
   <div id="accountPane"></div>
 </section>
 
-<!-- ADMIN: gated by admin account sign-in (local until backend). -->
+<!-- ADMIN: only shown after signing in with an authorised account. -->
 <section class="view" id="v-admin">
-  <div class="page-h"><div><h1>Admin panel</h1><p>Owner area · sign in with your admin account</p></div></div>
+  <div class="page-h"><div><h1>Admin panel</h1><p>Shop management</p></div></div>
   <div class="scroll tabs" id="atabs"></div>
   <div id="apane"></div>
 </section>
@@ -590,6 +590,8 @@ const users=()=>load(UKEY,[]), saveUsers=u=>{try{localStorage.setItem(UKEY,JSON.
 const session=()=>localStorage.getItem(SKEY)||"";
 const me=()=>users().find(u=>u.email===session())||null;
 const ownerSet=()=>!!localStorage.getItem(OKEY);
+const adminEmails=()=>(window.SHA_ADMIN_EMAILS||[]).map(e=>String(e).trim().toLowerCase());
+const isAdminUser=u=>!!u&&(u.role==="admin"||adminEmails().includes(String(u.email||"").toLowerCase()));
 async function hashPw(salt,pw){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pw));
   return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch{let h=0;const t=salt+pw;
   for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return"f"+h.toString(16)}}
@@ -599,63 +601,68 @@ window.__couponDiscount=function(base){const code=(localStorage.getItem("sha_cou
   return Math.min(base,Math.round(base*c.pct/100))};
 function appliedCoupon(){const code=(localStorage.getItem("sha_coupon")||"").toUpperCase(),u=me();
   return u?(u.coupons||[]).find(c=>c.code===code&&!c.used):null}
+async function doSignOut(){
+  try{await window.__shaOnSignOut?.()}catch(e){}
+  sessionStorage.removeItem("sha_guest");sessionStorage.removeItem("sha_return_cart");
+  localStorage.removeItem(SKEY);localStorage.removeItem("sha_coupon");
+  toast("Signed out");renderAccount();renderCart();renderAdmin()}
+function bindSignOut(){const b=$("#signOut");if(b)b.onclick=async()=>{b.disabled=true;b.textContent="Signing out…";await doSignOut()}}
 function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me();
+  const fbUser=!u&&window.__shaFirebaseUser?window.__shaFirebaseUser():null;
+  if(fbUser){pane.innerHTML=`
+   <div class="panel"><h2 style="margin-top:0">You are signed in</h2>
+     <p class="muted">${esc(fbUser.email||"")}</p>
+     <p class="muted">Loading your account…</p>
+     <button class="btn" id="signOut" style="background:transparent;border:1px solid var(--line);color:var(--text)">Sign out</button></div>`;
+    bindSignOut();return}
   if(!u){pane.innerHTML=`
    <div class="acctgrid">
    <form class="panel" id="signinForm"><h2 style="margin-top:0">Sign in</h2>
      <label>Email<input required name="email" type="email" autocomplete="email"></label>
      <label>Password<input required name="pw" type="password" autocomplete="current-password"></label>
-     <label>Admin PIN (shop owner only)<input name="pin" type="password" inputmode="numeric" placeholder="Leave blank if you are a customer"></label>
      <button class="btn">Sign in</button>
-     <p class="muted">Customers and the shop owner sign in here with the same form.</p></form>
+     <p class="muted">Welcome back to SHA HUB.</p></form>
    <form class="panel" id="createForm"><h2 style="margin-top:0">Create account</h2>
      <label>Full name<input required name="name" autocomplete="name"></label>
      <div class="two"><label>Phone / WhatsApp<input required name="phone" type="tel" autocomplete="tel"></label>
      <label>Email<input required name="email" type="email" autocomplete="email"></label></div>
      <label>Password<input required name="pw" type="password" minlength="6" autocomplete="new-password"></label>
-     ${ownerSet()?"":`<label class="check"><input type="checkbox" name="owner" id="ownerChk"> I am the shop owner (create admin account)</label>
-     <label id="pinRow" hidden>Set admin PIN (4+ digits)<input name="pin" inputmode="numeric" minlength="4"></label>`}
      <button class="btn">Create account &amp; get welcome coupon</button>
      <p class="muted">New accounts get a welcome discount coupon in their account.</p></form>
    </div>
    <div class="panel" style="margin-top:14px"><b>Ordering as a guest?</b>
      <p class="muted">No account needed — add items to the cart and place your order with just your name and phone number.</p>
      <a class="btn" href="#shop" style="display:inline-block;text-align:center">Continue as guest</a></div>`;
-    const oc=$("#ownerChk");if(oc)oc.onchange=()=>{$("#pinRow").hidden=!oc.checked};
     $("#signinForm").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
       if(window.__shaAuthSignIn&&await window.__shaAuthSignIn(f))return;
       const usr=users().find(x=>x.email===f.email.trim().toLowerCase());
       if(!usr||await hashPw(usr.salt,f.pw)!==usr.pw)return toast("Email or password is wrong");
-      if(usr.role==="admin"){const o=JSON.parse(localStorage.getItem(OKEY)||"{}");
-        if(!f.pin||await hashPw(o.salt||"",f.pin)!==o.pin)return toast("Enter the correct admin PIN")}
+      if(isAdminUser(usr)&&usr.role!=="admin"){usr.role="admin";saveUsers(users().map(x=>x.email===usr.email?usr:x))}
       localStorage.setItem(SKEY,usr.email);toast("Welcome back, "+usr.name.split(" ")[0]);
       renderAccount();prefillCheckout();renderCart();afterAuthReturn()};
     $("#createForm").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
       if(window.__shaAuthCreate&&await window.__shaAuthCreate(f))return;
       const email=f.email.trim().toLowerCase(),list=users();
       if(list.some(x=>x.email===email))return toast("Account already exists — sign in");
-      const isOwner=!!f.owner&&!ownerSet();
-      if(isOwner&&(!f.pin||f.pin.length<4))return toast("Set an admin PIN (4+ digits)");
       const sl=salt(),pct=(A.welcomeOn===false?0:(A.welcomePct||10));
       const usr={name:f.name.trim(),phone:f.phone.trim(),email,salt:sl,pw:await hashPw(sl,f.pw),
-        role:isOwner?"admin":"customer",points:0,addresses:[],wishlist:[],created:new Date().toISOString(),
+        role:adminEmails().includes(email)?"admin":"customer",points:0,addresses:[],wishlist:[],created:new Date().toISOString(),
         coupons:pct?[{code:"SHAWELCOME"+pct,pct,used:false,label:"Welcome coupon"}]:[]};
       list.push(usr);saveUsers(list);
-      if(isOwner){const ps=salt();localStorage.setItem(OKEY,JSON.stringify({email,salt:ps,pin:await hashPw(ps,f.pin)}))}
       localStorage.setItem(SKEY,email);
-      toast(isOwner?"Admin account created":("Account created — welcome coupon SHAWELCOME"+pct+" added"));
+      toast("Account created — welcome coupon SHAWELCOME"+pct+" added");
       renderAccount();prefillCheckout();renderCart();afterAuthReturn()};
     return}
   const myOrders=load("sha_myorders",[]).filter(o=>digits(o.phone)===digits(u.phone));
   const wish=(u.wishlist||[]).map(id=>P.find(p=>p.id===id)).filter(Boolean);
   pane.innerHTML=`
-   <div class="panel"><h2 style="margin-top:0">Hello, ${esc(u.name)} ${u.role==="admin"?'· <span class="price">Admin</span>':""}</h2>
-     <p class="muted">${esc(u.email)} · ${esc(u.phone)}</p>
+   <div class="panel"><h2 style="margin-top:0">Hello, ${esc(u.name)}</h2>
+     <p class="muted">Signed in as ${esc(u.email)}${u.phone?" · "+esc(u.phone):""}</p>
      <div class="kpis"><div><b>${u.points||0}</b>Loyalty points</div>
      <div><b>${(u.coupons||[]).filter(c=>!c.used).length}</b>Coupons ready</div>
      <div><b>${myOrders.length}</b>Orders</div></div>
-     ${u.role==="admin"?'<a class="btn" href="#admin" style="display:inline-block;text-align:center;margin-right:8px">Open admin panel</a>':""}
-     <button class="mini" id="signOut">Sign out</button></div>
+     ${isAdminUser(u)?'<a class="btn" href="#admin" style="display:block;text-align:center;margin-bottom:10px">Open admin panel</a>':""}
+     <button class="btn" id="signOut" style="background:transparent;border:1px solid var(--line);color:var(--text)">Sign out</button></div>
    <h2>My coupons</h2>${(u.coupons||[]).length?u.coupons.map(c=>`<div class="couponcard"><b>${esc(c.code)}</b>
      <span class="muted"> · ${c.pct}% off · ${c.used?"Used":"Ready to use"}</span>
      ${c.used?"":`<button class="mini" data-usecoupon="${esc(c.code)}" style="float:right">Use at checkout</button>`}</div>`).join("")
@@ -670,9 +677,8 @@ function renderAccount(){const pane=$("#accountPane");if(!pane)return;const u=me
      <span class="price">${money(o.total)}</span><p class="muted">${esc(o.date)} · ${esc(o.summary||"")}</p>
      <button class="mini" data-reorder="${i}">Reorder</button></div>`).join("")
      :'<p class="muted">No orders yet on this account.</p>'}
-   <p class="muted" style="margin-top:16px">Account is saved on this device for now; online sync comes with the app backend.</p>`;
-  $("#signOut").onclick=()=>{window.__shaOnSignOut?.();sessionStorage.removeItem("sha_guest");localStorage.removeItem(SKEY);localStorage.removeItem("sha_coupon");
-    toast("Signed out");renderAccount();renderCart()};
+   <p class="muted" style="margin-top:16px">Thanks for shopping with SHA HUB.</p>`;
+  bindSignOut();
   $("#addrForm").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
     const list=users(),x=list.find(y=>y.email===u.email);x.addresses=[f.address.trim()];saveUsers(list);
     toast("Address saved");prefillCheckout()};
@@ -715,9 +721,9 @@ renderShop=function(){_renderShop();const u=me(),wl=u?(u.wishlist||[]):[];
 /* admin gate + customers tab + coupon settings */
 const _renderAdmin=renderAdmin;
 renderAdmin=function(){const u=me();
-  if(!u||u.role!=="admin"){$("#atabs").innerHTML="";
-    $("#apane").innerHTML=`<div class="panel"><b>Owner sign-in required</b>
-      <p class="muted">Sign in with the admin account to open the admin panel.</p>
+  if(!isAdminUser(u)){$("#atabs").innerHTML="";
+    $("#apane").innerHTML=`<div class="panel"><b>Sign in required</b>
+      <p class="muted">Please sign in to continue.</p>
       <a class="btn" href="#account" style="display:inline-block;text-align:center">Go to sign in</a></div>`;return}
   if(tab==="Customers"){
     $("#atabs").innerHTML=["Orders","Offers","Products","Customers","Settings"].map(t=>

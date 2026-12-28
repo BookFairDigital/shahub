@@ -6,7 +6,8 @@
 > asia-southeast1), security rules published with admin email
 > n.imethdm@gmail.com, web config filled into `firebase-config.js`.
 > Remaining owner step: on the live site, Account → Create account with
-> n.imethdm@gmail.com, tick "I am the shop owner", set a PIN; then place
+> n.imethdm@gmail.com through the normal sign-in (no special form);
+> the "Open admin panel" button then appears in Account. Then place
 > a test order and confirm it appears in the admin panel. The original
 > steps below are kept for reference.
 
@@ -108,7 +109,7 @@ also add an admin record:
 ## Step 8 — Test it
 
 1. Open the website, go to **Account**, and create the owner account
-   (tick "I am the shop owner" and set the admin PIN, same as before).
+   (normal sign-in with the admin email; admin is recognised by email).
    Use the same email as in Steps 6–7.
 2. Open **Admin** — at the top it should say
    **"Backend: Firebase connected (sha-hub)"**.
