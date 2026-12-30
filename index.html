@@ -1259,7 +1259,10 @@ $("#v-admin").addEventListener("submit",e=>{e.preventDefault();const f=Object.fr
   saveA();renderAdmin();toast("Saved")});
 $("#v-admin").addEventListener("change",async e=>{const d=e.target.dataset;
   if(e.target.id==="prodImageFile"){const f=e.target.files[0];if(!f)return;
-    try{pendingProdImage=await compressProductImage(f);renderAdmin();
+    try{pendingProdImage=await compressProductImage(f);
+      /* update preview in place so typed name/price are not lost */
+      const pv=$("#prodImagePreview");
+      if(pv)pv.innerHTML=`<img class="thumb" src="${esc(pendingProdImage.dataUrl)}" alt="New product picture preview"><span class="picstatus">Preview — saved when you add the product (${fmtKB(pendingProdImage.size)})</span>`;
       toast("Picture ready — it saves when you add the product")}
     catch(err){pendingProdImage=null;toast(err.message||"Could not use that picture")}return}
   if(d.status!==undefined&&d.status!==""){const r=records[+d.status],old=r.status;r.status=e.target.value;
