@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19191b">
-<meta name="sha-hub-version" content="2026-12-30-tall-product-cards-v22"><!-- sha-hub v22 tall Kapruka-style product cards, full picture visible -->
+<meta name="sha-hub-version" content="2026-12-30-stock-report-import-v23"><!-- sha-hub v23 stock report bulk import -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%23e8c15a' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='bold' fill='%23e8c15a' text-anchor='middle'%3ESH%3C/text%3E%3C/svg%3E">
 <meta name="description" content="SHA HUB by SHA Printers & Book Shop, Koswatta, Battaramulla — school book-list packs, stationery, printing, binding and gift packs. Order online, pickup or local delivery.">
 <meta property="og:title" content="SHA HUB — Print & Book Shop">
@@ -320,6 +320,10 @@ html.adminwide .site-footer,html.adminwide .nav{display:none}
 .stockctl button{width:36px;height:38px;border-radius:11px;background:#303034;font-size:18px;font-weight:800;flex:none}
 .stockctl input{width:74px;text-align:center;padding:9px 4px}
 .stockctl .save{background:var(--gold);color:#221a04;width:auto;padding:0 14px;font-size:14px}
+.impmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.imptable{overflow-x:auto;margin:12px 0}.imptable table{border-collapse:collapse;width:100%;font-size:13px}
+.imptable th,.imptable td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
+.impbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
 .promo-type{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
 @media(max-width:899px){
  .adminshell{grid-template-columns:1fr}
@@ -463,7 +467,7 @@ html.adminwide .site-footer,html.adminwide .nav{display:none}
       <select id="sort" aria-label="Sort"><option value="">Featured</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select></div>
       <button class="chip menu" id="openCats">☰ All categories</button>
       <p class="muted count" id="count"></p>
-      <div class="prods" id="products"></div>
+      <div class="prods" id="products"></div><div id="shopMore" style="text-align:center;margin-top:16px"></div>
     </div>
   </div>
 </section>
@@ -675,11 +679,15 @@ const GROUPS=[["Packs",["Grade Packs"]],["Books & paper",["Exercise Books","CR B
 const PACKS={1:3950,2:4400,3:4900,4:5400,5:5900,6:8450,7:7900,8:8200,9:8600,10:6900,11:7200,12:7400,13:7600};
 /* owner settings (demo: this browser only) */
 const DEF={offers:[{id:1,title:"Back to School Sale",pct:10,cat:"All",start:"2026-12-26T00:00",end:"2027-01-15T23:59",on:true},{id:2,title:"Black Friday",pct:25,cat:"All",start:"2027-11-26T00:00",end:"2027-11-28T23:59",on:true}],
-  firstOn:true,firstPct:5,welcomeOn:true,welcomePct:10,stack:true,fee:300,free:7500,prices:{},hidden:[],added:[],stock:{},sku:{},stockLog:[],lowStock:5,images:{}};
+  firstOn:true,firstPct:5,welcomeOn:true,welcomePct:10,stack:true,fee:300,free:7500,prices:{},hidden:[],added:[],stock:{},sku:{},stockLog:[],lowStock:5,images:{},overrides:{}};
 let A=DEF;try{A={...DEF,...JSON.parse(localStorage.getItem("sha_admin")||"{}")}}catch{}
-A.stock=A.stock||{};A.sku=A.sku||{};A.images=A.images||{};A.stockLog=A.stockLog||[];A.lowStock=A.lowStock||5;A.cost=A.cost||{};A.staffEmails=A.staffEmails||[];A.printRates={bw:10,colour:40,bwA3:20,colourA3:80,spiral:250,staple:150,...(A.printRates||{})};A.bankDetails=A.bankDetails||"";A.storage={provider:"whatsapp",endpoint:"",folder:"SHA HUB Print Orders",token:"",...(A.storage||{})};
+A.stock=A.stock||{};A.sku=A.sku||{};A.images=A.images||{};A.overrides=A.overrides||{};A.added=A.added||[];A.prices=A.prices||{};A.hidden=A.hidden||[];A.stockLog=A.stockLog||[];A.lowStock=A.lowStock||5;A.cost=A.cost||{};A.staffEmails=A.staffEmails||[];A.printRates={bw:10,colour:40,bwA3:20,colourA3:80,spiral:250,staple:150,...(A.printRates||{})};A.bankDetails=A.bankDetails||"";A.storage={provider:"whatsapp",endpoint:"",folder:"SHA HUB Print Orders",token:"",...(A.storage||{})};
 const BASE=Object.fromEntries(P.map(p=>[p.id,p.price]));
-function applyAdmin(){A.added.forEach(a=>{if(!P.some(p=>p.id===a.id)){P.push({...a});BASE[a.id]=a.price}});P.forEach(p=>{p.price=A.prices[p.id]??BASE[p.id];p.stock=stockOf(p.id);p.sku=A.sku[p.id]||p.sku||"";p.image=Object.prototype.hasOwnProperty.call(A.images||{},p.id)?(A.images[p.id]||""):(p.image||"")})}
+function applyAdmin(){A.added.forEach(a=>{if(!P.some(p=>p.id===a.id)){P.push({...a});BASE[a.id]=a.price}});
+  P.forEach(p=>{const ov=(A.overrides||{})[p.id];if(ov){if(ov.name)p.name=ov.name;if(ov.cat)p.cat=ov.cat;
+    if(ov.brand!==undefined)p.brand=ov.brand;if(ov.desc!==undefined)p.desc=ov.desc;if(ov.icon)p.icon=ov.icon}
+    p.brand=p.brand||"";p.desc=p.desc||"";p.price=A.prices[p.id]??BASE[p.id]??p.price;p.stock=stockOf(p.id);
+    p.sku=A.sku[p.id]||p.sku||"";p.image=Object.prototype.hasOwnProperty.call(A.images||{},p.id)?(A.images[p.id]||""):(p.image||"")})}
 /* stock: A.stock[id] present = tracked; absent = not tracked yet (never invented) */
 const stockOf=id=>(A.stock&&Object.prototype.hasOwnProperty.call(A.stock,id))?Math.max(0,+A.stock[id]||0):null;
 const lowAt=()=>Math.max(0,+A.lowStock||5);
@@ -757,15 +765,22 @@ function fly(btn){const pic=btn.closest(".prod")?.querySelector(".pic"),to=$(".v
   const x=b.left-a.left-a.width/2+28,y=b.top-a.top-a.height/2+24;
   f.animate([{transform:"none"},{transform:`translate(${x/2}px,${Math.min(y,0)-60}px) scale(1.2)`},{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:.3}],{duration:600,easing:"ease-in-out"}).onfinish=()=>f.remove()}
 function change(k,d){const st=/^\d+$/.test(k)?stockOf(+k):null;if(d>0&&st!==null&&(cart[k]||0)>=st){toast(st<=0?"Out of stock":"Only "+st+" in stock");return}cart[k]=(cart[k]||0)+d;if(cart[k]<=0)delete cart[k];save();renderCart()}
+let shopLimit=60;
 function renderShop(){const q=$("#search").value.trim().toLowerCase(),o=+$("#sort").value;
-  const btn=(c,i,n)=>`<button class="cat ${c===cat?"on":""}" data-cat="${c}" aria-pressed="${c===cat}"><span>${i}</span>${c}<small>${n}</small></button>`;
-  const V=P.filter(p=>!A.hidden.includes(p.id)),nav=btn("All","🛍️",V.length)+GROUPS.map(([g,cs])=>`<h3>${g}</h3>`+cs.map(c=>btn(c,ICONS[c],V.filter(p=>p.cat===c).length)).join("")).join("");
+  const btn=(c,i,n)=>`<button class="cat ${c===cat?"on":""}" data-cat="${esc(c)}" aria-pressed="${c===cat}"><span>${i}</span>${esc(c)}<small>${n}</small></button>`;
+  const V=P.filter(p=>!A.hidden.includes(p.id));
+  const fixed=GROUPS.flatMap(g=>g[1]),extra=[...new Set(V.map(p=>p.cat).filter(c=>c&&!fixed.includes(c)))].sort();
+  const nav=btn("All","🛍️",V.length)+GROUPS.map(([g,cs])=>`<h3>${g}</h3>`+cs.map(c=>btn(c,ICONS[c]||"📦",V.filter(p=>p.cat===c).length)).join("")).join("")
+    +(extra.length?`<h3>More categories</h3>`+extra.map(c=>btn(c,ICONS[c]||"📦",V.filter(p=>p.cat===c).length)).join(""):"");
   $("#side").innerHTML=$("#drawerCats").innerHTML=nav;
-  const l=V.filter(p=>(cat==="All"||p.cat===cat)&&(p.name+" "+p.cat).toLowerCase().includes(q));if(o)l.sort((a,b)=>(a.price-b.price)*o);
+  const l=V.filter(p=>(cat==="All"||p.cat===cat)&&(p.name+" "+p.cat+" "+(p.brand||"")+" "+(p.sku||"")+" "+(p.desc||"")).toLowerCase().includes(q));if(o)l.sort((a,b)=>(a.price-b.price)*o);
   $("#count").textContent=(cat==="All"?"All categories":cat)+" · "+l.length+" items";
-  $("#products").innerHTML=l.length?l.map(p=>{const o=bestOffer(p.cat,p.id),st=stockOf(p.id),out=st!==null&&st<=0;
+  const shown=l.slice(0,shopLimit);
+  const more=$("#shopMore");if(more)more.innerHTML=l.length>shown.length?
+    `<button class="mini" data-showmore="1" style="padding:12px 22px">Show more (${shown.length} of ${l.length})</button>`:"";
+  $("#products").innerHTML=shown.length?shown.map(p=>{const o=bestOffer(p.cat,p.id),st=stockOf(p.id),out=st!==null&&st<=0;
     return`<article class="prod"><button type="button" class="pic" data-quick="${p.id}" aria-label="View ${esc(p.name)}">${picHTML(p)}</button>${o?`<span class="off">${o.pct}% off</span>`:""}<div class="name">${esc(p.name)}</div>
-    ${out?'<span class="badge2 b-out">Out of stock</span>':st!==null&&st<=lowAt()?`<span class="badge2 b-low">Only ${st} left</span>`:""}
+    ${out?'<span class="badge2 b-out">Out of stock</span>':st!==null&&st<=lowAt()?`<span class="badge2 b-low">Only ${st} left</span>`:st!==null?'<span class="badge2 b-in">In stock</span>':""}
     <div class="buy"><span>${o?`<span class="was">${money(p.price)}</span>`:""}<span class="price">${money(p.price-cut(p.price,o))}</span></span>
     <button class="add" data-add="${p.id}" ${out?"disabled style=\"opacity:.35\"":""} aria-label="Add ${esc(p.name)} to cart">+</button></div></article>`}).join(""):'<p class="muted">No items found. Try another word or category.</p>'}
 function packKey(){return"pack:"+grade+":"+[...$$(".addon")].map((b,i)=>b.checked?i:null).filter(i=>i!==null).join(",")}
@@ -778,8 +793,8 @@ function record(type,customer,phone,total,detail,extra){const _u=(typeof me==="f
 const FLOW=["Received","Quotation sent","Confirmed","Packing","Ready for pickup","Out for delivery","Delivered","Cancelled"];
 let tab="Dashboard",editing=null,pq="",ofilter="All",invQ="",invFilter="all",invSort="stock",orderQ="";
 const pendingImages={};let pendingProdImage=null;
-const saveA=()=>{try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{toast("Could not save in this browser — picture storage may be full")}applyAdmin();renderPromos();renderShop();renderCart();renderReviews();if(typeof renderPackCards==="function")renderPackCards();if(typeof renderPopular==="function")renderPopular();window.__shaOnSettings?.()};
-const allCats=()=>GROUPS.flatMap(g=>g[1]);
+const saveA=()=>{try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{toast("Could not save in this browser — picture storage may be full")}applyAdmin();renderPromos();renderShop();renderCart();renderReviews();if(typeof renderPackCards==="function")renderPackCards();if(typeof renderPopular==="function")renderPopular();if(typeof renderTiles==="function")renderTiles();window.__shaOnSettings?.()};
+const allCats=()=>[...new Set([...GROUPS.flatMap(g=>g[1]),...P.map(p=>p.cat).filter(Boolean)])];
 const opts=(list,sel)=>list.map(c=>`<option ${c===sel?"selected":""}>${c}</option>`).join("");
 /* ---- admin helpers ---- */
 const staffEmails=()=>(A.staffEmails||[]).map(e=>String(e).trim().toLowerCase()).filter(Boolean);
@@ -1041,7 +1056,7 @@ function renderAdmin(){if(!$("#apane"))return;
       ${staff?"":`<button class="mini" data-delorder="${i}" style="color:#ff7a7a;border-color:rgba(255,90,90,.45)">Delete permanently</button>`}
       </div></div>`).join("")
       :'<p class="muted">No print orders yet. Customers place them from the Printing page.</p>'}
-  if(tab==="Inventory"){h=`<div class="invtools">
+  if(tab==="Inventory"){h=(staff?"":renderImportPanel())+`<div class="invtools">
       <input id="iq" type="search" placeholder="Search product or SKU" value="${esc(invQ)}" aria-label="Search inventory">
       <select id="ifilter" aria-label="Stock filter">${[["all","All products"],["tracked","Tracked"],["low","Low stock"],["out","Out of stock"],["untracked","Not tracked"]].map(([v,l])=>
         `<option value="${v}" ${v===invFilter?"selected":""}>${l}</option>`).join("")}</select>
@@ -1169,7 +1184,7 @@ function renderInvList(staff){const el=$("#invlist");if(!el)return;
     invFilter==="untracked"?st===null:invFilter==="out"?st===0:st!==null&&st<=lowAt()});
   l.sort((a,b)=>invSort==="name"?a.name.localeCompare(b.name):invSort==="price"?a.price-b.price:
     (stockOf(a.id)??9999)-(stockOf(b.id)??9999));
-  el.innerHTML=l.map(p=>{const st=stockOf(p.id),c=costOf(p.id);
+  el.innerHTML=(l.length>200?`<p class="muted">Showing first 200 of ${l.length} — use search/filter to narrow down.</p>`:"")+l.slice(0,200).map(p=>{const st=stockOf(p.id),c=costOf(p.id);
     const margin=c!==null&&p.price?Math.round((p.price-c)/p.price*100):null;
     return `<div class="invrow">${picControls(p)}<div class="c-name"><span class="pname">${esc(p.name)}</span>
       <div class="psub">${A.sku[p.id]?"SKU "+esc(A.sku[p.id])+" · ":""}${esc(p.cat)}${A.hidden.includes(p.id)?" · hidden":""}</div></div>
@@ -1183,8 +1198,12 @@ function renderInvList(staff){const el=$("#invlist");if(!el)return;
     <div>${staff?"":`<label class="psub">Cost<input type="number" min="0" value="${c===null?"":c}" data-cost="${p.id}" style="width:90px;padding:8px" aria-label="Cost of ${esc(p.name)}"></label>`}</div>
     </div>`}).join("")||'<p class="muted">No products match.</p>'}
 function renderPlist(){const l=P.filter(p=>p.name.toLowerCase().includes(pq.toLowerCase()));
-  $("#plist").innerHTML=l.map(p=>`<div class="row prow">${picControls(p)}<span class="grow">${esc(p.name)}<br><span class="muted">${esc(p.cat)}${A.sku[p.id]?" · SKU "+esc(A.sku[p.id]):""} · stock ${stockOf(p.id)===null?"not tracked":stockOf(p.id)}${A.hidden.includes(p.id)?" · hidden":""}</span></span><input type="number" min="1" value="${p.price}" data-price="${p.id}" aria-label="Price of ${esc(p.name)}"><button class="mini" data-hide="${p.id}">${A.hidden.includes(p.id)?"Show":"Hide"}</button></div>`).join("")||'<p class="row muted">No products found.</p>'}
+  $("#plist").innerHTML=(l.length>100?`<p class="row muted">Showing first 100 of ${l.length} — use search to narrow down.</p>`:"")+l.slice(0,100).map(p=>`<div class="row prow">${picControls(p)}<span class="grow">${esc(p.name)}<br><span class="muted">${esc(p.cat)}${A.sku[p.id]?" · SKU "+esc(A.sku[p.id]):""} · stock ${stockOf(p.id)===null?"not tracked":stockOf(p.id)}${A.hidden.includes(p.id)?" · hidden":""}</span></span><input type="number" min="1" value="${p.price}" data-price="${p.id}" aria-label="Price of ${esc(p.name)}"><button class="mini" data-hide="${p.id}">${A.hidden.includes(p.id)?"Show":"Hide"}</button></div>`).join("")||'<p class="row muted">No products found.</p>'}
 function adminClick(d){
+  if(d.imptemplate)downloadImportTemplate();
+  if(d.impparse)parseImportPaste();
+  if(d.imprun)doImport();
+  if(d.impundo)undoImport();
   if(d.tab){tab=d.tab;editing=null;renderAdmin();scrollTo(0,0)}
   if(d.gotab){tab=d.gotab;if(tab==="Orders"&&d.gotab==="Orders")ofilter="All";renderAdmin();scrollTo(0,0)}
   if(d.ofilter){ofilter=d.ofilter;renderAdmin()}
@@ -1258,6 +1277,9 @@ $("#v-admin").addEventListener("submit",e=>{e.preventDefault();const f=Object.fr
     notifySound:!!f.notifySound,staffEmails:String(f.staffEmails||"").split(/\s+/).map(x=>x.trim().toLowerCase()).filter(Boolean),bankDetails:(f.bankDetails||"").trim(),storage:{provider:f.storageProvider||"whatsapp",endpoint:(f.driveEndpoint||"").trim(),folder:(f.driveFolder||"SHA HUB Print Orders").trim(),token:(f.driveToken||"").trim()},printRates:{bw:+f.rateBw||0,colour:+f.rateColour||0,bwA3:+f.rateBwA3||0,colourA3:+f.rateColourA3||0,spiral:+f.rateSpiral||0,staple:+f.rateStaple||0}});
   saveA();renderAdmin();toast("Saved")});
 $("#v-admin").addEventListener("change",async e=>{const d=e.target.dataset;
+  if(e.target.id==="impFile"){const f=e.target.files[0];if(f)await handleImportFile(f);return}
+  if(e.target.id==="impMode"&&importState){importState.mode=e.target.value;renderAdmin();return}
+  if(d.impmap&&importState){importState.mapping[d.impmap]=e.target.value===""?null:+e.target.value;renderAdmin();return}
   if(e.target.id==="prodImageFile"){const f=e.target.files[0];if(!f)return;
     try{pendingProdImage=await compressProductImage(f);
       /* update preview in place so typed name/price are not lost */
@@ -1276,10 +1298,245 @@ $("#v-admin").addEventListener("change",async e=>{const d=e.target.dataset;
   if(e.target.id==="ifilter"){invFilter=e.target.value;renderAdmin()}
   if(e.target.id==="isort"){invSort=e.target.value;renderAdmin()}});
 $("#v-admin").addEventListener("input",e=>{
+  if(e.target.id==="impPaste"&&importState)importState.paste=e.target.value;
   if(e.target.id==="pq"){pq=e.target.value;renderPlist()}
   if(e.target.id==="iq"){invQ=e.target.value;const u=me();renderInvList(isStaffUser(u)&&!isOwnerUser(u))}
   if(e.target.id==="oq"){orderQ=e.target.value;const pos=e.target.selectionStart;renderAdmin();
     const nq=$("#oq");if(nq){nq.focus();nq.setSelectionRange(pos,pos)}}});
+
+
+/* ---- stock report bulk import (owner only) ----
+   CSV built-in; .xlsx/.xls via SheetJS loaded on demand in admin;
+   paste-from-Excel (TSV) supported. Preview + mapping before import,
+   snapshot + undo, pictures preserved for matched products. */
+let importState=null;
+const IMP_FIELDS=[["name","Item name *"],["cat","Category"],["price","Price (Rs.) *"],
+  ["stock","Stock qty"],["cost","Cost price"],["sku","SKU / code"],["brand","Brand"],["desc","Description"]];
+const IMP_SYN={sku:["sku","item code","product code","barcode","code","item no","item number"],
+  cost:["cost price","cost","buying price","purchase price","supplier price"],
+  name:["item name","product name","item","product","name","title","description"],
+  price:["selling price","sale price","unit price","retail price","price","rate","amount","mrp"],
+  stock:["stock qty","stock quantity","qty on hand","quantity on hand","balance qty","balance","stock","qty","quantity","available","on hand","qoh","units"],
+  cat:["category","group","department","section","type","class"],
+  brand:["brand","make","manufacturer","supplier"],
+  desc:["description","details","notes","note","specification"]};
+const normHeader=h=>String(h??"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function guessMapping(headers){const hs=headers.map(normHeader),used=new Set(),map={};
+  for(const f of["sku","cost","name","price","stock","cat","brand","desc"]){let best=null,bestScore=0;
+    hs.forEach((h,i)=>{if(used.has(i)||!h)return;let sc=0;
+      for(const syn of IMP_SYN[f]){if(h===syn)sc=Math.max(sc,100);
+        else if(h.includes(syn))sc=Math.max(sc,60)}
+      if(f==="name"&&h==="description")sc=Math.min(sc,50);
+      if(sc>bestScore){bestScore=sc;best=i}});
+    map[f]=bestScore>=40?best:null;if(map[f]!==null)used.add(map[f])}
+  return map}
+function parseDelimited(text){text=String(text||"").replace(/^\uFEFF/,"");
+  const first=text.split(/\r?\n/).find(l=>l.trim())||"";
+  const counts={",":0,"\t":0,";":0};let q=false;
+  for(const ch of first){if(ch==='"')q=!q;else if(!q&&ch in counts)counts[ch]++}
+  const delim=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],cell="",inQ=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(inQ){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else inQ=false}else cell+=ch}
+    else if(ch==='"'&&cell==="")inQ=true;
+    else if(ch===delim){row.push(cell);cell=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;
+      row.push(cell);cell="";rows.push(row);row=[]}
+    else cell+=ch}
+  row.push(cell);rows.push(row);
+  return rows.filter(r=>r.some(c=>String(c).trim()!==""))}
+function rowsToImport(rows,fileName){rows=(rows||[]).map(r=>(r||[]).map(c=>c===null||c===undefined?"":String(c).trim()))
+    .filter(r=>r.some(c=>c!==""));
+  if(!rows.length)throw new Error("No rows found in that file.");
+  let hi=0,best=-1;
+  rows.slice(0,10).forEach((r,i)=>{const m=guessMapping(r);
+    const score=Object.values(m).filter(v=>v!==null).length+(m.name!==null?2:0)+(m.price!==null?2:0);
+    if(score>best){best=score;hi=i}});
+  const headers=rows[hi].map((h,i)=>h||("Column "+(i+1)));
+  importState={headers,rows:rows.slice(hi+1),mapping:guessMapping(headers),
+    mode:(importState&&importState.mode)||"update",fileName:fileName||"",paste:(importState&&importState.paste)||"",summary:null};
+  return importState}
+const impNum=v=>{if(v===null||v===undefined||String(v).trim()==="")return null;
+  const n=Number(String(v).replace(/rs\.?/gi,"").replace(/,/g,"").trim());
+  return Number.isFinite(n)?n:NaN};
+function normCat(v){let c=String(v||"").replace(/\s+/g," ").trim();if(!c)return"";
+  const fixed=allCats(),hit=fixed.find(x=>x.toLowerCase()===c.toLowerCase())
+    ||fixed.find(x=>x.toLowerCase()===c.toLowerCase()+"s")
+    ||fixed.find(x=>x.toLowerCase().replace(/s$/,"")===c.toLowerCase());
+  if(hit)return hit;
+  if(c===c.toLowerCase()||c===c.toUpperCase())
+    c=c.toLowerCase().replace(/\b[a-z]/g,m=>m.toUpperCase());
+  return c}
+const normNameKey=n=>String(n||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function analyseImport(){if(!importState)return{entries:[],counts:{},cats:[]};
+  const m=importState.mapping,mode=importState.mode;
+  const bySku={},byName={};
+  P.forEach(p=>{const sk=String(A.sku[p.id]||p.sku||"").trim().toLowerCase();
+    if(sk&&!(sk in bySku))bySku[sk]=p.id;
+    const nm=normNameKey(p.name);if(!(nm in byName))byName[nm]=p.id});
+  const entries=[],cats=new Set();
+  importState.rows.forEach((r,i)=>{const get=f=>m[f]===null||m[f]===undefined?"":String(r[m[f]]??"").trim();
+    const name=get("name"),price=impNum(get("price")),stock=impNum(get("stock")),
+      cost=impNum(get("cost")),sku=get("sku"),cat=normCat(get("cat"));
+    if(cat)cats.add(cat);
+    const e={row:i+1,name,cat,price,stock:stock===null?null:Math.round(stock),
+      cost,sku,brand:get("brand"),desc:get("desc"),action:"new",error:"",matchId:null};
+    if(!name)e.error="Missing item name";
+    else if(price===null||Number.isNaN(price)||price<=0)e.error="Price must be more than 0";
+    else if(stock!==null&&(Number.isNaN(stock)||stock<0))e.error="Stock qty is not a valid number";
+    else if(cost!==null&&(Number.isNaN(cost)||cost<0))e.error="Cost price is not a valid number";
+    if(e.error){e.action="error";entries.push(e);return}
+    const hit=(sku&&bySku[sku.toLowerCase()])||byName[normNameKey(name)]||null;
+    e.matchId=hit;
+    if(hit&&mode==="add")e.action="skip";
+    else if(hit)e.action="update";
+    else e.action="new";
+    /* register so duplicates later in the same file update/skip */
+    const key=hit||("new:"+i);
+    if(sku&&!(sku.toLowerCase() in bySku))bySku[sku.toLowerCase()]=key;
+    if(!(normNameKey(name) in byName))byName[normNameKey(name)]=key;
+    entries.push(e)});
+  const counts={new:0,update:0,skip:0,error:0};
+  entries.forEach(e=>counts[e.action]++);
+  return{entries,counts,cats:[...cats].sort()}}
+function importSnapshot(){const snap={at:new Date().toISOString(),
+    P:JSON.parse(JSON.stringify(P)),BASE:{...BASE},
+    A:JSON.parse(JSON.stringify({added:A.added,prices:A.prices,hidden:A.hidden,stock:A.stock,
+      sku:A.sku,cost:A.cost||{},images:A.images,overrides:A.overrides||{}}))};
+  try{localStorage.setItem("sha_import_undo",JSON.stringify(snap));return true}
+  catch{return false}}
+const importUndoInfo=()=>{try{const s=JSON.parse(localStorage.getItem("sha_import_undo")||"null");
+  return s&&s.at?s:null}catch{return null}};
+function undoImport(){const snap=importUndoInfo();if(!snap)return toast("No import to undo");
+  if(!confirm("Undo the last stock import ("+new Date(snap.at).toLocaleString()+")? Products, prices, stock and pictures go back to how they were before it."))return;
+  P.length=0;snap.P.forEach(p=>P.push(p));
+  Object.keys(BASE).forEach(k=>delete BASE[k]);Object.assign(BASE,snap.BASE);
+  Object.assign(A,JSON.parse(JSON.stringify(snap.A)));
+  try{localStorage.removeItem("sha_import_undo")}catch{}
+  if(importState)importState.summary="Import undone — catalogue restored.";
+  applyAdmin();saveA();renderAdmin();toast("Import undone")}
+function doImport(){if(!importState)return;
+  const{entries,counts}=analyseImport(),mode=importState.mode;
+  if(!counts.new&&!counts.update)return toast("Nothing to import — check the preview errors");
+  if(mode==="replace"){if(!confirm("REPLACE ALL: the whole current catalogue ("+P.length+
+      " products) will be replaced by this report. Pictures of matched products are kept. Continue?"))return;
+    const typed=prompt('Type REPLACE to confirm replacing the whole catalogue:');
+    if(String(typed||"").trim().toUpperCase()!=="REPLACE")return toast("Not replaced — confirmation did not match")}
+  const snapped=importSnapshot();
+  const oldImages={...(A.images||{})};
+  if(mode==="replace"){P.length=0;A.added=[];A.prices={};A.hidden=[];A.stock={};A.sku={};
+    A.cost={};A.images={};A.overrides={};
+    Object.keys(BASE).forEach(k=>delete BASE[k])}
+  A.cost=A.cost||{};A.overrides=A.overrides||{};A.images=A.images||{};
+  let seq=0,added=0,updated=0;
+  const newId=()=>{let id=Date.now()+seq++;while(P.some(p=>p.id===id))id++;return id};
+  const createdByKey={};
+  entries.forEach(e=>{if(e.action==="error"||e.action==="skip")return;
+    let id=(typeof e.matchId==="number")?e.matchId:
+      (typeof e.matchId==="string"?createdByKey[e.matchId]:null)||null;
+    let prod=id?P.find(p=>p.id===id):null;
+    if(!prod){id=id||newId();
+      const cat=e.cat||"Other";
+      A.added.push({id,name:e.name,cat,price:Math.round(e.price),icon:ICONS[cat]||"📦",
+        sku:e.sku,brand:e.brand,desc:e.desc});
+      BASE[id]=Math.round(e.price);added++;
+      createdByKey["new:"+(e.row-1)]=id;
+      if(mode==="replace"&&oldImages[id])A.images[id]=oldImages[id];
+    }else updated++;
+    const cat=e.cat||(prod?prod.cat:"Other");
+    A.overrides[id]={name:e.name,cat,brand:e.brand||(prod?prod.brand||"":""),
+      desc:e.desc||(prod?prod.desc||"":""),icon:ICONS[cat]||(prod?prod.icon:"📦")};
+    const ad=A.added.find(a=>a.id===id);
+    if(ad)Object.assign(ad,{name:e.name,cat,price:Math.round(e.price),
+      brand:A.overrides[id].brand,desc:A.overrides[id].desc,sku:e.sku||ad.sku||""});
+    A.prices[id]=Math.round(e.price);
+    if(e.sku)A.sku[id]=e.sku;
+    if(e.cost!==null)A.cost[id]=Math.round(e.cost);
+    if(e.stock!==null)A.stock[id]=e.stock;
+    if(prod)A.hidden=A.hidden.filter(x=>x!==id);
+  });
+  A.stockLog=[{date:new Date().toISOString(),id:0,name:"Stock report import",
+    change:0,qty:P.length,reason:"Import: "+added+" added, "+updated+" updated"},...(A.stockLog||[])].slice(0,100);
+  applyAdmin();saveA();
+  importState={...importState,rows:[],summary:"Import done: "+added+" added, "+updated+
+    " updated, "+counts.skip+" skipped (already exists), "+counts.error+" error row(s) skipped."+
+    (snapped?" Undo is available below.":" (Undo snapshot could not be saved in this browser.)")};
+  renderAdmin();toast("Stock import done: "+added+" added, "+updated+" updated")}
+function downloadImportTemplate(){const csv="Item name,Category,Price,Stock qty,Cost price,SKU,Brand,Description\n"+
+    "CR Book 200 Pages,CR Books,420,50,320,CR200,,200 pages\n"+
+    "Blue Pen,Pens,60,200,35,PEN-BLU,Atlas,Blue ballpoint pen\n";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="sha-hub-stock-report-template.csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Template downloaded")}
+let sheetJsPromise=null;
+function loadSheetJS(){if(window.XLSX)return Promise.resolve(window.XLSX);
+  if(!sheetJsPromise)sheetJsPromise=new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    s.onload=()=>res(window.XLSX);s.onerror=()=>rej(new Error("Could not load the Excel reader — check internet, or save the report as CSV."));
+    document.head.appendChild(s)});
+  return sheetJsPromise}
+async function handleImportFile(file){try{toast("Reading "+file.name+"…");
+    if(/\.(xlsx|xls)$/i.test(file.name)){const XLSX=await loadSheetJS();
+      const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      rowsToImport(XLSX.utils.sheet_to_json(ws,{header:1,defval:""}),file.name);
+    }else rowsToImport(parseDelimited(await file.text()),file.name);
+    renderAdmin();toast("Preview ready — check columns, then Import");
+  }catch(err){toast(err.message||"Could not read that file")}}
+function parseImportPaste(){const ta=$("#impPaste"),text=ta?ta.value:(importState&&importState.paste)||"";
+  if(!text.trim())return toast("Paste rows from Excel first");
+  try{rowsToImport(parseDelimited(text),"Pasted rows");
+    importState.paste=text;renderAdmin();toast("Preview ready — check columns, then Import")}
+  catch(err){toast(err.message||"Could not read pasted rows")}}
+function renderImportPanel(){const undo=importUndoInfo();
+  let h=`<div class="panel" style="margin-bottom:16px"><h3 style="margin-top:0">📥 Import stock report</h3>
+  <p class="muted">Build the whole catalogue from your stock report — categories, prices and stock
+  quantities. Excel (.xlsx/.xls), CSV, or paste rows copied from Excel. You see a preview first;
+  nothing changes until you press Import. Matched products (same SKU, else same name) keep their pictures.</p>
+  <div class="impbtns"><label style="flex:1;min-width:220px">Stock report file
+    <input type="file" id="impFile" accept=".csv,.xlsx,.xls,.tsv,.txt"></label>
+    <button type="button" class="mini" data-imptemplate="1">Download template (CSV)</button>
+    ${undo?`<button type="button" class="mini" data-impundo="1">Undo last import (${new Date(undo.at).toLocaleString()})</button>`:""}</div>
+  <details ${importState&&importState.paste?"open":""}><summary style="cursor:pointer;font-weight:700">Or paste from Excel</summary>
+    <label style="margin-top:10px">Copy rows in Excel (with the header row) and paste here
+    <textarea id="impPaste" rows="5" placeholder="Item name&#9;Category&#9;Price&#9;Stock qty">${esc(importState?importState.paste||"":"")}</textarea></label>
+    <button type="button" class="mini" data-impparse="1" style="margin-top:8px">Preview pasted rows</button></details>`;
+  if(importState&&importState.summary)h+=`<p class="imgwarn" style="margin-top:12px">✅ ${esc(importState.summary)}</p>`;
+  if(importState&&importState.rows.length){const{entries,counts,cats}=analyseImport(),m=importState.mapping;
+    h+=`<h4 style="margin:16px 0 4px">Preview — ${esc(importState.fileName||"report")} (${entries.length} rows)</h4>
+    <p class="muted"><b>${counts.new}</b> new · <b>${counts.update}</b> update existing ·
+    <b>${counts.skip}</b> skipped · <b>${counts.error}</b> error row(s)
+    ${cats.length?"<br>Categories: "+cats.map(esc).join(", "):""}</p>
+    <div class="impmap">${IMP_FIELDS.map(([f,label])=>`<label>${label}
+      <select data-impmap="${f}"><option value="">— not in report —</option>
+      ${importState.headers.map((hd,i)=>`<option value="${i}" ${m[f]===i?"selected":""}>${esc(hd)}</option>`).join("")}
+      </select></label>`).join("")}</div>
+    ${m.name===null||m.price===null?'<p class="err">Choose which columns are Item name and Price above.</p>':""}
+    <label>Import mode<select id="impMode">
+      <option value="update" ${importState.mode==="update"?"selected":""}>Add new + update existing (recommended)</option>
+      <option value="add" ${importState.mode==="add"?"selected":""}>Add only — skip products that already exist</option>
+      <option value="replace" ${importState.mode==="replace"?"selected":""}>Replace ALL — catalogue becomes only this report</option>
+      </select></label>
+    <div class="imptable"><table><thead><tr><th>Row</th><th>Item</th><th>Category</th><th>Price</th>
+      <th>Stock</th><th>SKU</th><th>Result</th></tr></thead><tbody>
+      ${entries.slice(0,20).map(e=>`<tr><td>${e.row}</td><td>${esc(e.name||"—")}</td>
+        <td>${esc(e.cat||"—")}</td><td>${e.price>0?money(Math.round(e.price)):"—"}</td>
+        <td>${e.stock===null?"not tracked":e.stock}</td><td>${esc(e.sku||"—")}</td>
+        <td>${e.action==="error"?'<span class="badge2 b-out">'+esc(e.error)+"</span>":
+          e.action==="new"?'<span class="badge2 b-in">New</span>':
+          e.action==="update"?'<span class="badge2 b-conf">Update</span>':
+          '<span class="badge2 b-unt">Skip — exists</span>'}</td></tr>`).join("")}
+      </tbody></table></div>
+    ${entries.length>20?`<p class="muted">Showing first 20 of ${entries.length} rows.</p>`:""}
+    <div class="impbtns"><button type="button" class="btn" data-imprun="1" style="width:auto;padding:14px 28px"
+      ${counts.new+counts.update?"":"disabled style=\"width:auto;padding:14px 28px;opacity:.4\""}>
+      Import ${counts.new+counts.update} product(s)</button>
+      <span class="muted">Stock 0 shows Out of stock · blank stock = not tracked · prices/stock editable here after import.</span></div>`}
+  return h+"</div>"}
+window.__shaImport={parseDelimited,guessMapping,rowsToImport,analyseImport,doImport,undoImport,
+  getState:()=>importState,setState:s=>{importState=s}};
 
 /* ---- product picture upload: compress, preview, then save ----
    Owner and staff (inventory) may upload/change/remove pictures.
@@ -1394,21 +1651,23 @@ document.addEventListener("click",e=>{const pr=e.target.closest("[data-promo]");
   if(d.quick){const p=P.find(x=>x.id===+d.quick);if(p){const o=bestOffer(p.cat,p.id),st=stockOf(p.id),out=st!==null&&st<=0;
     $("#qvName").textContent=p.name;
     $("#qvBody").innerHTML=(imgOf(p)?`<img class="qvimg" src="${esc(imgOf(p))}" alt="${esc(p.name)}">`:`<div class="qvicon">${esc(p.icon||"📦")}</div>`)
-      +`<p class="muted">${esc(p.cat)}${st===null?"":out?" · Out of stock":st<=lowAt()?" · Only "+st+" left":" · In stock"}</p>`
+      +`<p class="muted">${esc(p.cat)}${p.brand?" · "+esc(p.brand):""}${st===null?"":out?" · Out of stock":st<=lowAt()?" · Only "+st+" left":" · In stock"}</p>`
+      +(p.desc?`<p>${esc(p.desc)}</p>`:"")
       +`<p>${o?`<span class="was">${money(p.price)}</span>`:""}<span class="price" style="font-size:22px">${money(p.price-cut(p.price,o))}</span>${o?` <span class="off">${o.pct}% off</span>`:""}</p>`
       +`<button type="button" class="btn" data-add="${p.id}" ${out?"disabled style=\"opacity:.35\"":""}>Add to cart</button>`;
     $("#quickView").showModal()}return}
   if(d.add){fly(b);change(d.add,1);toast("Added to cart")}
   if(d.k)change(d.k,+d.d);
-  if(d.cat){cat=d.cat;$("#search").value="";renderShop();animateList();$("#drawer").close();scrollTo(0,0)}
-  if(d.tile){cat=d.tile;$("#search").value="";renderShop();__shaGo("shop")}
+  if(d.showmore){shopLimit+=60;renderShop()}
+  if(d.cat){cat=d.cat;shopLimit=60;$("#search").value="";renderShop();animateList();$("#drawer").close();scrollTo(0,0)}
+  if(d.tile){cat=d.tile;shopLimit=60;$("#search").value="";renderShop();__shaGo("shop")}
   if(d.pack){grade=+d.pack;renderPack();__shaGo("list");setTimeout(()=>$("#builder").scrollIntoView(),50)}
   if(d.g){grade=+d.g;renderPack()}
   adminClick(d);});
 $("#close").onclick=()=>$("#cart").close();$("#qvClose").onclick=()=>$("#quickView").close();
 $("#addPack").onclick=()=>{change(packKey(),1);toast("Pack added to cart")};
 $$(".addon").forEach(b=>b.onchange=renderPack);
-$("#search").oninput=renderShop;$("#sort").onchange=renderShop;
+$("#search").oninput=()=>{shopLimit=60;renderShop()};$("#sort").onchange=()=>{shopLimit=60;renderShop()};
 $("#openCats").onclick=()=>$("#drawer").showModal();$("#closeCats").onclick=()=>$("#drawer").close();
 $("#drawer").onclick=e=>{if(e.target===e.currentTarget)e.target.close()};
 $("#homeSearch").onsubmit=e=>{e.preventDefault();cat="All";$("#search").value=$("#hq").value;renderShop();__shaGo("shop")};
@@ -1554,7 +1813,10 @@ function renderPackCards(){$("#packCards").innerHTML=Object.entries(PACKS).map((
   const prod=P.find(x=>x.cat==="Grade Packs"&&x.name.includes("Grade "+g)),src=prod?imgOf(prod):"";
   return `<button class="pk" data-pack="${g}">${src?`<img class="pkimg" src="${esc(src)}" alt="Grade ${g} pack" loading="lazy">`:""}<span class="tag">Grade ${g}</span><b>${money(p)}</b><span class="d">Complete pack</span><em>Packed for you</em></button>`}).join("")}
 renderPackCards();
-$("#tiles").innerHTML=GROUPS.flatMap(g=>g[1]).map(c=>`<button class="tile" data-tile="${c}"><span>${ICONS[c]}</span>${c}</button>`).join("");
+function renderTiles(){const fixed=GROUPS.flatMap(g=>g[1]);
+  const extra=[...new Set(P.filter(p=>!A.hidden.includes(p.id)).map(p=>p.cat).filter(c=>c&&!fixed.includes(c)))].sort();
+  $("#tiles").innerHTML=[...fixed,...extra].map(c=>`<button class="tile" data-tile="${esc(c)}"><span>${ICONS[c]||"📦"}</span>${esc(c)}</button>`).join("")}
+renderTiles();
 $("#grades").innerHTML=Object.keys(PACKS).map(g=>`<button type="button" data-g="${g}">${g}</button>`).join("");
 $("#qGrade").innerHTML=Object.keys(PACKS).map(g=>`<option ${g==6?"selected":""}>Grade ${g}</option>`).join("");
 stagger($("#tiles"));stagger($("#packCards"));
