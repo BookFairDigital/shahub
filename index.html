@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19191b">
-<meta name="sha-hub-version" content="2026-12-30-main-categories-v24"><!-- sha-hub v24 six main categories -->
+<meta name="sha-hub-version" content="2026-12-30-real-product-photos-v25"><!-- sha-hub v25 real product photos -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%23e8c15a' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='bold' fill='%23e8c15a' text-anchor='middle'%3ESH%3C/text%3E%3C/svg%3E">
 <meta name="description" content="SHA HUB by SHA Printers & Book Shop, Koswatta, Battaramulla — school book-list packs, stationery, printing, binding and gift packs. Order online, pickup or local delivery.">
 <meta property="og:title" content="SHA HUB — Print & Book Shop">
@@ -725,19 +725,138 @@ function applyAdmin(){(A.added||[]).forEach(a=>{a.cat=mapCat(a.cat,a.name)});
 const stockOf=id=>(A.stock&&Object.prototype.hasOwnProperty.call(A.stock,id))?Math.max(0,+A.stock[id]||0):null;
 const lowAt=()=>Math.max(0,+A.lowStock||5);
 /* product pictures: A.images[id] = Drive URL or compressed data URL ("" = removed) */
-const imgOf=p=>p?(Object.prototype.hasOwnProperty.call(A.images||{},p.id)?(A.images[p.id]||""):(p.image||"")):"";
+/* Default real product photos (web-sourced 2026-12-30, hosted in owner's
+   Drive "SHA HUB Product Pictures"). Owner-uploaded picture always wins;
+   removing it falls back to the default photo, then the category icon.
+   Defaults are never written into A.images/Firestore catalogue sync. */
+const DEFAULT_IMAGES={"a4ream": "https://drive.google.com/thumbnail?id=1V3F-aVSEADT1Sx2J2xkadAy64YjTmoU4&sz=w800", "alphacards": "https://drive.google.com/thumbnail?id=1dSqCfigLzx_mXHBYtsE_HIa2vbLXT0lC&sz=w800", "apron": "https://drive.google.com/thumbnail?id=1b998JJ7By3uPyl1TAeEpFsibRCOv66XV&sz=w800", "atlasbook": "https://drive.google.com/thumbnail?id=1lMe3NDfdUyhCdblzkMW7qd1x9dbpf_u0&sz=w800", "backpack": "https://drive.google.com/thumbnail?id=1R5kCe8c5GkEfuZ5pUEHAmSSvFeIyc78k&sz=w800", "binder": "https://drive.google.com/thumbnail?id=1HIfgiIXKrtuhDXz2VYr_ZTTZwju0PbFQ&sz=w800", "blackpen": "https://drive.google.com/thumbnail?id=1irvghEwXvUGG9SnxR4vNk-nte5MBfHMt&sz=w800", "bluepen": "https://drive.google.com/thumbnail?id=18yCfumS9TfCshWcstf0aAfkre8cHod36&sz=w800", "bookcover": "https://drive.google.com/thumbnail?id=1kOQsGu4_0a1u2W_kIE-e-vfGglQI5nUg&sz=w800", "bottle": "https://drive.google.com/thumbnail?id=1Oq9biI4BVgnKSdpsZdIQWjaKXKMPaNwG&sz=w800", "boxfile": "https://drive.google.com/thumbnail?id=1-YB6AEx5rpn_cw8Pp1BFtbpK3NN084Ph&sz=w800", "bristol": "https://drive.google.com/thumbnail?id=1-wtP-Y54iWLG2UffDCDAhS_DZ53KP1yf&sz=w800", "brush": "https://drive.google.com/thumbnail?id=1z0IBg6Qvnkujv7c_kBRj6OG_mecZ6Op4&sz=w800", "calc": "https://drive.google.com/thumbnail?id=1nFwXzTCKrLWxAiKlKWgemIa_ZqIgS6GY&sz=w800", "carbon": "https://drive.google.com/thumbnail?id=1XpWUVB56cA1zI-ovsaHyphpudDjGUp0Z&sz=w800", "carrom": "https://drive.google.com/thumbnail?id=19tgKXN_Jx5qomkRBLqjpLdl3IMaB73Wf&sz=w800", "chess": "https://drive.google.com/thumbnail?id=17cxegj8CEQb7Bml1yy4jQejNIJMIHbp9&sz=w800", "clay": "https://drive.google.com/thumbnail?id=1MEsx5suLVhkQOqwTcpQQKpjqQDE8cY3J&sz=w800", "clearbag": "https://drive.google.com/thumbnail?id=1b0RWr8PELxlKuAq6jEMfiJ-MUrCEPuPe&sz=w800", "clips": "https://drive.google.com/thumbnail?id=1fQ6yJYwS-lpIBRgCutRbyRkR5_seAQsC&sz=w800", "colourpaper": "https://drive.google.com/thumbnail?id=13Ru1bnS21HdLO2mer62sbmnYcrwst_Ut&sz=w800", "colourpencil": "https://drive.google.com/thumbnail?id=1LqNlgAs7He-0raNrWc3iKcXok6PP_0kc&sz=w800", "compass": "https://drive.google.com/thumbnail?id=1yJmpHdrR9QvllWOx059u6PdzJWtsq-sK&sz=w800", "correction": "https://drive.google.com/thumbnail?id=1Fy7dAT-lcEAwIayRPjZCl2qXHVdFCNwd&sz=w800", "cr": "https://drive.google.com/thumbnail?id=1w6PeRFLZ4FArRCezTyjpTtEAqnKZCBwn&sz=w800", "cutter": "https://drive.google.com/thumbnail?id=1ATI8JUZYVwnPlNRrRirGE1OekcSRAID8&sz=w800", "dictionary": "https://drive.google.com/thumbnail?id=1AJst7_OSZy_VhYmGYKhe-hEvTsmmzCN-&sz=w800", "displaybook": "https://drive.google.com/thumbnail?id=1DskqR37qcvJwVZOf8dYTac3Srzsp0ZnL&sz=w800", "drawingbook": "https://drive.google.com/thumbnail?id=1qW12r3ZaiJSrE0l8F25SycGJSZvwoQ1U&sz=w800", "earphones": "https://drive.google.com/thumbnail?id=1Dp2SSZP3Gv31VyCUJ6JDEWypwqH7HWnO&sz=w800", "envelope": "https://drive.google.com/thumbnail?id=1Kf_S9pBWgtz-KOo5kDtIzHcmlm6ndRR-&sz=w800", "eraser": "https://drive.google.com/thumbnail?id=1EKfB9NicltfpbRAuYFJJa5v1Yhfy8ahC&sz=w800", "exercise": "https://drive.google.com/thumbnail?id=1Axoh49PIsCtmONjQS5hjcZ9ug3iSA_7l&sz=w800", "fileclip": "https://drive.google.com/thumbnail?id=1jOVFgRXHBhPk9PPW7eUzLBOAjytErLID&sz=w800", "gelpen": "https://drive.google.com/thumbnail?id=1LdBR8Oie5Zf5dR4h6Fc7VgrAQNBGTQTM&sz=w800", "geometrybox": "https://drive.google.com/thumbnail?id=1P_s7eNqjMhWsrCwa9um0SVg9hLMhxq71&sz=w800", "giftbox": "https://drive.google.com/thumbnail?id=14EPRXt3mk2p_R75kjgMOdT7HX72mo-pm&sz=w800", "giftpack": "https://drive.google.com/thumbnail?id=1_1ycbqQd7igj4l-ZPJ2Y62Ui2nTkhILI&sz=w800", "giftwrap": "https://drive.google.com/thumbnail?id=1md7OG8XkvEflUURwgaDhWyaETU6lT2gW&sz=w800", "glitter": "https://drive.google.com/thumbnail?id=1z4rMb2QcrjTczf7xxtMBHbQBld0A9ADY&sz=w800", "glue": "https://drive.google.com/thumbnail?id=1B8Z1x_VSkMJycFbmL-9yOD2ClTfrYpPd&sz=w800", "gradepack": "https://drive.google.com/thumbnail?id=1lF8-QrPodlG-_d0rgbojGLy77hYFNGwr&sz=w800", "graphpaper": "https://drive.google.com/thumbnail?id=1294ibrc0brxmCPM2b8nPjepuxqT3fo5g&sz=w800", "greeting": "https://drive.google.com/thumbnail?id=1Di6CV-dUUfxcqKnieZ6JE2jDrBqyh9Ep&sz=w800", "hairbrush": "https://drive.google.com/thumbnail?id=1j6BxbzWrqrzk_YefouD-VBO7jpi4vXfD&sz=w800", "hamper": "https://drive.google.com/thumbnail?id=1sCwNyEVAkHCGRnhj35c_2ezV3elZRAHn&sz=w800", "highlighter": "https://drive.google.com/thumbnail?id=1QoNV29gmUmPcbiesCIrkw580hapEySZC&sz=w800", "journal": "https://drive.google.com/thumbnail?id=1tz8i3gF17ESXN_-8MirLiNNnl7BxD4Pr&sz=w800", "labels": "https://drive.google.com/thumbnail?id=1GeF1BttvOQefB9QF64nBVVjB19aDLG5B&sz=w800", "lunchbox": "https://drive.google.com/thumbnail?id=1TouCCJ2jtrP01fotyIA3uvmyGwQCvqs8&sz=w800", "mouse": "https://drive.google.com/thumbnail?id=14IWf17nbeFv_gxCncsfPZ7PqMHyxcMsU&sz=w800", "pastel": "https://drive.google.com/thumbnail?id=1VmZyENA4MZaJlvzuMH3sfqsemfxXOJ7u&sz=w800", "pastpapers": "https://drive.google.com/thumbnail?id=1yjFWe6jjb9G0KXG84ys-2r2cyfOdDND9&sz=w800", "pencil": "https://drive.google.com/thumbnail?id=1mro2lcPnCjPZMSKBedW_-JAjRU0TzNtD&sz=w800", "pencilcase": "https://drive.google.com/thumbnail?id=1RlDd-1KUsi6OFT2xZZ7aaaO23Sd9KsbR&sz=w800", "protractor": "https://drive.google.com/thumbnail?id=1WjezeVPG4Is0FG7BtSRlN0CWnQTmyzdX&sz=w800", "punch": "https://drive.google.com/thumbnail?id=1y8DzoUvfOZJtYvUq886PnLhB_0WU6jxx&sz=w800", "puzzle": "https://drive.google.com/thumbnail?id=1rQwtp9UveT3SiUGy-8ZIX4Fvd60x-jyT&sz=w800", "ruler": "https://drive.google.com/thumbnail?id=1OU9GZldZ9oCu9WqbBoVgCUWjjJ7xzsl3&sz=w800", "schoolbag": "https://drive.google.com/thumbnail?id=1aohGWBtQNMsDtrmIi1ENE3X9C_H_cspW&sz=w800", "scicalc": "https://drive.google.com/thumbnail?id=1E5dlYycxtcF3NeDF_J3HNKVT1X7qLm9J&sz=w800", "scissors": "https://drive.google.com/thumbnail?id=1MQkzHbVvTel8iPn2Djuek1GSVqbZmLmz&sz=w800", "squarebook": "https://drive.google.com/thumbnail?id=1mtMrhxcxoQklUQ_rTHcwm_8W9HLmIzr3&sz=w800", "stapler": "https://drive.google.com/thumbnail?id=1m4yetPxhhy687T4olw4z2r33sZgqBT09&sz=w800", "stickers": "https://drive.google.com/thumbnail?id=1IEdcdIAL9elZm4FnrKP-tNpwk-0kxLY9&sz=w800", "sticky": "https://drive.google.com/thumbnail?id=1S6XljYacm3N7xXjEOdRar6FW6J0RuOoZ&sz=w800", "story": "https://drive.google.com/thumbnail?id=1PXhwaF-uRjFlkxU4gNqaVN70CCgsSYBc&sz=w800", "tape": "https://drive.google.com/thumbnail?id=13Gutv2LZTrpxLMvxboNSqlpBcwtuAPsm&sz=w800", "tote": "https://drive.google.com/thumbnail?id=1yyUcQui6VW-_Z6caxHWUaJ8aalm2yqrW&sz=w800", "tracing": "https://drive.google.com/thumbnail?id=1Ntt5RK-nybHx6p5KtJRxrZDqbZyop9Tw&sz=w800", "usb": "https://drive.google.com/thumbnail?id=1IJmcSK3EIJGaAGbKq0HiKY5Jb_VsBwIj&sz=w800", "watercolour": "https://drive.google.com/thumbnail?id=1exf-AibvUOJNJyHQfR77hj26QTLM56Od&sz=w800", "whitemarker": "https://drive.google.com/thumbnail?id=10s1x4vMr17me4Tv4Nou42H0Fo28eWK_E&sz=w800", "workbook": "https://drive.google.com/thumbnail?id=1K1X9DzBNUzya2qWeo0MJNcHIOsB4cOyq&sz=w800"};
+const DEFAULT_IMAGE_BY_ID={"1": "cr", "2": "exercise", "3": "gradepack", "4": "gradepack", "5": "gradepack", "6": "gradepack", "7": "bluepen", "8": "geometrybox", "9": "pastel", "10": "a4ream", "11": "gradepack", "12": "schoolbag", "13": "giftpack", "14": "hamper", "15": "hamper", "16": "giftbox", "101": "exercise", "102": "exercise", "103": "squarebook", "104": "drawingbook", "105": "cr", "106": "cr", "107": "cr", "108": "workbook", "109": "workbook", "110": "workbook", "111": "workbook", "112": "pastpapers", "113": "pastpapers", "114": "pastpapers", "115": "story", "116": "story", "117": "story", "118": "story", "119": "dictionary", "120": "dictionary", "121": "atlasbook", "122": "colourpaper", "123": "bristol", "124": "graphpaper", "125": "blackpen", "126": "gelpen", "127": "highlighter", "128": "whitemarker", "129": "pencil", "130": "pencil", "131": "eraser", "132": "correction", "133": "colourpencil", "134": "watercolour", "135": "brush", "136": "clay", "137": "glue", "138": "scissors", "139": "ruler", "140": "protractor", "141": "compass", "142": "calc", "143": "scicalc", "144": "pencilcase", "145": "backpack", "146": "tote", "147": "lunchbox", "148": "bottle", "149": "bookcover", "150": "bookcover", "151": "labels", "152": "boxfile", "153": "binder", "154": "clearbag", "155": "displaybook", "156": "stapler", "157": "punch", "158": "clips", "159": "sticky", "160": "tape", "161": "usb", "162": "mouse", "163": "earphones", "164": "puzzle", "165": "alphacards", "166": "chess", "167": "carrom", "168": "greeting", "169": "giftwrap", "170": "journal"};
+const DEFAULT_IMAGE_RULES=[["highlighter",/highlight(?!er)/],
+["bluepen",/chooty|atlas cool/],
+["whitemarker",/vboard|white ?board ink|board ink/],
+["giftbox",/candle|perfume|gift bags/],
+["bristol",/\bboard\b|matt board|art board/],
+["brush",/art brush/],
+["hairbrush",/hair peg/],
+["a4ream",/foolscap/],
+["punch",/puncher/],
+["atlasbook",/outline map|world map/],
+["correction",/whitex/],
+["stickers",/ink pad/],
+["pastel",/art set/],
+["alphacards",/alphabet|number cards|flash ?cards/],
+["carrom",/carrom/],
+["chess",/chess/],
+["puzzle",/jigsaw|puzzle/],
+["geometrybox",/geometry box|mathematical box|mathamatical|maths box|instrument box/],
+["scicalc",/scientific calculator/],
+["calc",/calculator/],
+["protractor",/protractor|set square/],
+["compass",/\bcompass\b/],
+["ruler",/\bruler\b|foot ?rule|scale rule/],
+["whitemarker",/white ?board marker|board marker/],
+["highlighter",/highlighter/],
+["correction",/correction|tippex|tipp-ex/],
+["gelpen",/gel (point )?pen|gelpen/],
+["bluepen",/blue.*\bpen/],
+["blackpen",/black.*\bpen/],
+["bluepen",/\bpen\b|ball ?point|ballpen/],
+["mechpencil",/mechanical pencil|roller.*pencil|non sharpening pencil/],
+["colourpencil",/colour pencil|color pencil|coloured pencil/],
+["pencil",/\bpencil/],
+["eraser",/eraser|sharpener|shapner/],
+["pastel",/pastel/],
+["watercolour",/water ?colou?r/],
+["brush",/paint brush|brush set/],
+["clay",/\bclay\b|play ?dough|plasticine/],
+["glitter",/glitter/],
+["glue",/\bglue\b|gum bottle|paste/],
+["scissors",/scissors|scissor/],
+["cutter",/\bcutter\b|craft knife|blade/],
+["cr",/\bcr\b|cr book/],
+["squarebook",/square ruled|square rule|square book/],
+["drawingbook",/drawing book|sketch ?book|art book/],
+["exercise",/exercise book|ex\.? book|single rule|double rule|note ?book|exercise/],
+["pastpapers",/past paper|model paper|scholarship.*paper|past &/],
+["dictionary",/dictionary/],
+["atlasbook",/school atlas|world atlas|atlas book/],
+["story",/story ?book|storybook|children'?s story|fairy tale/],
+["workbook",/work ?book|practice book|writing practice|activity book/],
+["a4ream",/a4.*(ream|paper|sheet)|photocopy paper|print ?out paper|printing paper/],
+["tracing",/tracing paper/],
+["carbon",/carbon paper/],
+["graphpaper",/graph paper/],
+["bristol",/bristol/],
+["colourpaper",/colou?r paper|varnish paper|oil paper|dimai|crepe paper|tissue paper|a4 colou?r/],
+["envelope",/envelop/],
+["bookcover",/book cover|cover roll|polythene.*cover/],
+["labels",/name (label|sticker)|labels?\b/],
+["stickers",/sticker/],
+["gradepack",/grade.*pack|complete pack|starter pack|core pack|revision pack|school pack/],
+["hamper",/hamper/],
+["giftpack",/gift pack|appreciation gift/],
+["giftbox",/gift box|gift set/],
+["greeting",/greeting card|birthday card/],
+["giftwrap",/gift wrap|wrapping paper/],
+["journal",/journal|diary/],
+["backpack",/preschool.*(bag|backpack)|kids backpack|nursery bag/],
+["schoolbag",/school bag|back ?pack|\bbag\b/],
+["pencilcase",/pencil (case|pouch|pers|purse)|zip.*pencil/],
+["tote",/tote/],
+["lunchbox",/lunch ?box/],
+["bottle",/water bottle|\bbottle\b/],
+["apron",/apron/],
+["hairbrush",/hair brush|\bcomb\b/],
+["boxfile",/box file|lever arch/],
+["binder",/ring binder|\bbinder\b/],
+["displaybook",/display book|clear book|pocket file/],
+["clearbag",/clear bag|zip lock|document (bag|wallet|folder)|plastic folder|clear folder/],
+["fileclip",/file clip|binder clip|round clip|paper fastener/],
+["stapler",/stapler|staple/],
+["punch",/paper punch|hole punch|punching/],
+["clips",/paper clips/],
+["sticky",/sticky notes|post.?it/],
+["tape",/\btape\b|sellotape|masking tape/],
+["usb",/usb|flash drive|pen drive/],
+["mouse",/computer mouse|\bmouse\b/],
+["earphones",/ear ?phones|headphones|earbuds/],
+["colourpaper",/varnish|brown paper|black paper|colou?r.*paper|blank paper|gsm.*paper|photo paper|a3.*paper|laser.*paper/],
+["pencilcase",/pouch|purse/],
+["puzzle",/rubik|poly ball|tennis ball/],
+["giftbox",/key ?tag|key chain|gift item|photo frame|cake topper|valentine/],
+["giftwrap",/ribbon/],
+["clips",/pearl pin|paper pin|paper clip|rubber band|id clip/],
+["boxfile",/locker/],
+["eraser",/duster|sponge/],
+["glitter",/powder packet|gold.*silver/],
+["clearbag",/transparent sheet|plastic cover|laminat/],
+["stickers",/stamps? kids|stamp/],
+["hairbrush",/hair grip|bow clip|wool band/],
+["scicalc",/casio|calcullator/],
+["a4ream",/duplo|print out|photocopy|\bpaper\b/],
+["binder",/binding|spiral/],
+["tote",/serviet|hankey|tissue/],
+["clay",/wool|cotton wool|needle/],
+["binder",/\bfile\b|folder/],
+["exercise",/\bbook\b/]];
+const defaultImgOf=p=>{if(!p)return"";const byId=DEFAULT_IMAGE_BY_ID[p.id];if(byId&&DEFAULT_IMAGES[byId])return DEFAULT_IMAGES[byId];
+  const s=((p.name||"")+" "+(p.legacyCat||p.cat||"")).toLowerCase();
+  for(const[k,re]of DEFAULT_IMAGE_RULES)if(re.test(s))return DEFAULT_IMAGES[k]||"";
+  return""};
+const ownImgOf=p=>p?(Object.prototype.hasOwnProperty.call(A.images||{},p.id)?(A.images[p.id]||""):(p.image||"")):"";
+const imgOf=p=>ownImgOf(p)||defaultImgOf(p);
 const embeddedImageBytes=()=>Object.values(A.images||{}).reduce((s,v)=>s+(typeof v==="string"&&v.startsWith("data:")?v.length:0),0);
 const fmtKB=b=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
 const picHTML=(p,cls="")=>{const src=imgOf(p);return src?`<img class="${cls}" src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" decoding="async">`:esc(p.icon||"📦")};
 const thumbHTML=p=>{const src=(pendingImages[p.id]&&pendingImages[p.id].dataUrl)||imgOf(p);
   return src?`<img class="thumb" src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" decoding="async">`:`<span class="thumbicon" aria-hidden="true">${esc(p.icon||"📦")}</span>`};
-const picControls=p=>{const pend=pendingImages[p.id],has=!!imgOf(p);
+const picControls=p=>{const pend=pendingImages[p.id],own=!!ownImgOf(p),def=!own&&!!defaultImgOf(p);
   return `<div class="c-pic picdrop" data-picdrop="${p.id}">${thumbHTML(p)}
     <span class="picbtns">${pend?`<button type="button" class="mini" data-picsave="${p.id}">Save picture</button>
       <button type="button" class="mini" data-piccancel="${p.id}">Cancel</button>`
-      :`<button type="button" class="mini" data-picupload="${p.id}">${has?"Change":"Upload"} picture</button>
-      ${has?`<button type="button" class="mini" data-picremove="${p.id}">Remove</button>`:""}`}</span>
-    <span class="picstatus" data-picstatus="${p.id}">${pend?esc(pend.status||"Preview — not saved yet"):has?"Picture saved":"No picture · drop image here"}</span></div>`};
+      :`<button type="button" class="mini" data-picupload="${p.id}">${own?"Change":"Upload"} picture</button>
+      ${own?`<button type="button" class="mini" data-picremove="${p.id}">Remove</button>`:""}`}</span>
+    <span class="picstatus" data-picstatus="${p.id}">${pend?esc(pend.status||"Preview — not saved yet"):own?"Your picture saved":def?"Default photo showing · upload yours to replace":"No picture · drop image here"}</span></div>`};
 function setStock(id,qty,reason){const prod=P.find(x=>x.id===id);const before=stockOf(id);qty=Math.max(0,Math.round(+qty||0));A.stock[id]=qty;A.stockLog=[{date:new Date().toISOString(),id,name:prod?prod.name:String(id),change:before===null?qty:qty-before,qty,reason:reason||"Manual update"},...(A.stockLog||[])].slice(0,100)}
 applyAdmin();
 const state=o=>{const n=Date.now();return!o.on?"off":n<+new Date(o.start)?"upcoming":n>+new Date(o.end)?"ended":"live"};
@@ -1246,7 +1365,7 @@ function adminClick(d){
   if(d.picupload)chooseProductImage(+d.picupload);
   if(d.picsave)saveProductImage(+d.picsave);
   if(d.piccancel){delete pendingImages[+d.piccancel];renderAdmin();toast("Picture preview discarded")}
-  if(d.picremove){const id=+d.picremove;if(confirm("Remove this product picture? The category icon will show instead.")){
+  if(d.picremove){const id=+d.picremove;if(confirm("Remove your product picture? The default photo will show instead.")){
     A.images=A.images||{};A.images[id]="";delete pendingImages[id];saveA();renderAdmin();toast("Picture removed")}}
   if(d.hide){const i=+d.hide;A.hidden=A.hidden.includes(i)?A.hidden.filter(x=>x!==i):[...A.hidden,i];saveA();renderPlist()}
   if(d.stockdelta){const[id,delta]=d.stockdelta.split(":").map(Number),st=stockOf(id);
