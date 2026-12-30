@@ -328,6 +328,9 @@
     if (settingsSnap.exists || productsSnap.exists) {
       try { localStorage.setItem("sha_admin", JSON.stringify(A)); } catch (e) {}
       applyAdmin(); renderPromos(); renderShop(); renderCart(); renderAdmin();
+      if (typeof renderTiles === "function") renderTiles();
+      if (typeof renderPackCards === "function") renderPackCards();
+      if (typeof renderPopular === "function") renderPopular();
     }
   }
 
