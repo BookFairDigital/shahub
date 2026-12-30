@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19191b">
-<meta name="sha-hub-version" content="2026-12-30-product-pictures-v20"><!-- sha-hub v20 product picture upload (includes v19 test purge) -->
+<meta name="sha-hub-version" content="2026-12-30-picture-sync-fix-v21"><!-- sha-hub v21 picture sync fix: auto-save upload, visible sync status -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%23e8c15a' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='bold' fill='%23e8c15a' text-anchor='middle'%3ESH%3C/text%3E%3C/svg%3E">
 <meta name="description" content="SHA HUB by SHA Printers & Book Shop, Koswatta, Battaramulla — school book-list packs, stationery, printing, binding and gift packs. Order online, pickup or local delivery.">
 <meta property="og:title" content="SHA HUB — Print & Book Shop">
@@ -1316,8 +1316,8 @@ async function handleProductImageFile(id,file){
   const prod=P.find(x=>x.id===id);if(!prod||!file)return;
   pendingImages[id]={dataUrl:imgOf(prod),status:"Processing picture…"};renderAdmin();
   try{const out=await compressProductImage(file);
-    pendingImages[id]={...out,status:"Preview — not saved yet ("+fmtKB(out.size)+")"};
-    renderAdmin();toast("Picture ready — tap Save picture")}
+    pendingImages[id]={...out,status:"Saving picture… ("+fmtKB(out.size)+")"};
+    renderAdmin();await saveProductImage(id)}
   catch(e){delete pendingImages[id];renderAdmin();toast(e.message||"Could not use that picture")}}
 function chooseProductImage(id){const input=document.createElement("input");
   input.type="file";input.accept="image/*";input.hidden=true;document.body.appendChild(input);

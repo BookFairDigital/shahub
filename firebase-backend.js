@@ -50,12 +50,16 @@
       try {
         var u = (typeof me === "function") ? me() : null;
         var pane = document.querySelector("#apane");
-        if (u && (u.role === "admin" || isAdminEmail(u.email)) && pane && !pane.querySelector("#fbStatus")) {
+        var oldStatus = pane && pane.querySelector("#fbStatus"); if (oldStatus) oldStatus.remove();
+        if (u && (u.role === "admin" || isAdminEmail(u.email)) && pane) {
           var d = document.createElement("p");
           d.id = "fbStatus";
           d.className = "muted";
           d.style.margin = "0 0 12px";
-          d.textContent = window.SHA_BACKEND.statusText();
+          var ver = (document.querySelector('meta[name="sha-hub-version"]') || {}).content || "";
+          d.textContent = window.SHA_BACKEND.statusText() +
+            (window.__shaSyncStatus ? " · " + window.__shaSyncStatus : "") +
+            (ver ? " · build " + ver : "");
           pane.insertBefore(d, pane.firstChild);
         }
       } catch (e) { /* status line is optional */ }
@@ -298,7 +302,10 @@
     if (settingsSnap.exists) {
       var s = settingsSnap.data();
       delete s.updatedAt;
+      delete s.images; /* pictures live on config/products items */
+      var localImages = A.images || {};
       Object.assign(A, s);
+      A.images = localImages;
     }
     if (productsSnap.exists) {
       var p = productsSnap.data();
@@ -307,6 +314,12 @@
         p.items.forEach(function (item) { P.push(item); });
         Object.keys(BASE).forEach(function (k) { delete BASE[k]; });
         P.forEach(function (item) { BASE[item.id] = item.price; });
+      }
+      if (Array.isArray(p.items)) {
+        A.images = A.images || {};
+        p.items.forEach(function (item) {
+          if (item && item.id != null) A.images[item.id] = item.image || "";
+        });
       }
       if (p.added) A.added = p.added;
       if (p.prices) A.prices = p.prices;
@@ -465,21 +478,55 @@
         updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
     }).catch(function (e) { console.warn("SHA backend status:", e); });
   };
+  function cleanForFirestore(v) {
+    if (v === undefined || typeof v === "function") return undefined;
+    if (Array.isArray(v)) return v.map(cleanForFirestore).filter(function (x) { return x !== undefined; });
+    if (v && typeof v === "object") {
+      if (v instanceof Date) return v;
+      var out = {};
+      Object.keys(v).forEach(function (k) {
+        var c = cleanForFirestore(v[k]);
+        if (c !== undefined) out[k] = c;
+      });
+      return out;
+    }
+    return v;
+  }
   window.__shaOnSettings = function () {
     clearTimeout(settingsTimer);
     settingsTimer = setTimeout(function () {
       ready.then(async function (ok) {
-        if (!ok || !db || !auth.currentUser) return;
+        if (!ok || !db) { window.__shaSyncStatus = "catalogue not synced (backend offline)"; return; }
+        if (!auth.currentUser) {
+          window.__shaSyncStatus = "catalogue NOT synced — sign out and sign in again";
+          try { toast("Not synced: please sign out and sign in again, then save again"); } catch (e) {}
+          try { renderAdmin(); } catch (e) {}
+          return;
+        }
         var stamp = firebase.firestore.FieldValue.serverTimestamp();
-        var settingsCopy = Object.assign({}, A, { updatedAt: stamp });
-        /* Product pictures live on config/products items (p.image);
-           keep them out of settings so the two docs don't duplicate
-           large embedded data URLs against the 1 MB doc limit. */
+        var settingsCopy = Object.assign({}, A);
         delete settingsCopy.images;
-        await db.collection("config").doc("settings").set(settingsCopy, { merge: true });
-        await db.collection("config").doc("products").set({
-          items: P, added: A.added, prices: A.prices, hidden: A.hidden, updatedAt: stamp
-        }, { merge: true });
+        settingsCopy = cleanForFirestore(settingsCopy);
+        settingsCopy.updatedAt = stamp;
+        var jobs = [
+          db.collection("config").doc("products").set(cleanForFirestore({
+            items: P, added: A.added, prices: A.prices, hidden: A.hidden
+          }), { merge: true }).then(function () {
+            return db.collection("config").doc("products").set({ updatedAt: stamp }, { merge: true });
+          }),
+          db.collection("config").doc("settings").set(settingsCopy, { merge: true })
+        ];
+        var results = await Promise.allSettled(jobs);
+        var failed = results.filter(function (r) { return r.status === "rejected"; });
+        if (failed.length) {
+          var msg = (failed[0].reason && (failed[0].reason.code || failed[0].reason.message)) || "sync failed";
+          window.__shaSyncStatus = "catalogue sync FAILED (" + msg + ") — changes are on this device only";
+          console.warn("SHA backend settings save:", failed.map(function (f) { return f.reason; }));
+          try { toast("Sync failed: " + msg); } catch (e) {}
+        } else {
+          window.__shaSyncStatus = "catalogue synced " + new Date().toLocaleTimeString();
+        }
+        try { renderAdmin(); } catch (e) {}
       }).catch(function (e) { console.warn("SHA backend settings save:", e); });
     }, 600);
   };
