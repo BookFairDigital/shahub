@@ -47,7 +47,8 @@ function doPost(e) {
     var blob = Utilities.newBlob(bytes, body.mime, (prefix ? prefix + " " : "") + safeName);
     var file = folder.createFile(blob);
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    return json({ ok: true, fileId: file.getId(), url: file.getUrl() });
+    return json({ ok: true, fileId: file.getId(), url: file.getUrl(),
+      directUrl: "https://drive.google.com/thumbnail?id=" + file.getId() + "&sz=w900" });
   } catch (err) {
     return json({ ok: false, error: String(err && err.message || err) });
   }

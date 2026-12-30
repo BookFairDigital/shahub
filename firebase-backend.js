@@ -116,7 +116,7 @@
     return (typeof A !== "undefined" && (A.staffEmails || []).map(function (e) {
       return String(e).trim().toLowerCase(); }).indexOf(String(email || "").toLowerCase()) >= 0);
   }
-  var PURGE_ORDERS = ["SHA-77THY5N2"]; /* one-time test-order cleanup */
+  var PURGE_ORDERS = ["SHA-77THY5N2","SHA-78KGOJOQ","SHA-79I1XPTF","SHA-79K99D6G"]; /* one-time test-order cleanup */
   function isTombstoned(no) {
     if (PURGE_ORDERS.indexOf(no) >= 0) return true;
     if (typeof window.__shaIsTombstoned === "function") return window.__shaIsTombstoned(no);
@@ -471,8 +471,12 @@
       ready.then(async function (ok) {
         if (!ok || !db || !auth.currentUser) return;
         var stamp = firebase.firestore.FieldValue.serverTimestamp();
-        await db.collection("config").doc("settings").set(
-          Object.assign({}, A, { updatedAt: stamp }), { merge: true });
+        var settingsCopy = Object.assign({}, A, { updatedAt: stamp });
+        /* Product pictures live on config/products items (p.image);
+           keep them out of settings so the two docs don't duplicate
+           large embedded data URLs against the 1 MB doc limit. */
+        delete settingsCopy.images;
+        await db.collection("config").doc("settings").set(settingsCopy, { merge: true });
         await db.collection("config").doc("products").set({
           items: P, added: A.added, prices: A.prices, hidden: A.hidden, updatedAt: stamp
         }, { merge: true });

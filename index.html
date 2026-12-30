@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19191b">
-<meta name="sha-hub-version" content="2026-12-28-order-delete-v18"><!-- sha-hub v18 order delete / no resurrect -->
+<meta name="sha-hub-version" content="2026-12-30-product-pictures-v20"><!-- sha-hub v20 product picture upload (includes v19 test purge) -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%23e8c15a' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='bold' fill='%23e8c15a' text-anchor='middle'%3ESH%3C/text%3E%3C/svg%3E">
 <meta name="description" content="SHA HUB by SHA Printers & Book Shop, Koswatta, Battaramulla — school book-list packs, stationery, printing, binding and gift packs. Order online, pickup or local delivery.">
 <meta property="og:title" content="SHA HUB — Print & Book Shop">
@@ -126,7 +126,19 @@ input,select,textarea{width:100%;min-width:0;background:#2a2a2e;border:1px solid
 .count{margin:12px 4px}
 .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .prod{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.prod .pic{height:96px;border-radius:14px;background:#2a2a2e;display:grid;place-items:center;font-size:44px}
+.prod .pic{height:96px;border-radius:14px;background:#2a2a2e;display:grid;place-items:center;font-size:44px;overflow:hidden;cursor:pointer;padding:0;width:100%}
+.prod .pic img,.pk .pkimg{width:100%;height:100%;object-fit:cover;display:block}
+.pk .pkimg{height:90px;border-radius:14px;margin-bottom:8px}
+.cartthumb{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:#2a2a2e}
+.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#2a2a2e;display:block}
+.thumbicon{width:64px;height:64px;border-radius:12px;background:#2a2a2e;display:grid;place-items:center;font-size:30px}
+.picdrop{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.picdrop.drag{outline:2px dashed var(--gold);outline-offset:3px;border-radius:12px}
+.picbtns{display:flex;gap:6px;flex-wrap:wrap}
+.picstatus{font-size:12px;color:var(--muted)}
+.imgwarn{border:1px solid #6b5a26;background:#241f10;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.qvimg{width:100%;max-height:320px;object-fit:cover;border-radius:16px;background:#2a2a2e;display:block}
+.qvicon{height:180px;border-radius:16px;background:#2a2a2e;display:grid;place-items:center;font-size:72px}
 .prod .name{font-size:14px;font-weight:600;flex:1;overflow-wrap:anywhere}
 .prod .buy{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .drawer{margin:0 auto 0 0;width:min(300px,84vw);height:100%;max-height:100%;border-radius:0 24px 24px 0;border-width:0 1px 0 0;padding:16px 12px}
@@ -299,7 +311,7 @@ html.adminwide .site-footer,html.adminwide .nav{display:none}
 .invtools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .invtools input[type=search]{flex:1;min-width:180px}
 .invtools select{width:auto}
-.invhead,.invrow{display:grid;grid-template-columns:minmax(180px,2fr) 1.1fr .8fr 1.5fr .8fr;gap:12px;align-items:center}
+.invhead,.invrow{display:grid;grid-template-columns:104px minmax(170px,2fr) 1fr .75fr 1.4fr .75fr;gap:12px;align-items:center}
 .invhead{padding:10px 16px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
 .invrow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 16px;margin-bottom:9px}
 .invrow .pname{font-weight:700;overflow-wrap:anywhere}
@@ -318,8 +330,8 @@ html.adminwide .site-footer,html.adminwide .nav{display:none}
  .anav .sep{display:none}
  .dashgrid{grid-template-columns:1fr}
  .invhead{display:none}
- .invrow{grid-template-columns:1fr auto;grid-template-areas:"name badge" "meta meta" "ctl ctl"}
- .invrow .c-name{grid-area:name}.invrow .c-badge{grid-area:badge}.invrow .c-meta{grid-area:meta}.invrow .c-ctl{grid-area:ctl}
+ .invrow{grid-template-columns:76px 1fr auto;grid-template-areas:"pic name badge" "pic meta meta" "ctl ctl ctl"}
+ .invrow .c-pic{grid-area:pic}.invrow .c-name{grid-area:name}.invrow .c-badge{grid-area:badge}.invrow .c-meta{grid-area:meta}.invrow .c-ctl{grid-area:ctl}
  .promo-type{grid-template-columns:1fr}
 }
 
@@ -650,6 +662,10 @@ Phone / WhatsApp: <a href="tel:+94766060946">076 606 0946</a>
   <div class="sh"><h2 style="margin:0" id="doneTitle">Order received</h2><button class="round" id="doneClose" aria-label="Close">✕</button></div>
   <div id="doneBody"></div>
 </dialog>
+<dialog id="quickView" aria-labelledby="qvName">
+  <div class="sh"><h2 style="margin:0" id="qvName">Product</h2><button class="round" id="qvClose" aria-label="Close">✕</button></div>
+  <div id="qvBody"></div>
+</dialog>
 <div class="toast" id="toast" popover="manual" role="status"></div>
 
 <script src="firebase-config.js"></script>
@@ -659,14 +675,28 @@ const GROUPS=[["Packs",["Grade Packs"]],["Books & paper",["Exercise Books","CR B
 const PACKS={1:3950,2:4400,3:4900,4:5400,5:5900,6:8450,7:7900,8:8200,9:8600,10:6900,11:7200,12:7400,13:7600};
 /* owner settings (demo: this browser only) */
 const DEF={offers:[{id:1,title:"Back to School Sale",pct:10,cat:"All",start:"2026-12-26T00:00",end:"2027-01-15T23:59",on:true},{id:2,title:"Black Friday",pct:25,cat:"All",start:"2027-11-26T00:00",end:"2027-11-28T23:59",on:true}],
-  firstOn:true,firstPct:5,welcomeOn:true,welcomePct:10,stack:true,fee:300,free:7500,prices:{},hidden:[],added:[],stock:{},sku:{},stockLog:[],lowStock:5};
+  firstOn:true,firstPct:5,welcomeOn:true,welcomePct:10,stack:true,fee:300,free:7500,prices:{},hidden:[],added:[],stock:{},sku:{},stockLog:[],lowStock:5,images:{}};
 let A=DEF;try{A={...DEF,...JSON.parse(localStorage.getItem("sha_admin")||"{}")}}catch{}
-A.stock=A.stock||{};A.sku=A.sku||{};A.stockLog=A.stockLog||[];A.lowStock=A.lowStock||5;A.cost=A.cost||{};A.staffEmails=A.staffEmails||[];A.printRates={bw:10,colour:40,bwA3:20,colourA3:80,spiral:250,staple:150,...(A.printRates||{})};A.bankDetails=A.bankDetails||"";A.storage={provider:"whatsapp",endpoint:"",folder:"SHA HUB Print Orders",token:"",...(A.storage||{})};
+A.stock=A.stock||{};A.sku=A.sku||{};A.images=A.images||{};A.stockLog=A.stockLog||[];A.lowStock=A.lowStock||5;A.cost=A.cost||{};A.staffEmails=A.staffEmails||[];A.printRates={bw:10,colour:40,bwA3:20,colourA3:80,spiral:250,staple:150,...(A.printRates||{})};A.bankDetails=A.bankDetails||"";A.storage={provider:"whatsapp",endpoint:"",folder:"SHA HUB Print Orders",token:"",...(A.storage||{})};
 const BASE=Object.fromEntries(P.map(p=>[p.id,p.price]));
-function applyAdmin(){A.added.forEach(a=>{if(!P.some(p=>p.id===a.id)){P.push({...a});BASE[a.id]=a.price}});P.forEach(p=>{p.price=A.prices[p.id]??BASE[p.id];p.stock=stockOf(p.id);p.sku=A.sku[p.id]||p.sku||""})}
+function applyAdmin(){A.added.forEach(a=>{if(!P.some(p=>p.id===a.id)){P.push({...a});BASE[a.id]=a.price}});P.forEach(p=>{p.price=A.prices[p.id]??BASE[p.id];p.stock=stockOf(p.id);p.sku=A.sku[p.id]||p.sku||"";p.image=Object.prototype.hasOwnProperty.call(A.images||{},p.id)?(A.images[p.id]||""):(p.image||"")})}
 /* stock: A.stock[id] present = tracked; absent = not tracked yet (never invented) */
 const stockOf=id=>(A.stock&&Object.prototype.hasOwnProperty.call(A.stock,id))?Math.max(0,+A.stock[id]||0):null;
 const lowAt=()=>Math.max(0,+A.lowStock||5);
+/* product pictures: A.images[id] = Drive URL or compressed data URL ("" = removed) */
+const imgOf=p=>p?(Object.prototype.hasOwnProperty.call(A.images||{},p.id)?(A.images[p.id]||""):(p.image||"")):"";
+const embeddedImageBytes=()=>Object.values(A.images||{}).reduce((s,v)=>s+(typeof v==="string"&&v.startsWith("data:")?v.length:0),0);
+const fmtKB=b=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
+const picHTML=(p,cls="")=>{const src=imgOf(p);return src?`<img class="${cls}" src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" decoding="async">`:esc(p.icon||"📦")};
+const thumbHTML=p=>{const src=(pendingImages[p.id]&&pendingImages[p.id].dataUrl)||imgOf(p);
+  return src?`<img class="thumb" src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" decoding="async">`:`<span class="thumbicon" aria-hidden="true">${esc(p.icon||"📦")}</span>`};
+const picControls=p=>{const pend=pendingImages[p.id],has=!!imgOf(p);
+  return `<div class="c-pic picdrop" data-picdrop="${p.id}">${thumbHTML(p)}
+    <span class="picbtns">${pend?`<button type="button" class="mini" data-picsave="${p.id}">Save picture</button>
+      <button type="button" class="mini" data-piccancel="${p.id}">Cancel</button>`
+      :`<button type="button" class="mini" data-picupload="${p.id}">${has?"Change":"Upload"} picture</button>
+      ${has?`<button type="button" class="mini" data-picremove="${p.id}">Remove</button>`:""}`}</span>
+    <span class="picstatus" data-picstatus="${p.id}">${pend?esc(pend.status||"Preview — not saved yet"):has?"Picture saved":"No picture · drop image here"}</span></div>`};
 function setStock(id,qty,reason){const prod=P.find(x=>x.id===id);const before=stockOf(id);qty=Math.max(0,Math.round(+qty||0));A.stock[id]=qty;A.stockLog=[{date:new Date().toISOString(),id,name:prod?prod.name:String(id),change:before===null?qty:qty-before,qty,reason:reason||"Manual update"},...(A.stockLog||[])].slice(0,100)}
 applyAdmin();
 const state=o=>{const n=Date.now();return!o.on?"off":n<+new Date(o.start)?"upcoming":n>+new Date(o.end)?"ended":"live"};
@@ -684,7 +714,7 @@ const save=()=>{try{localStorage.setItem("sha_cart",JSON.stringify(cart));localS
 /* Deleted orders must never resurrect from this device's cache.
    Tombstones (order numbers) are kept locally; Firestore is the
    source of truth for anything that was ever synced. */
-const PURGE_ORDERS=["SHA-77THY5N2"]; /* one-time test-order cleanup */
+const PURGE_ORDERS=["SHA-77THY5N2","SHA-78KGOJOQ","SHA-79I1XPTF","SHA-79K99D6G"]; /* one-time test-order cleanup */
 const deletedOrders=()=>{try{return JSON.parse(localStorage.getItem("sha_deleted_orders")||"[]")}catch{return[]}};
 const tombstoneOrder=no=>{try{const l=deletedOrders();if(no&&!l.includes(no)){l.push(no);
   localStorage.setItem("sha_deleted_orders",JSON.stringify(l.slice(-200)))}}catch{}};
@@ -701,7 +731,7 @@ let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidePopover?.();t
 /* cart: product ids, or "pack:grade:addon indexes" */
 function item(k){if(!k.startsWith("pack:"))return P.find(p=>p.id==k&&!A.hidden.includes(p.id));
   const[,g,a]=k.split(":"),boxes=$$(".addon"),ex=a?a.split(",").map(i=>boxes[i]):[];
-  return{cat:"Grade Packs",name:"Grade "+g+" Pack"+(ex.length?" + "+ex.map(b=>b.dataset.n).join(", "):""),price:PACKS[g]+ex.reduce((s,b)=>s+ +b.value,0)}}
+  const gp=P.find(p=>p.cat==="Grade Packs"&&p.name.includes("Grade "+g));return{cat:"Grade Packs",image:gp?imgOf(gp):"",icon:"🎒",name:"Grade "+g+" Pack"+(ex.length?" + "+ex.map(b=>b.dataset.n).join(", "):""),price:PACKS[g]+ex.reduce((s,b)=>s+ +b.value,0)}}
 function totals(){const items=Object.entries(cart).map(([k,q])=>({...item(k),k,q})).filter(x=>x.name);
   let sub=0,sale=0;items.forEach(x=>{sub+=x.price*x.q;sale+=cut(x.price,bestOffer(x.cat,x.id))*x.q});
   const phone=$("#checkout [name=phone]").value;
@@ -713,7 +743,7 @@ function renderCart(){const{items,sale,first,coupon,del,cov,total}=totals(),n=it
   $$(".badge").forEach(b=>{if(b.textContent!==String(n)){b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}b.textContent=n;b.hidden=!n});
   $("#heroTotal").innerHTML="<small>Rs</small> "+total.toLocaleString("en-LK");
   const line=(l,v,c="")=>v?`<div class="row ${c}"><span class="grow">${l}</span>${v<0?"− "+money(-v):money(v)}</div>`:"";
-  $("#lines").innerHTML=items.length?'<div class="list">'+items.map(x=>`<div class="row"><span class="grow">${esc(x.name)}<br><span class="price">${money(x.price*x.q)}</span></span><span class="q"><button type="button" data-k="${x.k}" data-d="-1" aria-label="Remove one">−</button>${x.q}<button type="button" data-k="${x.k}" data-d="1" aria-label="Add one">+</button></span></div>`).join("")+line("Offer discount",-sale,"good")+line("First order "+A.firstPct+"% off",-first,"good")+line("Coupon discount",-coupon,"good")+line("Delivery",del)+line("Covering + stickers",cov)+"</div>":'<p class="muted">Your cart is empty. Add items from the shop.</p>';
+  $("#lines").innerHTML=items.length?'<div class="list">'+items.map(x=>`<div class="row">${x.image?`<img class="cartthumb" src="${esc(x.image)}" alt="${esc(x.name)}" loading="lazy">`:""}<span class="grow">${esc(x.name)}<br><span class="price">${money(x.price*x.q)}</span></span><span class="q"><button type="button" data-k="${x.k}" data-d="-1" aria-label="Remove one">−</button>${x.q}<button type="button" data-k="${x.k}" data-d="1" aria-label="Add one">+</button></span></div>`).join("")+line("Offer discount",-sale,"good")+line("First order "+A.firstPct+"% off",-first,"good")+line("Coupon discount",-coupon,"good")+line("Delivery",del)+line("Covering + stickers",cov)+"</div>":'<p class="muted">Your cart is empty. Add items from the shop.</p>';
   const ph=$("#checkout [name=phone]").value;
   $("#firstNote").textContent=!A.firstOn?"":digits(ph).length!==9?"First order? Enter your phone number to get "+A.firstPct+"% off.":first?"Welcome! Your first-order discount is applied.":isFirst(ph)?"The sale discount is bigger, so it is applied instead.":"The first-order discount is for new customers only.";
   $("#delOpt").textContent="Local delivery, "+money(A.fee)+" (free over "+money(A.free)+")";
@@ -723,7 +753,7 @@ const stagger=el=>[...el.children].forEach((c,i)=>c.style.setProperty("--i",Math
 let animT;function animateList(){const g=$("#products");stagger(g);g.classList.add("anim");clearTimeout(animT);animT=setTimeout(()=>g.classList.remove("anim"),900)}
 function fly(btn){const pic=btn.closest(".prod")?.querySelector(".pic"),to=$(".view.on [data-cart].round");
   if(calm||!pic||!to||!pic.animate)return;const a=pic.getBoundingClientRect(),b=to.getBoundingClientRect(),f=document.createElement("span");
-  f.className="fly";f.textContent=pic.textContent;f.style.left=a.left+a.width/2-17+"px";f.style.top=a.top+a.height/2-20+"px";document.body.append(f);
+  f.className="fly";f.textContent=pic.querySelector("img")?"🛍️":pic.textContent;f.style.left=a.left+a.width/2-17+"px";f.style.top=a.top+a.height/2-20+"px";document.body.append(f);
   const x=b.left-a.left-a.width/2+28,y=b.top-a.top-a.height/2+24;
   f.animate([{transform:"none"},{transform:`translate(${x/2}px,${Math.min(y,0)-60}px) scale(1.2)`},{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:.3}],{duration:600,easing:"ease-in-out"}).onfinish=()=>f.remove()}
 function change(k,d){const st=/^\d+$/.test(k)?stockOf(+k):null;if(d>0&&st!==null&&(cart[k]||0)>=st){toast(st<=0?"Out of stock":"Only "+st+" in stock");return}cart[k]=(cart[k]||0)+d;if(cart[k]<=0)delete cart[k];save();renderCart()}
@@ -734,7 +764,7 @@ function renderShop(){const q=$("#search").value.trim().toLowerCase(),o=+$("#sor
   const l=V.filter(p=>(cat==="All"||p.cat===cat)&&(p.name+" "+p.cat).toLowerCase().includes(q));if(o)l.sort((a,b)=>(a.price-b.price)*o);
   $("#count").textContent=(cat==="All"?"All categories":cat)+" · "+l.length+" items";
   $("#products").innerHTML=l.length?l.map(p=>{const o=bestOffer(p.cat,p.id),st=stockOf(p.id),out=st!==null&&st<=0;
-    return`<article class="prod"><div class="pic">${p.icon}</div>${o?`<span class="off">${o.pct}% off</span>`:""}<div class="name">${esc(p.name)}</div>
+    return`<article class="prod"><button type="button" class="pic" data-quick="${p.id}" aria-label="View ${esc(p.name)}">${picHTML(p)}</button>${o?`<span class="off">${o.pct}% off</span>`:""}<div class="name">${esc(p.name)}</div>
     ${out?'<span class="badge2 b-out">Out of stock</span>':st!==null&&st<=lowAt()?`<span class="badge2 b-low">Only ${st} left</span>`:""}
     <div class="buy"><span>${o?`<span class="was">${money(p.price)}</span>`:""}<span class="price">${money(p.price-cut(p.price,o))}</span></span>
     <button class="add" data-add="${p.id}" ${out?"disabled style=\"opacity:.35\"":""} aria-label="Add ${esc(p.name)} to cart">+</button></div></article>`}).join(""):'<p class="muted">No items found. Try another word or category.</p>'}
@@ -747,7 +777,8 @@ function record(type,customer,phone,total,detail,extra){const _u=(typeof me==="f
   window.__shaPrepareRecord?.(r);records.unshift(r);save();renderAdmin();window.__shaOnRecord?.(r);return r}
 const FLOW=["Received","Quotation sent","Confirmed","Packing","Ready for pickup","Out for delivery","Delivered","Cancelled"];
 let tab="Dashboard",editing=null,pq="",ofilter="All",invQ="",invFilter="all",invSort="stock",orderQ="";
-const saveA=()=>{try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{toast("Could not save in this browser")}applyAdmin();renderPromos();renderShop();renderCart();renderReviews();window.__shaOnSettings?.()};
+const pendingImages={};let pendingProdImage=null;
+const saveA=()=>{try{localStorage.setItem("sha_admin",JSON.stringify(A))}catch{toast("Could not save in this browser — picture storage may be full")}applyAdmin();renderPromos();renderShop();renderCart();renderReviews();if(typeof renderPackCards==="function")renderPackCards();if(typeof renderPopular==="function")renderPopular();window.__shaOnSettings?.()};
 const allCats=()=>GROUPS.flatMap(g=>g[1]);
 const opts=(list,sel)=>list.map(c=>`<option ${c===sel?"selected":""}>${c}</option>`).join("");
 /* ---- admin helpers ---- */
@@ -1016,8 +1047,11 @@ function renderAdmin(){if(!$("#apane"))return;
         `<option value="${v}" ${v===invFilter?"selected":""}>${l}</option>`).join("")}</select>
       <select id="isort" aria-label="Sort inventory">${[["stock","Sort: lowest stock"],["name","Sort: name"],["price","Sort: price"]].map(([v,l])=>
         `<option value="${v}" ${v===invSort?"selected":""}>${l}</option>`).join("")}</select></div>
-      <p class="muted">Products marked <b>Not tracked</b> have no stock count yet — enter a quantity and Save to start tracking. Out-of-stock tracked items cannot be added to cart.</p>
-      <div class="invhead"><span>Product</span><span>Category / price</span><span>Status</span><span>Stock on hand</span><span></span></div>
+      <p class="muted">Products marked <b>Not tracked</b> have no stock count yet — enter a quantity and Save to start tracking. Out-of-stock tracked items cannot be added to cart.
+      Upload a real picture per product (or drop an image onto its thumbnail); pictures are compressed automatically.</p>
+      ${embeddedImageBytes()>600000?`<p class="imgwarn">⚠️ Embedded product pictures total ${fmtKB(embeddedImageBytes())}. The cloud catalogue document limit is about 1 MB — for many products, connect Google Drive in Settings so pictures are stored as links instead.</p>`
+        :embeddedImageBytes()?`<p class="muted">Embedded product pictures: ${fmtKB(embeddedImageBytes())} (Google Drive storage recommended for many products).</p>`:""}
+      <div class="invhead"><span>Picture</span><span>Product</span><span>Category / price</span><span>Status</span><span>Stock on hand</span><span></span></div>
       <div id="invlist"></div>
       <div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Stock history</h3>${
         (A.stockLog||[]).length?A.stockLog.slice(0,15).map(l=>`<div class="minirow"><span>${esc(l.name)}<br><span class="muted">${new Date(l.date).toLocaleString()} · ${esc(l.reason)}</span></span>
@@ -1026,6 +1060,8 @@ function renderAdmin(){if(!$("#apane"))return;
     <div class="two"><label>Price (Rs.)<input name="price" type="number" min="1" required></label><label>Category<select name="cat">${opts(allCats().filter(c=>c!=="Grade Packs"))}</select></label></div>
     <div class="two"><label>Opening stock (blank = not tracked)<input name="stock" type="number" min="0"></label><label>SKU (optional)<input name="sku" maxlength="30"></label></div>
     <div class="two"><label>Cost price (Rs., admin only)<input name="cost" type="number" min="0"></label><span></span></div>
+    <label>Product picture (optional)<input type="file" id="prodImageFile" accept="image/*"></label>
+    <div id="prodImagePreview">${pendingProdImage?`<img class="thumb" src="${esc(pendingProdImage.dataUrl)}" alt="New product picture preview"><span class="picstatus">Preview — saved when you add the product (${fmtKB(pendingProdImage.size)})</span>`:'<span class="picstatus">No picture chosen — a category icon will show.</span>'}</div>
     <button class="btn">Add product</button></form>
     <input id="pq" type="search" placeholder="Find a product" value="${esc(pq)}" style="margin-bottom:12px" aria-label="Find a product"><div class="list" id="plist"></div>`}
   if(tab==="Promotions"){const e=A.offers.find(o=>o.id===editing)||{title:"",desc:"",type:"discount",pct:10,code:"",cat:"All",pid:"",start:"",end:"",on:true};
@@ -1135,7 +1171,7 @@ function renderInvList(staff){const el=$("#invlist");if(!el)return;
     (stockOf(a.id)??9999)-(stockOf(b.id)??9999));
   el.innerHTML=l.map(p=>{const st=stockOf(p.id),c=costOf(p.id);
     const margin=c!==null&&p.price?Math.round((p.price-c)/p.price*100):null;
-    return `<div class="invrow"><div class="c-name"><span class="pname">${p.icon} ${esc(p.name)}</span>
+    return `<div class="invrow">${picControls(p)}<div class="c-name"><span class="pname">${esc(p.name)}</span>
       <div class="psub">${A.sku[p.id]?"SKU "+esc(A.sku[p.id])+" · ":""}${esc(p.cat)}${A.hidden.includes(p.id)?" · hidden":""}</div></div>
     <div class="c-meta">${staff?"":money(p.price)+(c!==null?`<br><span class="psub">cost ${money(c)} · margin ${margin}%</span>`:'<br><span class="psub">no cost set</span>')}</div>
     <div class="c-badge"><span class="badge2 ${st===null?"b-unt":st<=0?"b-out":st<=lowAt()?"b-low":"b-in"}">${
@@ -1147,7 +1183,7 @@ function renderInvList(staff){const el=$("#invlist");if(!el)return;
     <div>${staff?"":`<label class="psub">Cost<input type="number" min="0" value="${c===null?"":c}" data-cost="${p.id}" style="width:90px;padding:8px" aria-label="Cost of ${esc(p.name)}"></label>`}</div>
     </div>`}).join("")||'<p class="muted">No products match.</p>'}
 function renderPlist(){const l=P.filter(p=>p.name.toLowerCase().includes(pq.toLowerCase()));
-  $("#plist").innerHTML=l.map(p=>`<div class="row prow"><span class="grow">${esc(p.name)}<br><span class="muted">${esc(p.cat)}${A.sku[p.id]?" · SKU "+esc(A.sku[p.id]):""} · stock ${stockOf(p.id)===null?"not tracked":stockOf(p.id)}${A.hidden.includes(p.id)?" · hidden":""}</span></span><input type="number" min="1" value="${p.price}" data-price="${p.id}" aria-label="Price of ${esc(p.name)}"><button class="mini" data-hide="${p.id}">${A.hidden.includes(p.id)?"Show":"Hide"}</button></div>`).join("")||'<p class="row muted">No products found.</p>'}
+  $("#plist").innerHTML=l.map(p=>`<div class="row prow">${picControls(p)}<span class="grow">${esc(p.name)}<br><span class="muted">${esc(p.cat)}${A.sku[p.id]?" · SKU "+esc(A.sku[p.id]):""} · stock ${stockOf(p.id)===null?"not tracked":stockOf(p.id)}${A.hidden.includes(p.id)?" · hidden":""}</span></span><input type="number" min="1" value="${p.price}" data-price="${p.id}" aria-label="Price of ${esc(p.name)}"><button class="mini" data-hide="${p.id}">${A.hidden.includes(p.id)?"Show":"Hide"}</button></div>`).join("")||'<p class="row muted">No products found.</p>'}
 function adminClick(d){
   if(d.tab){tab=d.tab;editing=null;renderAdmin();scrollTo(0,0)}
   if(d.gotab){tab=d.gotab;if(tab==="Orders"&&d.gotab==="Orders")ofilter="All";renderAdmin();scrollTo(0,0)}
@@ -1156,6 +1192,11 @@ function adminClick(d){
   if(d.oedit){editing=+d.oedit;renderAdmin();scrollTo(0,0)}
   if(d.otoggle){const o=A.offers.find(o=>o.id===+d.otoggle);o.on=!o.on;saveA();renderAdmin()}
   if(d.odel&&confirm("Delete this promotion?")){A.offers=A.offers.filter(o=>o.id!==+d.odel);editing=null;saveA();renderAdmin()}
+  if(d.picupload)chooseProductImage(+d.picupload);
+  if(d.picsave)saveProductImage(+d.picsave);
+  if(d.piccancel){delete pendingImages[+d.piccancel];renderAdmin();toast("Picture preview discarded")}
+  if(d.picremove){const id=+d.picremove;if(confirm("Remove this product picture? The category icon will show instead.")){
+    A.images=A.images||{};A.images[id]="";delete pendingImages[id];saveA();renderAdmin();toast("Picture removed")}}
   if(d.hide){const i=+d.hide;A.hidden=A.hidden.includes(i)?A.hidden.filter(x=>x!==i):[...A.hidden,i];saveA();renderPlist()}
   if(d.stockdelta){const[id,delta]=d.stockdelta.split(":").map(Number),st=stockOf(id);
     if(st===null){if(delta>0){setStock(id,1,"Stock count started");saveA();renderAdmin()}else toast("Set a stock quantity first")}
@@ -1209,13 +1250,18 @@ $("#v-admin").addEventListener("submit",e=>{e.preventDefault();const f=Object.fr
   if(e.target.id==="prodForm"){const c=f.cat,id=Date.now();
     A.added=[...A.added,{id,name:f.name.trim(),cat:c,price:+f.price,icon:ICONS[c],sku:(f.sku||"").trim()}];
     if(f.sku)A.sku[id]=f.sku.trim();A.cost=A.cost||{};if(f.cost!=="")A.cost[id]=+f.cost;
+    A.images=A.images||{};if(pendingProdImage)A.images[id]=pendingProdImage.dataUrl;pendingProdImage=null;
     applyAdmin();if(f.stock!=="")setStock(id,+f.stock,"Opening stock")}
   if(e.target.id==="setForm")Object.assign(A,{firstOn:!!f.firstOn,stack:!!f.stack,firstPct:+f.firstPct,
     fee:+f.fee,free:+f.free,welcomeOn:!!f.welcomeOn,welcomePct:Math.min(90,Math.max(1,+f.welcomePct||10)),
     lowStock:Math.max(0,+f.lowStock||0),notifyEmail:(f.notifyEmail||"").trim(),notifyWhats:(f.notifyWhats||"").trim(),
     notifySound:!!f.notifySound,staffEmails:String(f.staffEmails||"").split(/\s+/).map(x=>x.trim().toLowerCase()).filter(Boolean),bankDetails:(f.bankDetails||"").trim(),storage:{provider:f.storageProvider||"whatsapp",endpoint:(f.driveEndpoint||"").trim(),folder:(f.driveFolder||"SHA HUB Print Orders").trim(),token:(f.driveToken||"").trim()},printRates:{bw:+f.rateBw||0,colour:+f.rateColour||0,bwA3:+f.rateBwA3||0,colourA3:+f.rateColourA3||0,spiral:+f.rateSpiral||0,staple:+f.rateStaple||0}});
   saveA();renderAdmin();toast("Saved")});
-$("#v-admin").addEventListener("change",e=>{const d=e.target.dataset;
+$("#v-admin").addEventListener("change",async e=>{const d=e.target.dataset;
+  if(e.target.id==="prodImageFile"){const f=e.target.files[0];if(!f)return;
+    try{pendingProdImage=await compressProductImage(f);renderAdmin();
+      toast("Picture ready — it saves when you add the product")}
+    catch(err){pendingProdImage=null;toast(err.message||"Could not use that picture")}return}
   if(d.status!==undefined&&d.status!==""){const r=records[+d.status],old=r.status;r.status=e.target.value;
     if(r.status==="Cancelled"&&r.stockDecremented&&!r.stockRestored){(r.itemsDetail||[]).forEach(x=>{
       if(x.id&&stockOf(x.id)!==null)setStock(x.id,stockOf(x.id)+x.q,"Restocked — "+r.no+" cancelled")});
@@ -1231,6 +1277,75 @@ $("#v-admin").addEventListener("input",e=>{
   if(e.target.id==="iq"){invQ=e.target.value;const u=me();renderInvList(isStaffUser(u)&&!isOwnerUser(u))}
   if(e.target.id==="oq"){orderQ=e.target.value;const pos=e.target.selectionStart;renderAdmin();
     const nq=$("#oq");if(nq){nq.focus();nq.setSelectionRange(pos,pos)}}});
+
+/* ---- product picture upload: compress, preview, then save ----
+   Owner and staff (inventory) may upload/change/remove pictures.
+   Storage: Google Drive via SHAStorage when configured, otherwise a
+   compressed data URL in A.images[id] synced with the catalogue. */
+const PIC_MAX_RAW=15*1024*1024,PIC_MAX_DIM=900,PIC_TARGET=200*1024;
+async function compressProductImage(file){
+  if(!file||!(String(file.type||"").startsWith("image/")||/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name||"")))
+    throw new Error("Please choose an image file (JPG, PNG or WebP).");
+  if(file.size>PIC_MAX_RAW)throw new Error("That picture is too large — please choose one under 15 MB.");
+  let bmp=null,url=null;
+  try{bmp=await createImageBitmap(file)}catch{}
+  if(!bmp){url=URL.createObjectURL(file);
+    bmp=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error("Could not read that picture — try a JPG or PNG."));im.src=url})}
+  const ow=bmp.width||bmp.naturalWidth,oh=bmp.height||bmp.naturalHeight;
+  if(!ow||!oh)throw new Error("Could not read that picture — try a JPG or PNG.");
+  let scale=Math.min(1,PIC_MAX_DIM/Math.max(ow,oh)),quality=.82,blob=null;
+  for(let attempt=0;attempt<6;attempt++){
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(ow*scale));canvas.height=Math.max(1,Math.round(oh*scale));
+    const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+    blob=await new Promise(res=>canvas.toBlob(res,"image/jpeg",quality));
+    if(!blob)throw new Error("Could not compress that picture.");
+    if(blob.size<=PIC_TARGET)break;
+    if(quality>.55)quality-=.12;else scale*=.8;
+  }
+  if(url)URL.revokeObjectURL(url);if(bmp.close)bmp.close();
+  const dataUrl=await new Promise((res,rej)=>{const fr=new FileReader();
+    fr.onload=()=>res(String(fr.result));fr.onerror=rej;fr.readAsDataURL(blob)});
+  return{blob,dataUrl,size:blob.size,name:(file.name||"product").replace(/\.[^.]+$/,"")+".jpg"}}
+window.__shaCompressProductImage=compressProductImage;
+async function handleProductImageFile(id,file){
+  const prod=P.find(x=>x.id===id);if(!prod||!file)return;
+  pendingImages[id]={dataUrl:imgOf(prod),status:"Processing picture…"};renderAdmin();
+  try{const out=await compressProductImage(file);
+    pendingImages[id]={...out,status:"Preview — not saved yet ("+fmtKB(out.size)+")"};
+    renderAdmin();toast("Picture ready — tap Save picture")}
+  catch(e){delete pendingImages[id];renderAdmin();toast(e.message||"Could not use that picture")}}
+function chooseProductImage(id){const input=document.createElement("input");
+  input.type="file";input.accept="image/*";input.hidden=true;document.body.appendChild(input);
+  input.onchange=()=>{const f=input.files[0];input.remove();handleProductImageFile(id,f)};
+  input.click()}
+async function saveProductImage(id){const pend=pendingImages[id];if(!pend||!pend.blob)return;
+  const prod=P.find(x=>x.id===id);
+  pend.status="Uploading picture…";renderAdmin();
+  let image=pend.dataUrl,note="Picture saved";
+  const cfg=A.storage||{};
+  if(cfg.provider==="google-drive"&&cfg.endpoint&&window.SHAStorage){
+    const stored=await window.SHAStorage.upload(
+      new File([pend.blob],pend.name||("product-"+id+".jpg"),{type:"image/jpeg"}),
+      {orderNo:"product-"+id,pin:""});
+    if(stored&&stored.provider==="google-drive"&&(stored.id||stored.url)){
+      image=stored.id?"https://drive.google.com/thumbnail?id="+encodeURIComponent(stored.id)+"&sz=w900":stored.url;
+      note="Picture saved to Google Drive";
+    }else note="Drive upload failed — picture saved in the catalogue instead";
+  }
+  A.images=A.images||{};A.images[id]=image;delete pendingImages[id];
+  saveA();renderAdmin();toast(note+(prod?" for "+prod.name:""))}
+window.__shaSaveProductImage=saveProductImage;
+/* drag & drop onto inventory/products thumbnails */
+$("#v-admin").addEventListener("dragover",e=>{const z=e.target.closest&&e.target.closest("[data-picdrop]");
+  if(z){e.preventDefault();z.classList.add("drag")}});
+$("#v-admin").addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest("[data-picdrop]");
+  if(z)z.classList.remove("drag")});
+$("#v-admin").addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest("[data-picdrop]");
+  if(!z)return;e.preventDefault();z.classList.remove("drag");
+  const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f)handleProductImageFile(+z.dataset.picdrop,f);else toast("Drop an image file onto the thumbnail")});
 
 /* promotions with countdown: real end dates, nothing resets */
 let sig="";
@@ -1273,6 +1388,13 @@ function route(sec){let h=sec||(PATHS[location.hash.slice(1)]?location.hash.slic
 document.addEventListener("click",e=>{const pr=e.target.closest("[data-promo]");if(pr){const o=A.offers.find(o=>o.id===+pr.dataset.promo);if(o){cat=o.cat;$("#search").value="";renderShop()}return}
   const b=e.target.closest("button,[data-go]");if(!b)return;const d=b.dataset;
   if("cart"in d){renderCart();__shaGo("cart")}
+  if(d.quick){const p=P.find(x=>x.id===+d.quick);if(p){const o=bestOffer(p.cat,p.id),st=stockOf(p.id),out=st!==null&&st<=0;
+    $("#qvName").textContent=p.name;
+    $("#qvBody").innerHTML=(imgOf(p)?`<img class="qvimg" src="${esc(imgOf(p))}" alt="${esc(p.name)}">`:`<div class="qvicon">${esc(p.icon||"📦")}</div>`)
+      +`<p class="muted">${esc(p.cat)}${st===null?"":out?" · Out of stock":st<=lowAt()?" · Only "+st+" left":" · In stock"}</p>`
+      +`<p>${o?`<span class="was">${money(p.price)}</span>`:""}<span class="price" style="font-size:22px">${money(p.price-cut(p.price,o))}</span>${o?` <span class="off">${o.pct}% off</span>`:""}</p>`
+      +`<button type="button" class="btn" data-add="${p.id}" ${out?"disabled style=\"opacity:.35\"":""}>Add to cart</button>`;
+    $("#quickView").showModal()}return}
   if(d.add){fly(b);change(d.add,1);toast("Added to cart")}
   if(d.k)change(d.k,+d.d);
   if(d.cat){cat=d.cat;$("#search").value="";renderShop();animateList();$("#drawer").close();scrollTo(0,0)}
@@ -1280,7 +1402,7 @@ document.addEventListener("click",e=>{const pr=e.target.closest("[data-promo]");
   if(d.pack){grade=+d.pack;renderPack();__shaGo("list");setTimeout(()=>$("#builder").scrollIntoView(),50)}
   if(d.g){grade=+d.g;renderPack()}
   adminClick(d);});
-$("#close").onclick=()=>$("#cart").close();
+$("#close").onclick=()=>$("#cart").close();$("#qvClose").onclick=()=>$("#quickView").close();
 $("#addPack").onclick=()=>{change(packKey(),1);toast("Pack added to cart")};
 $$(".addon").forEach(b=>b.onchange=renderPack);
 $("#search").oninput=renderShop;$("#sort").onchange=renderShop;
@@ -1425,7 +1547,10 @@ let si=false;function greet(){const h=new Date().getHours(),i=h<12?0:h<17?1:2;
   $("#greet").textContent=(si?["සුබ උදෑසනක්","සුබ දහවලක්","සුබ සන්ධ්‍යාවක්"]:["Good morning","Good afternoon","Good evening"])[i];
   $("#today").textContent=new Date().toLocaleDateString(si?"si-LK":"en-GB",{weekday:"long",day:"numeric",month:"long"})}
 $("#langBtn").onclick=()=>{si=!si;document.documentElement.lang=si?"si":"en";$("#langBtn").textContent=si?"EN":"සිං";$$("[data-t]").forEach(e=>e.textContent=si?SI[e.dataset.t]:e.dataset.t);greet()};
-$("#packCards").innerHTML=Object.entries(PACKS).map(([g,p])=>`<button class="pk" data-pack="${g}"><span class="tag">Grade ${g}</span><b>${money(p)}</b><span class="d">Complete pack</span><em>Packed for you</em></button>`).join("");
+function renderPackCards(){$("#packCards").innerHTML=Object.entries(PACKS).map(([g,p])=>{
+  const prod=P.find(x=>x.cat==="Grade Packs"&&x.name.includes("Grade "+g)),src=prod?imgOf(prod):"";
+  return `<button class="pk" data-pack="${g}">${src?`<img class="pkimg" src="${esc(src)}" alt="Grade ${g} pack" loading="lazy">`:""}<span class="tag">Grade ${g}</span><b>${money(p)}</b><span class="d">Complete pack</span><em>Packed for you</em></button>`}).join("")}
+renderPackCards();
 $("#tiles").innerHTML=GROUPS.flatMap(g=>g[1]).map(c=>`<button class="tile" data-tile="${c}"><span>${ICONS[c]}</span>${c}</button>`).join("");
 $("#grades").innerHTML=Object.keys(PACKS).map(g=>`<button type="button" data-g="${g}">${g}</button>`).join("");
 $("#qGrade").innerHTML=Object.keys(PACKS).map(g=>`<option ${g==6?"selected":""}>Grade ${g}</option>`).join("");
@@ -1706,14 +1831,16 @@ $("#guestToAccount").onclick=()=>goAccount("create");
 $("#doneClose").onclick=()=>$("#orderDone").close();
 $("#signOut")&&0;
 /* popular row on home */
-(function(){const home=$("#v-home");if(!home||$("#popularRow"))return;
+function renderPopular(){const home=$("#v-home");if(!home)return;
+  let sec=$("#popularRow");
+  if(!sec){sec=document.createElement("div");sec.id="popularRow";
+    const svc=[...home.querySelectorAll("h2")].find(h=>h.textContent.includes("Services"));
+    home.insertBefore(sec,svc||null)}
   const picks=[3,1,7,8,12,10].map(id=>P.find(p=>p.id===id)).filter(Boolean);
-  const sec=document.createElement("div");sec.id="popularRow";
   sec.innerHTML="<h2>Popular right now</h2><div class='scroll packs'>"+picks.map(p=>
-    `<button class="pk" data-add="${p.id}"><span class="tag">${esc(p.cat)}</span><b>${money(p.price)}</b>
-     <span class="d">${esc(p.name)}</span><em>Add to cart +</em></button>`).join("")+"</div>";
-  const svc=[...home.querySelectorAll("h2")].find(h=>h.textContent.includes("Services"));
-  home.insertBefore(sec,svc||null)})();
+    `<button class="pk" data-add="${p.id}">${imgOf(p)?`<img class="pkimg" src="${esc(imgOf(p))}" alt="${esc(p.name)}" loading="lazy">`:""}<span class="tag">${esc(p.cat)}</span><b>${money(p.price)}</b>
+     <span class="d">${esc(p.name)}</span><em>Add to cart +</em></button>`).join("")+"</div>"}
+renderPopular();
 addEventListener('hashchange',()=>route());
 prefillCheckout();renderAccount();renderShop();renderCart();renderReviews();route();
 </script>
