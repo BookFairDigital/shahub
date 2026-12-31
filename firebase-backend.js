@@ -635,4 +635,45 @@
     if (typeof afterAuthReturn === "function") afterAuthReturn();
     return true;
   };
+  /* Google / Facebook sign-in. Returns true on success, a friendly
+     message string on error (incl. provider not enabled in the
+     Firebase console), false when backend unavailable. */
+  window.__shaSocial = async function (prov) {
+    if (!(await ready) || !auth || !window.firebase) return false;
+    var provider = prov === "Facebook"
+      ? new firebase.auth.FacebookAuthProvider()
+      : new firebase.auth.GoogleAuthProvider();
+    var cred;
+    try { cred = await auth.signInWithPopup(provider); }
+    catch (e) {
+      var code = (e && e.code) || "";
+      if (code.indexOf("operation-not-allowed") >= 0)
+        return prov + " login is not enabled yet — please use email sign in below.";
+      if (code.indexOf("popup-closed") >= 0 || code.indexOf("cancelled") >= 0)
+        return prov + " sign-in was cancelled.";
+      if (code.indexOf("account-exists") >= 0)
+        return "An account already exists with this email — sign in with email below.";
+      if (code.indexOf("network") >= 0) return "No internet connection — check and try again";
+      return "Could not sign in with " + prov + " — please use email sign in below.";
+    }
+    var user = cred.user, email = (user.email || "").toLowerCase();
+    if (!email) return prov + " did not share an email — please use email sign in below.";
+    var profile = await fetchProfile(user);
+    if (!profile || !profile.name) {
+      var pct = (A.welcomeOn === false ? 0 : (A.welcomePct || 10));
+      profile = { uid: user.uid, name: user.displayName || email.split("@")[0], phone: "",
+        email: email, role: (isAdminEmail(email) || await adminsDocExists(email)) ? "admin" : "customer",
+        points: 0, addresses: [], wishlist: [], created: new Date().toISOString(),
+        coupons: pct ? [{ code: "SHAWELCOME" + pct, pct: pct, used: false, label: "Welcome coupon" }] : [] };
+      try { await writeProfile(profile); } catch (e) {}
+    }
+    mirrorUser(profile);
+    localStorage.setItem(SKEY, email);
+    toast("Welcome, " + profile.name.split(" ")[0]);
+    await syncMyOrders(user).catch(function () {});
+    refreshScreens();
+    if (typeof afterAuthReturn === "function") afterAuthReturn();
+    return true;
+  };
+
 })();
